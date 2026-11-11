@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { materialPaths, resolveStorageUrl } from '@shared';
+import { IonIcon } from '@ionic/vue';
+import { iconEdit, resolveStorageUrl } from '@shared';
 import defaultAvatar from '@shared/assets/images/default-avatar.svg';
 import { computed, ref } from 'vue';
 
@@ -67,9 +68,7 @@ defineExpose({
         :disabled="disabled"
         @click="openFilePicker"
       >
-        <svg class="c-user-avatar__edit-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="materialPaths.edit" />
-        </svg>
+        <ion-icon class="c-user-avatar__edit-icon" :icon="iconEdit" aria-hidden="true" />
       </button>
     </template>
   </div>

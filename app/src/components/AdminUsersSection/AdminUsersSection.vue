@@ -4,11 +4,12 @@ import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
 import UserDetailModal from '@/components/UserDetailModal/UserDetailModal.vue';
 import { alertController, IonButton, IonIcon, IonSpinner } from '@ionic/vue';
 import type { UpdateProfileData, User } from '@shared';
-import { iconFilterList, iconPersonAdd, useAdminUsers, useAuth, useNotification } from '@shared';
+import { iconArrowBack, iconFilterList, iconPersonAdd, useAdminUsers, useAuth, useNotification } from '@shared';
 import { onMounted, ref, watch } from 'vue';
 
 const emit = defineEmits<{
   'modal-open': [isOpen: boolean];
+  'back': [];
 }>();
 
 const { users, totalUsers, isLoading, error, fetchUsers, addAllowedEmail, updateUser, removeUserOrInvitation } =
@@ -260,20 +261,31 @@ onMounted(async () => {
 <template>
   <div class="c-admin-users-section">
     <!-- Header de la secció -->
-    <div class="c-admin-users-section__page-header">
-      <h2 class="c-admin-users-section__main-title">Gestió d’usuaris</h2>
-    </div>
-
-    <!-- Subbarra amb filtres i comptador -->
-    <section class="c-admin-users-section__subbar">
-      <button type="button" class="c-admin-users-section__filter-indicator">
-        <ion-icon :icon="iconFilterList" class="c-admin-users-section__filter-icon" />
-        <span class="c-admin-users-section__filter-label">Veure tots</span>
-      </button>
-      <div class="c-admin-users-section__counter">
-        <span class="c-admin-users-section__count-value">{{ totalUsers }}</span> usuaris
+    <header class="c-admin-users-section__page-header">
+      <div class="c-admin-users-section__actions">
+        <button
+          type="button"
+          class="c-admin-users-section__back-btn"
+          data-testid="back-btn"
+          aria-label="Tornar a l'inici"
+          @click="emit('back')"
+        >
+          <ion-icon :icon="iconArrowBack" aria-hidden="true" />
+        </button>
       </div>
-    </section>
+
+      <h2 class="c-admin-users-section__main-title">Gestió d’usuaris</h2>
+
+      <div class="c-admin-users-section__subbar">
+        <button type="button" class="c-admin-users-section__filter-indicator">
+          <ion-icon :icon="iconFilterList" class="c-admin-users-section__filter-icon" aria-hidden="true" />
+          <span class="c-admin-users-section__filter-label">Veure tots</span>
+        </button>
+        <div class="c-admin-users-section__counter">
+          <span class="c-admin-users-section__count-value">{{ totalUsers }}</span> usuaris
+        </div>
+      </div>
+    </header>
 
     <!-- Botó per afegir nou usuari -->
     <div class="c-admin-users-section__action-bar">

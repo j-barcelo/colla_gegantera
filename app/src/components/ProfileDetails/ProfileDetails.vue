@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { AppButton, materialPaths } from '@shared';
+import { IonIcon } from '@ionic/vue';
+import { AppButton, iconEdit } from '@shared';
 import type { User } from '@shared/types/auth';
 import { computed } from 'vue';
 
@@ -61,9 +62,7 @@ const lastName = computed(() => {
           @click="emit('edit')"
         >
           <span>EDITAR</span>
-          <svg class="c-profile-details__edit-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path :d="materialPaths.edit" />
-          </svg>
+          <ion-icon class="c-profile-details__edit-icon" :icon="iconEdit" aria-hidden="true" />
         </AppButton>
       </div>
     </div>

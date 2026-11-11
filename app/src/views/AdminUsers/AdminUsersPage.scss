@@ -3,20 +3,6 @@
 .c-admin-page {
   --background: var(--cl-light);
 
-  &__toolbar {
-    --background: var(--cl-light);
-    --color: var(--cl-dark);
-    --border-color: transparent;
-
-    padding-inline: to-rem(4);
-  }
-
-  &__back-btn {
-    --color: var(--cl-dark);
-
-    @include font('text-md');
-  }
-
   &__content {
     --background: var(--cl-light);
     --padding-bottom: #{to-rem(24)};

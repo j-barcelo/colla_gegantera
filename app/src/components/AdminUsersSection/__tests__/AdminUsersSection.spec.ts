@@ -245,4 +245,12 @@ describe('AdminUsersSection.vue', () => {
     expect(removeUserOrInvitationMock).toHaveBeenCalledWith(2);
     expect(notifyMock).toHaveBeenCalled();
   });
+
+  it('emits back event when back button is clicked', async () => {
+    const wrapper = mountSection();
+    const backBtn = wrapper.find('[data-testid="back-btn"]');
+    expect(backBtn.exists()).toBe(true);
+    await backBtn.trigger('click');
+    expect(wrapper.emitted('back')).toBeTruthy();
+  });
 });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
 import type { NotificationVariant } from '../../composables/useNotification';
-import { materialPaths } from '../../icons';
+import { pathClose } from '../../icons';
 
 interface Props {
   id?: string;
@@ -70,8 +70,8 @@ onUnmounted(() => {
         aria-label="Tancar notificació"
         @click="handleClose"
       >
-        <svg class="c-notification__close-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="materialPaths.close" />
+        <svg class="c-notification__close-icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
+          <path :d="pathClose" />
         </svg>
       </button>
     </div>

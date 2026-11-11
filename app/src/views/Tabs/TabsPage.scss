@@ -19,8 +19,8 @@
     font-weight: var(--fw-regular);
 
     ion-icon {
-      width: to-rem(22);
-      height: to-rem(22);
+      width: to-rem(26);
+      height: to-rem(26);
       margin-block-end: to-rem(4);
 
       @include font('text-md');
@@ -55,7 +55,7 @@
 
   &__indicator {
     position: absolute;
-    inset-block-end: to-rem(8);
+    inset-block-end: to-rem(12);
     display: none;
     width: to-rem(10);
     height: to-rem(4);

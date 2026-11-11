@@ -8,8 +8,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100%;
-  padding-block: to-rem(48) to-rem(40);
+  min-height: calc(100dvh - 10svh);
+  padding-block: to-rem(40);
   padding-inline: to-rem(20);
   background-color: var(--cl-primary);
 
@@ -18,22 +18,16 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding-block-end: to-rem(36);
+    padding-block-end: to-rem(60);
   }
 
   &__brand {
     display: flex;
-    justify-content: center;
-    width: 100%;
-    margin: 0;
   }
 
   &__logo {
-    display: block;
-    width: to-rem(280);
-    max-width: 100%;
+    max-width: to-rem(400);
     height: auto;
-    filter: brightness(0) invert(1);
   }
 
   &__body {
@@ -47,7 +41,7 @@
   &__form {
     display: flex;
     flex-direction: column;
-    gap: to-rem(14);
+    gap: to-rem(20);
     width: 100%;
   }
 

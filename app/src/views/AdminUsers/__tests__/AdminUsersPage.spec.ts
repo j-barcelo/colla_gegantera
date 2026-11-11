@@ -27,16 +27,11 @@ describe('AdminUsersPage.vue', () => {
       global: {
         stubs: {
           'ion-page': { template: '<div><slot /></div>' },
-          'ion-header': { template: '<header><slot /></header>' },
-          'ion-toolbar': { template: '<div><slot /></div>' },
-          'ion-buttons': { template: '<div><slot /></div>' },
-          'ion-button': {
-            template:
-              '<button :data-testid="$attrs[\'data-testid\']" :aria-label="$attrs[\'aria-label\']"><slot /></button>',
-          },
           'ion-content': { template: '<main><slot /></main>' },
-          'ion-icon': true,
-          AdminUsersSection: true,
+          AdminUsersSection: {
+            name: 'AdminUsersSection',
+            template: '<div><button data-testid="back-btn" @click="$emit(\'back\')" /></div>',
+          },
         },
       },
     });

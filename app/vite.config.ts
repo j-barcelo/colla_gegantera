@@ -37,6 +37,7 @@ export default defineConfig({
         theme_color: '#ffffffff',
         background_color: '#00aae3',
         display: 'standalone',
+        orientation: 'portrait',
         start_url: '/app/',
         scope: '/app/',
         icons: [

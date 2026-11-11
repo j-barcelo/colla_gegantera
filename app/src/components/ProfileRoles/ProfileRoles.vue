@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { materialPaths } from '@shared';
+import { IonIcon } from '@ionic/vue';
+import { iconEdit } from '@shared';
 import type { User, UserRole } from '@shared/types/auth';
 import { computed } from 'vue';
 
@@ -44,9 +45,7 @@ const assignedRoles = computed<string[]>(() => {
         aria-label="Modificar rols"
         @click="emit('edit')"
       >
-        <svg class="c-profile-roles__edit-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="materialPaths.edit" />
-        </svg>
+        <ion-icon class="c-profile-roles__edit-icon" :icon="iconEdit" aria-hidden="true" />
       </button>
     </div>
 

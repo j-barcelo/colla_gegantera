@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
-import { AppButton, iconLocationOn, iconSchedule, materialPaths } from '@shared';
+import { AppButton, iconCheck, iconLocationOn, iconRemove, iconSchedule } from '@shared';
 
 interface Props {
   title: string;
@@ -46,18 +46,18 @@ const emit = defineEmits<{
         "
         @click.stop="emit('toggle-status')"
       >
-        <svg
+        <ion-icon
           v-if="confirmed"
           class="c-event-card__check-icon"
-          viewBox="0 0 24 24"
-          fill="currentColor"
+          :icon="iconCheck"
           aria-hidden="true"
-        >
-          <path :d="materialPaths.check" />
-        </svg>
-        <svg v-else class="c-event-card__dash-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="materialPaths.remove" />
-        </svg>
+        />
+        <ion-icon
+          v-else
+          class="c-event-card__dash-icon"
+          :icon="iconRemove"
+          aria-hidden="true"
+        />
       </button>
 
       <div class="c-event-card__date">

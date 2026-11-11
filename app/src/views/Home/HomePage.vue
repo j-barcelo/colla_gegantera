@@ -2,7 +2,7 @@
 import EventsList from '@/components/EventsList/EventsList.vue';
 import { slideFromLeftTransition } from '@/utils/pageTransitions';
 import { createGesture, IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/vue';
-import { iconCalendar, iconFilterList, iconNotifications, iconVerifiedUser } from '@shared';
+import { iconAdminPanelSettings, iconCalendar, iconFilterList, iconNotifications } from '@shared';
 import { useAuth } from '@shared/composables/useAuth';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 
@@ -65,26 +65,24 @@ onUnmounted(() => {
 <template>
   <ion-page ref="pageRef" class="c-home-page">
     <header class="c-home-page__header">
-      <div class="c-home-page__main">
-        <h1 class="c-home-page__title">Confirmar assistència</h1>
+      <div class="c-home-page__actions">
+        <button
+          v-if="isAdmin"
+          type="button"
+          class="c-home-page__admin-btn"
+          aria-label="Panell d'administració"
+          @click="goToAdmin"
+        >
+          <ion-icon :icon="iconAdminPanelSettings" aria-hidden="true" />
+        </button>
 
-        <div class="c-home-page__actions">
-          <button
-            v-if="isAdmin"
-            type="button"
-            class="c-home-page__admin-btn"
-            aria-label="Panell d'administració"
-            @click="goToAdmin"
-          >
-            <ion-icon :icon="iconVerifiedUser" aria-hidden="true" />
-          </button>
-
-          <button type="button" class="c-home-page__bell-btn" aria-label="Veure avisos i comunicats (1 nou)">
-            <ion-icon :icon="iconNotifications" aria-hidden="true" />
-            <span class="c-home-page__bell-badge" aria-hidden="true">1</span>
-          </button>
-        </div>
+        <button type="button" class="c-home-page__bell-btn" aria-label="Veure avisos i comunicats (1 nou)">
+          <ion-icon :icon="iconNotifications" aria-hidden="true" />
+          <span class="c-home-page__bell-badge" aria-hidden="true">1</span>
+        </button>
       </div>
+
+      <h1 class="c-home-page__title">Confirmar assistència</h1>
 
       <div class="c-home-page__sub-bar">
         <button

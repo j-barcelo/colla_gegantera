@@ -1,18 +1,7 @@
 <script setup lang="ts">
 import AdminUsersSection from '@/components/AdminUsersSection/AdminUsersSection.vue';
 import { slideFromLeftTransition } from '@/utils/pageTransitions';
-import {
-  createGesture,
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonPage,
-  IonToolbar,
-  useIonRouter,
-} from '@ionic/vue';
-import { iconArrowBack } from '@shared';
+import { createGesture, IonContent, IonPage, useIonRouter } from '@ionic/vue';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 
 const ionRouter = useIonRouter();
@@ -53,24 +42,8 @@ onUnmounted(() => {
 
 <template>
   <ion-page ref="pageRef" class="c-admin-page">
-    <ion-header v-show="!isModalOpen" class="ion-no-border">
-      <ion-toolbar class="c-admin-page__toolbar">
-        <ion-buttons slot="start">
-          <ion-button
-            fill="clear"
-            class="c-admin-page__back-btn"
-            data-testid="back-btn"
-            aria-label="Tornar a l'inici"
-            @click="handleGoBack"
-          >
-            <ion-icon slot="icon-only" :icon="iconArrowBack" />
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-
     <ion-content class="c-admin-page__content">
-      <AdminUsersSection @modal-open="isModalOpen = $event" />
+      <AdminUsersSection @modal-open="isModalOpen = $event" @back="handleGoBack" />
     </ion-content>
   </ion-page>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { materialPaths } from '../../icons';
+import { pathVisibility, pathVisibilityOff } from '../../icons';
 
 interface Props {
   modelValue?: string;
@@ -110,11 +110,8 @@ defineExpose({
         :aria-label="showPassword ? 'Amaga la contrasenya' : 'Mostra la contrasenya'"
         @click="showPassword = !showPassword"
       >
-        <svg v-if="showPassword" class="c-input__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="materialPaths.visibilityOff" />
-        </svg>
-        <svg v-else class="c-input__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="materialPaths.visibility" />
+        <svg class="c-input__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
+          <path :d="showPassword ? pathVisibilityOff : pathVisibility" />
         </svg>
       </button>
     </div>

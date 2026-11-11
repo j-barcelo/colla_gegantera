@@ -20,7 +20,6 @@
   &__main {
     display: flex;
     gap: to-rem(14);
-    align-items: center;
   }
 
   &__status {
@@ -46,8 +45,8 @@
 
   &__check-icon,
   &__dash-icon {
-    width: to-rem(42);
-    height: to-rem(42);
+    width: to-rem(60);
+    height: to-rem(60);
   }
 
   &__date {
@@ -65,7 +64,7 @@
   }
 
   &__month {
-    margin-block-start: to-rem(4);
+    margin-block-start: to-rem(-12);
 
     @include font('text-sm');
 
@@ -77,8 +76,7 @@
   &__meta {
     display: flex;
     flex-direction: column;
-    gap: to-rem(4);
-    margin-inline-start: auto;
+    gap: to-rem(20);
   }
 
   &__meta-item {
@@ -91,8 +89,8 @@
     color: var(--cl-light);
 
     ion-icon {
-      width: to-rem(20);
-      height: to-rem(20);
+      width: to-rem(24);
+      height: to-rem(24);
 
       @include font('text-md');
     }
@@ -102,7 +100,7 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    margin-block-start: to-rem(8);
+    margin-block-start: to-rem(14);
   }
 
   &__count {
