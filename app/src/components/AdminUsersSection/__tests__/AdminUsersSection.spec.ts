@@ -1,4 +1,4 @@
-import type { User } from '@shared';
+import type { RoleOption, User } from '@shared';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
@@ -6,6 +6,7 @@ import AdminUsersSection from '../AdminUsersSection.vue';
 
 interface MockAlertButton {
   text?: string;
+  role?: string;
   handler?: (data?: unknown) => unknown | Promise<unknown>;
 }
 
@@ -21,10 +22,15 @@ vi.mock('@ionic/vue', async () => {
 });
 
 const usersMock = ref<User[]>([]);
+const rolesMock = ref<RoleOption[]>([
+  { name: 'Administració', slug: 'administracio', is_admin: true },
+  { name: 'Portadors', slug: 'portadors', is_admin: false },
+]);
 const totalUsersMock = ref<number>(0);
 const isLoadingMock = ref<boolean>(false);
 const errorMock = ref<string | null>(null);
 const fetchUsersMock = vi.fn().mockResolvedValue([]);
+const fetchRolesMock = vi.fn().mockResolvedValue([]);
 const addAllowedEmailMock = vi.fn().mockResolvedValue({});
 const updateUserMock = vi.fn().mockResolvedValue({ id: 1, name: 'Admin', role: 'admin' });
 const removeUserOrInvitationMock = vi.fn().mockResolvedValue({});
@@ -36,10 +42,12 @@ vi.mock('@shared', async () => {
     ...actual,
     useAdminUsers: () => ({
       users: usersMock,
+      roles: rolesMock,
       totalUsers: totalUsersMock,
       isLoading: isLoadingMock,
       error: errorMock,
       fetchUsers: fetchUsersMock,
+      fetchRoles: fetchRolesMock,
       addAllowedEmail: addAllowedEmailMock,
       updateUser: updateUserMock,
       removeUserOrInvitation: removeUserOrInvitationMock,
@@ -202,13 +210,14 @@ describe('AdminUsersSection.vue', () => {
 
     expect(alertCreateMock).toHaveBeenCalled();
     const alertConfig = alertCreateMock.mock.calls[0][0];
-    const saveBtn = alertConfig.buttons.find((b: MockAlertButton) => b.text === 'Desar');
+    const saveBtn = alertConfig.buttons.find((b: MockAlertButton) => b.role !== 'cancel');
 
     // Attempt to remove admin role from self
     await saveBtn.handler(['Portadors']);
+    expect(updateUserMock).not.toHaveBeenCalled();
     expect(notifyMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Acció no permesa',
+        variant: 'danger',
       }),
     );
 
@@ -227,9 +236,10 @@ describe('AdminUsersSection.vue', () => {
 
     // Try deleting self (id 1)
     await detailModal.vm.$emit('remove', usersMock.value[0]);
+    expect(alertCreateMock).not.toHaveBeenCalled();
     expect(notifyMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Acció no permesa',
+        variant: 'danger',
       }),
     );
 

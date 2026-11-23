@@ -33,10 +33,11 @@ import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
 import '@shared/styles/index.scss';
+import { i18n } from './i18n';
 import { initAppStorage } from './services/storage';
 import './theme/variables.css';
 
-const app = createApp(App).use(IonicVue).use(router);
+const app = createApp(App).use(IonicVue).use(router).use(i18n);
 
 await initAppStorage();
 await router.isReady();

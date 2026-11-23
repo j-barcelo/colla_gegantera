@@ -12,9 +12,11 @@ import {
 } from '@shared';
 import { useAuth } from '@shared/composables/useAuth';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
+const { t } = useI18n();
 const { login, isLoading } = useAuth();
 
 const email = ref('');
@@ -53,17 +55,17 @@ const handleLogin = async (): Promise<void> => {
           <figure class="c-login__brand">
             <img
               src="@shared/assets/images/logo-colla.svg"
-              alt="Colla Gegantera"
+              :alt="t('auth.login.logoAlt')"
               class="c-login__logo"
               width="300"
               height="125"
             />
-            <figcaption class="u-visually-hidden">Colla Gegantera - App de gestió interna</figcaption>
+            <figcaption class="u-visually-hidden">{{ t('auth.login.logoCaption') }}</figcaption>
           </figure>
         </header>
 
         <section class="c-login__body" aria-labelledby="login-heading">
-          <h1 id="login-heading" class="u-visually-hidden">Iniciar sessió a la Colla</h1>
+          <h1 id="login-heading" class="u-visually-hidden">{{ t('auth.login.title') }}</h1>
 
           <!-- Global alert if unexpected connection error -->
           <AppAlert v-if="generalError" variant="danger">
@@ -82,8 +84,8 @@ const handleLogin = async (): Promise<void> => {
               type="email"
               name="email"
               autocomplete="email"
-              label="Usuari"
-              placeholder="Usuari"
+              :label="t('auth.login.emailLabel')"
+              :placeholder="t('auth.login.emailPlaceholder')"
               :disabled="isLoading"
               :validator="validateEmail"
             />
@@ -96,24 +98,24 @@ const handleLogin = async (): Promise<void> => {
               type="password"
               name="password"
               autocomplete="current-password"
-              label="Contrasenya"
-              placeholder="Contrasenya"
+              :label="t('auth.login.passwordLabel')"
+              :placeholder="t('auth.login.passwordPlaceholder')"
               :disabled="isLoading"
               :validator="validatePassword"
             />
 
             <div class="c-login__links-row">
-              <a href="#recuperar" class="c-login__link" @click.prevent> No recordes la contrasenya? </a>
+              <a href="#recuperar" class="c-login__link" @click.prevent> {{ t('auth.login.forgotPassword') }} </a>
             </div>
 
             <div class="c-login__btn-wrap">
               <AppButton type="submit" variant="outline-light" :disabled="isLoading">
-                {{ isLoading ? 'INICIANT SESSIÓ...' : 'INICIAR SESSIÓ' }}
+                {{ isLoading ? t('auth.login.submitting') : t('auth.login.submit') }}
               </AppButton>
             </div>
 
             <div class="c-login__footer-link">
-              <router-link to="/register" class="c-login__link"> No tens compte? Registra't </router-link>
+              <router-link to="/register" class="c-login__link"> {{ t('auth.login.noAccount') }} </router-link>
             </div>
           </form>
         </section>

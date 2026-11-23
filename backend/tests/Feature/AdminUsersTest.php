@@ -180,6 +180,24 @@ class AdminUsersTest extends TestCase {
         $this->assertFalse($otherAdmin->fresh()->isAdmin());
     }
 
+    public function test_admin_can_list_available_roles(): void {
+        Sanctum::actingAs($this->adminUser);
+
+        $response = $this->getJson('/api/admin/roles');
+
+        $response->assertOk()
+            ->assertJsonStructure(['data' => ['*' => ['name', 'slug', 'is_admin']]])
+            ->assertJsonFragment(['name' => 'Administració', 'is_admin' => true])
+            ->assertJsonFragment(['name' => 'Portadors', 'is_admin' => false]);
+    }
+
+    public function test_non_admin_cannot_list_available_roles(): void {
+        $member = User::factory()->create();
+        Sanctum::actingAs($member);
+
+        $this->getJson('/api/admin/roles')->assertForbidden();
+    }
+
     public function test_admin_can_delete_registered_member(): void {
         $member = User::factory()->create();
         Sanctum::actingAs($this->adminUser);
@@ -187,7 +205,7 @@ class AdminUsersTest extends TestCase {
         $response = $this->deleteJson(self::ADMIN_USERS_URL . '/' . $member->id);
 
         $response->assertOk()
-            ->assertJsonPath('message', 'Usuari eliminat correctament.');
+            ->assertJsonPath('message', __('admin.user_deleted'));
         $this->assertDatabaseMissing('users', ['id' => $member->id, 'deleted_at' => null]);
     }
 }

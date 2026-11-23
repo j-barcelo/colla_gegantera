@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import EventCard from '@/components/EventCard/EventCard.vue';
+import { useI18n } from 'vue-i18n';
 
 export interface EventListItem {
   id: number | string;
@@ -67,11 +68,12 @@ const emit = defineEmits<{
   (e: 'toggle-status', item: EventListItem): void;
 }>();
 
+const { t } = useI18n();
 const currentEvents = () => (props.items.length > 0 ? props.items : defaultMockEvents);
 </script>
 
 <template>
-  <section class="c-events-list" aria-label="Llistat d'esdeveniments i trobades">
+  <section class="c-events-list" :aria-label="t('events.listAriaLabel')">
     <EventCard
       v-for="event in currentEvents()"
       :key="event.id"

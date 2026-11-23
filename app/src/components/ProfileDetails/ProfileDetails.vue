@@ -3,11 +3,14 @@ import { IonIcon } from '@ionic/vue';
 import { AppButton, iconEdit } from '@shared';
 import type { User } from '@shared/types/auth';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   user?: User | null;
   editable?: boolean;
 }
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   user: null,
@@ -37,7 +40,7 @@ const lastName = computed(() => {
 
 <template>
   <section class="c-profile-details" aria-labelledby="profile-data-heading">
-    <h2 id="profile-data-heading" class="u-visually-hidden">Dades de contacte</h2>
+    <h2 id="profile-data-heading" class="u-visually-hidden">{{ t('profile.details.contactHeading') }}</h2>
 
     <slot name="alerts" />
 
@@ -58,10 +61,10 @@ const lastName = computed(() => {
           type="button"
           variant="outline-primary"
           class="c-profile-details__edit-btn"
-          aria-label="Editar dades personals"
+          :aria-label="t('profile.details.editAriaLabel')"
           @click="emit('edit')"
         >
-          <span>EDITAR</span>
+          <span>{{ t('profile.details.editButton') }}</span>
           <ion-icon class="c-profile-details__edit-icon" :icon="iconEdit" aria-hidden="true" />
         </AppButton>
       </div>

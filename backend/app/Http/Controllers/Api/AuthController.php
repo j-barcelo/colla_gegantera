@@ -83,7 +83,7 @@ class AuthController extends Controller {
     public function logout(Request $request): JsonResponse {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Logged out successfully']);
+        return response()->json(['message' => __('auth.logged_out')]);
     }
 
     /**
@@ -109,7 +109,7 @@ class AuthController extends Controller {
     public function updatePassword(UpdatePasswordRequest $request): JsonResponse {
         $request->user()->update(['password' => $request->validated()['password']]);
 
-        return response()->json(['message' => 'Password updated successfully']);
+        return response()->json(['message' => __('auth.password_updated')]);
     }
 
     /**

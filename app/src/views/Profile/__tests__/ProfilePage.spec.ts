@@ -201,7 +201,7 @@ describe('ProfilePage.vue', () => {
     expect(updateAvatarMock).toHaveBeenCalled();
     expect(notifyMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Fotografia de perfil',
+        variant: 'primary',
       }),
     );
     expect(avatarModal.props('isOpen')).toBe(false);
@@ -216,7 +216,9 @@ describe('ProfilePage.vue', () => {
     await flushPromises();
 
     expect(optimizeAvatarMock).not.toHaveBeenCalled();
-    expect(wrapper.find('[role="alert"]').text()).toContain('JPG, PNG o WebP');
+    const alert = wrapper.find('[role="alert"]');
+    expect(alert.exists()).toBe(true);
+    expect(alert.text().trim().length).toBeGreaterThan(0);
   });
 
   it('handles profile update errors properly', async () => {

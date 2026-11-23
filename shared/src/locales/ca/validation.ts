@@ -1,0 +1,20 @@
+export const validation = {
+  required: 'Aquest camp és obligatori',
+  nameRequired: "Has d'especificar el teu nom",
+  surnameRequired: "Has d'especificar els teus cognoms",
+  userRequired: 'No has especificat cap usuari',
+  emailRequired: "Has d'especificar un correu electrònic",
+  emailInvalid: 'El format del correu no és vàlid',
+  phoneInvalid: 'El format del telèfon no és vàlid',
+  passwordRequired: 'No has especificat cap contrasenya',
+  currentPasswordRequired: "Has d'introduir la contrasenya actual",
+  passwordMinLength: 'La contrasenya ha de tenir com a mínim 8 caràcters',
+  passwordConfirmRequired: 'Confirma la contrasenya',
+  newPasswordConfirmRequired: 'Confirma la nova contrasenya',
+  passwordMismatch: 'Les contrasenyes no coincideixen',
+  avatarInvalidType: 'Selecciona una imatge en format JPG, PNG o WebP',
+  avatarMaxSize: 'La imatge seleccionada no pot superar els 10 MB',
+  reviewPasswordData: 'Revisa les dades de la contrasenya.',
+  reviewFormData: 'Revisa les dades del formulari.',
+} as const;
+

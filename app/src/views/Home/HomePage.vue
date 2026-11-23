@@ -5,7 +5,9 @@ import { createGesture, IonContent, IonIcon, IonPage, useIonRouter } from '@ioni
 import { iconAdminPanelSettings, iconCalendar, iconFilterList, iconNotifications } from '@shared';
 import { useAuth } from '@shared/composables/useAuth';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const ionRouter = useIonRouter();
 const { isAdmin } = useAuth();
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
@@ -21,14 +23,14 @@ const goToAdmin = () => {
 const activeFilter = ref<'all' | 'confirmed' | 'pending'>('all');
 const showFilterMenu = ref(false);
 
-const filterOptions = [
-  { id: 'all' as const, label: 'Veure tot' },
-  { id: 'confirmed' as const, label: 'Només confirmats' },
-  { id: 'pending' as const, label: 'Pendents de confirmació' },
-];
+const filterOptions = computed(() => [
+  { id: 'all' as const, label: t('home.filters.all') },
+  { id: 'confirmed' as const, label: t('home.filters.confirmed') },
+  { id: 'pending' as const, label: t('home.filters.pending') },
+]);
 
 const activeFilterLabel = computed(() => {
-  return filterOptions.find((f) => f.id === activeFilter.value)?.label ?? 'Veure tot';
+  return filterOptions.value.find((f) => f.id === activeFilter.value)?.label ?? t('home.filters.all');
 });
 
 const selectFilter = (id: 'all' | 'confirmed' | 'pending') => {
@@ -70,19 +72,23 @@ onUnmounted(() => {
           v-if="isAdmin"
           type="button"
           class="c-home-page__admin-btn"
-          aria-label="Panell d'administració"
+          :aria-label="t('home.adminPanelAriaLabel')"
           @click="goToAdmin"
         >
           <ion-icon :icon="iconAdminPanelSettings" aria-hidden="true" />
         </button>
 
-        <button type="button" class="c-home-page__bell-btn" aria-label="Veure avisos i comunicats (1 nou)">
+        <button
+          type="button"
+          class="c-home-page__bell-btn"
+          :aria-label="t('home.notificationsAriaLabel', { count: 1 })"
+        >
           <ion-icon :icon="iconNotifications" aria-hidden="true" />
           <span class="c-home-page__bell-badge" aria-hidden="true">1</span>
         </button>
       </div>
 
-      <h1 class="c-home-page__title">Confirmar assistència</h1>
+      <h1 class="c-home-page__title">{{ t('home.title') }}</h1>
 
       <div class="c-home-page__sub-bar">
         <button
@@ -96,7 +102,7 @@ onUnmounted(() => {
           <span>{{ activeFilterLabel }}</span>
         </button>
 
-        <button type="button" class="c-home-page__toggle-btn" aria-label="Vista de calendari">
+        <button type="button" class="c-home-page__toggle-btn" :aria-label="t('home.calendarViewAriaLabel')">
           <ion-icon :icon="iconCalendar" aria-hidden="true" />
           <span class="c-home-page__cal-num" aria-hidden="true">04</span>
         </button>

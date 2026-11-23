@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue';
+import { sharedCa } from '../locales/ca';
 import type {
   AuthResponse,
   LoginCredentials,
@@ -45,7 +46,7 @@ async function withAuthLoading<T>(fallbackMessage: string, action: () => Promise
 }
 
 async function login(credentials: LoginCredentials): Promise<AuthResponse> {
-  return withAuthLoading('Ha ocorregut un error durant la identificació.', async () => {
+  return withAuthLoading(sharedCa.feedback.loginFallback, async () => {
     const response = await apiFetch<AuthResponse>('/api/login', {
       method: 'POST',
       body: JSON.stringify(credentials),
@@ -57,7 +58,7 @@ async function login(credentials: LoginCredentials): Promise<AuthResponse> {
 }
 
 async function register(data: RegisterData): Promise<AuthResponse> {
-  return withAuthLoading('Ha ocorregut un error durant el registre.', async () => {
+  return withAuthLoading(sharedCa.feedback.registerErrorFallback, async () => {
     const response = await apiFetch<AuthResponse>('/api/register', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -102,7 +103,7 @@ async function fetchUser(): Promise<User | null> {
 }
 
 async function updateProfile(data: UpdateProfileData): Promise<User> {
-  return withAuthLoading("Ha ocorregut un error durant l'actualització del perfil.", async () => {
+  return withAuthLoading(sharedCa.feedback.profileUpdateErrorFallback, async () => {
     const response = await apiFetch<{ user: User }>('/api/user', {
       method: 'PUT',
       body: JSON.stringify(data),
@@ -114,7 +115,7 @@ async function updateProfile(data: UpdateProfileData): Promise<User> {
 }
 
 async function updatePassword(data: UpdatePasswordData): Promise<{ message: string }> {
-  return withAuthLoading('Ha ocorregut un error durant el canvi de contrasenya.', async () => {
+  return withAuthLoading(sharedCa.feedback.passwordUpdateErrorFallback, async () => {
     return apiFetch<{ message: string }>('/api/user/password', {
       method: 'PUT',
       body: JSON.stringify(data),
@@ -123,7 +124,7 @@ async function updatePassword(data: UpdatePasswordData): Promise<{ message: stri
 }
 
 async function updateAvatar(file: File): Promise<User> {
-  return withAuthLoading("Ha ocorregut un error durant l'actualització de la imatge de perfil.", async () => {
+  return withAuthLoading(sharedCa.feedback.avatarUpdateErrorFallback, async () => {
     const formData = new FormData();
     formData.append('avatar', file);
 

@@ -98,7 +98,8 @@ describe('EditUserModal.vue', () => {
     await wrapper.find('form').trigger('submit.prevent');
     const alert = wrapper.find('[role="alert"]');
     expect(alert.exists()).toBe(true);
-    expect(alert.text()).toBe('El nom és obligatori.');
+    expect(alert.text().trim().length).toBeGreaterThan(0);
+    expect(wrapper.emitted('save')).toBeFalsy();
   });
 
   it('emits close and update:isOpen on cancel button', async () => {

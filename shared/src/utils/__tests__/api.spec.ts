@@ -3,10 +3,12 @@ import {
   ApiError,
   apiFetch,
   getApiBaseUrl,
+  getApiLocale,
   getStoredToken,
   registerStorageSyncAdapter,
   removeStoredToken,
   resolveStorageUrl,
+  setApiLocale,
   setStoredApiBaseUrl,
   setStoredToken,
 } from '../api';
@@ -60,8 +62,9 @@ describe('api.ts utils', () => {
   });
 
   describe('apiFetch', () => {
-    it('injects Bearer token and Accept header', async () => {
+    it('injects Bearer token, Accept and Accept-Language headers', async () => {
       setStoredToken('token-abc');
+      setApiLocale('ca');
       const fetchMock = vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
@@ -76,11 +79,35 @@ describe('api.ts utils', () => {
         expect.objectContaining({
           headers: expect.objectContaining({
             Accept: 'application/json',
+            'Accept-Language': 'ca',
             Authorization: 'Bearer token-abc',
           }),
         }),
       );
       expect(result).toEqual({ success: true });
+    });
+
+    it('updates Accept-Language when setApiLocale is called', async () => {
+      setApiLocale('es');
+      expect(getApiLocale()).toBe('es');
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true }),
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      await apiFetch('/test-endpoint');
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/test-endpoint',
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            'Accept-Language': 'es',
+          }),
+        }),
+      );
+      setApiLocale('ca');
     });
 
     it('handles 204 No Content without parsing body', async () => {

@@ -164,7 +164,7 @@ class ProfileUpdateTest extends TestCase {
             'password_confirmation' => self::NEW_PASSWORD,
         ]);
 
-        $response->assertOk()->assertJson(['message' => 'Password updated successfully']);
+        $response->assertOk()->assertJson(['message' => __('auth.password_updated')]);
 
         $this->assertTrue(Hash::check(self::NEW_PASSWORD, $user->fresh()->password));
     }

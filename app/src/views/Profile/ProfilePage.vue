@@ -20,9 +20,11 @@ import {
 } from '@shared';
 import { useAuth } from '@shared/composables/useAuth';
 import { computed, onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
+const { t } = useI18n();
 const { user, token, isLoading, fetchUser, updateProfile, updatePassword, updateAvatar, logout } = useAuth();
 const { notify } = useNotification();
 
@@ -126,7 +128,7 @@ const confirmAvatarUpload = async (): Promise<void> => {
     await updateAvatar(pendingAvatarFile.value);
     clearAvatarPreview();
     showAvatarModal.value = false;
-    notify({ title: 'Fotografia de perfil', message: FORM_MESSAGES.avatarUpdateSuccess, variant: 'primary' });
+    notify({ title: t('profile.notifications.avatarTitle'), message: FORM_MESSAGES.avatarUpdateSuccess, variant: 'primary' });
   } catch (err: unknown) {
     if (err instanceof ApiError && err.errors?.avatar?.[0]) {
       avatarError.value = err.errors.avatar[0];
@@ -152,7 +154,7 @@ const saveProfile = async (data: UpdateProfileData): Promise<void> => {
   try {
     await updateProfile(data);
     showEditModal.value = false;
-    notify({ title: 'Dades personals', message: FORM_MESSAGES.profileUpdateSuccess, variant: 'primary' });
+    notify({ title: t('profile.notifications.detailsTitle'), message: FORM_MESSAGES.profileUpdateSuccess, variant: 'primary' });
   } catch (err: unknown) {
     handleProfileServerError(err);
   }
@@ -173,7 +175,7 @@ const handlePasswordChange = async (data: UpdatePasswordData): Promise<void> => 
   try {
     await updatePassword(data);
     showPasswordModal.value = false;
-    notify({ title: 'Modificar contrasenya', message: FORM_MESSAGES.passwordUpdateSuccess, variant: 'primary' });
+    notify({ title: t('profile.notifications.passwordTitle'), message: FORM_MESSAGES.passwordUpdateSuccess, variant: 'primary' });
   } catch (err: unknown) {
     handlePasswordServerError(err);
   }
@@ -193,7 +195,7 @@ const handleLogout = async (): Promise<void> => {
         <header class="c-profile-header">
           <div class="c-profile-header__top">
             <div class="c-profile-header__text">
-              <h1 class="c-profile-header__title">Dades personals</h1>
+              <h1 class="c-profile-header__title">{{ t('profile.header.title') }}</h1>
               <p class="c-profile-header__handle">{{ userHandle }}</p>
             </div>
 
@@ -201,7 +203,7 @@ const handleLogout = async (): Promise<void> => {
               type="button"
               class="c-profile-header__logout"
               data-testid="logout-btn"
-              aria-label="Tancar la sessió"
+              :aria-label="t('profile.header.logoutAriaLabel')"
               @click="handleLogout"
             >
               <ion-icon :icon="iconLogout" aria-hidden="true" />
@@ -213,7 +215,7 @@ const handleLogout = async (): Promise<void> => {
             <UserAvatar
               ref="avatarComponentRef"
               :src="user?.avatar"
-              :alt="`Fotografia de perfil de ${user?.name || 'usuari'}`"
+              :alt="t('profile.header.avatarAlt', { name: user?.name || 'usuari' })"
               size="xl"
               editable
               :disabled="isLoading"
@@ -263,7 +265,7 @@ const handleLogout = async (): Promise<void> => {
         <AvatarPreviewModal
           v-model:is-open="showAvatarModal"
           :preview-url="avatarPreviewUrl"
-          :alt-text="`Previsualització de la imatge de ${user?.name || 'usuari'}`"
+          :alt-text="t('profile.modals.avatarAlt', { name: user?.name || 'usuari' })"
           :is-loading="isLoading"
           :error-message="avatarError"
           @close="cancelAvatarPreview"

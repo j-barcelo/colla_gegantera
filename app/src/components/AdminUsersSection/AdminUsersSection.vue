@@ -6,14 +6,27 @@ import { alertController, IonButton, IonIcon, IonSpinner } from '@ionic/vue';
 import type { UpdateProfileData, User } from '@shared';
 import { iconArrowBack, iconFilterList, iconPersonAdd, useAdminUsers, useAuth, useNotification } from '@shared';
 import { onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
   'modal-open': [isOpen: boolean];
-  'back': [];
+  back: [];
 }>();
 
-const { users, totalUsers, isLoading, error, fetchUsers, addAllowedEmail, updateUser, removeUserOrInvitation } =
-  useAdminUsers();
+const {
+  users,
+  roles: availableRoles,
+  totalUsers,
+  isLoading,
+  error,
+  fetchUsers,
+  fetchRoles,
+  addAllowedEmail,
+  updateUser,
+  removeUserOrInvitation,
+} = useAdminUsers();
 const { user: authUser, syncCurrentUser, fetchUser: refreshAuthUser } = useAuth();
 const { notify } = useNotification();
 
@@ -53,82 +66,88 @@ const cancelEditing = (): void => {
   modalError.value = '';
 };
 
-const COLLA_ROLE_OPTIONS = ['Administració', 'Cap de colla', 'Portadors', 'Músics', 'Xarxes socials'] as const;
+const isAdminRoleName = (roleName: string): boolean => {
+  return availableRoles.value.some((role) => role.name === roleName && role.is_admin) || roleName === 'admin';
+};
 
 const handleRolesChange = async (newRoles: string[]): Promise<void> => {
   if (!selectedUser.value) return;
 
   const isSelf = String(selectedUser.value.id) === String(authUser.value?.id);
-  const hasAdmin = newRoles.includes('Administració') || newRoles.includes('admin');
+  const hasAdmin = newRoles.some(isAdminRoleName);
 
   if (isSelf && !hasAdmin) {
     notify({
-      title: 'Acció no permesa',
-      message: 'No et pots treure el rol d’administrador a tu mateix.',
+      title: t('adminUsers.notAllowedTitle'),
+      message: t('adminUsers.cannotRemoveOwnAdmin'),
       variant: 'danger',
     });
     return;
   }
 
-  const targetRole = hasAdmin ? 'admin' : 'member';
-
   try {
     const updated = await updateUser(selectedUser.value.id, {
       roles: newRoles,
-      role: targetRole,
     });
     selectedUser.value = {
       ...selectedUser.value,
       ...updated,
-      roles: newRoles,
-      role: targetRole,
+      roles: updated.roles ?? newRoles,
     };
 
     if (String(selectedUser.value.id) === String(authUser.value?.id)) {
-      syncCurrentUser({ roles: newRoles, role: targetRole });
+      syncCurrentUser({ roles: updated.roles ?? newRoles, role: updated.role });
       await refreshAuthUser().catch(() => {});
     }
 
-    const msg = 'Els rols de la colla s’han actualitzat correctament.';
-    notify({ title: 'Rols actualitzats', message: msg, variant: 'primary' });
+    notify({
+      title: t('adminUsers.rolesUpdatedTitle'),
+      message: t('adminUsers.rolesUpdatedMessage'),
+      variant: 'primary',
+    });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Error al modificar els rols.';
-    notify({ title: 'Error al modificar rols', message: msg, variant: 'danger' });
+    const msg = err instanceof Error ? err.message : t('adminUsers.rolesErrorMessage');
+    notify({ title: t('adminUsers.rolesErrorTitle'), message: msg, variant: 'danger' });
   }
 };
 
 const handleEditRole = async (): Promise<void> => {
   if (!selectedUser.value) return;
 
+  if (availableRoles.value.length === 0) {
+    await fetchRoles().catch(() => {});
+  }
+
   const currentRoles = (() => {
     if (Array.isArray(selectedUser.value.roles) && selectedUser.value.roles.length > 0) {
       return selectedUser.value.roles;
     }
-    if (selectedUser.value.role === 'admin') {
-      return ['Administració'];
+    const adminRole = availableRoles.value.find((role) => role.is_admin)?.name;
+    if (selectedUser.value.role === 'admin' && adminRole) {
+      return [adminRole];
     }
-    return ['Portadors'];
+    return [];
   })();
 
   const isSelf = String(selectedUser.value.id) === String(authUser.value?.id);
 
   const alert = await alertController.create({
-    header: 'Modificar rols',
-    subHeader: `Assigna els rols de la colla per a ${selectedUser.value.name}:`,
-    inputs: COLLA_ROLE_OPTIONS.map((role) => ({
+    header: t('adminUsers.editRolesHeader'),
+    subHeader: t('adminUsers.editRolesSubHeader', { name: selectedUser.value.name }),
+    inputs: availableRoles.value.map((role) => ({
       type: 'checkbox',
-      label: role,
-      value: role,
-      checked: currentRoles.includes(role),
-      disabled: isSelf && role === 'Administració',
+      label: role.name,
+      value: role.name,
+      checked: currentRoles.includes(role.name),
+      disabled: isSelf && role.is_admin,
     })),
     buttons: [
       {
-        text: 'Cancel·lar',
+        text: t('common.cancel'),
         role: 'cancel',
       },
       {
-        text: 'Desar',
+        text: t('common.save'),
         handler: async (selectedRoles: string[]) => {
           if (Array.isArray(selectedRoles)) {
             await handleRolesChange(selectedRoles);
@@ -143,22 +162,22 @@ const handleEditRole = async (): Promise<void> => {
 
 const handleAddNewUser = async (): Promise<void> => {
   const alert = await alertController.create({
-    header: 'Habilitar nou usuari',
-    subHeader: 'Introdueix el correu electrònic per permetre que es pugui registrar a la colla:',
+    header: t('adminUsers.enableUserHeader'),
+    subHeader: t('adminUsers.enableUserSubHeader'),
     inputs: [
       {
         name: 'email',
         type: 'email',
-        placeholder: 'correu@exemple.com',
+        placeholder: t('adminUsers.enableUserPlaceholder'),
       },
     ],
     buttons: [
       {
-        text: 'Cancel·lar',
+        text: t('common.cancel'),
         role: 'cancel',
       },
       {
-        text: 'Habilitar',
+        text: t('adminUsers.enableUserAction'),
         handler: async (data: { email?: string }) => {
           const email = data.email?.trim();
           if (!email) return false;
@@ -166,12 +185,15 @@ const handleAddNewUser = async (): Promise<void> => {
           try {
             await addAllowedEmail(email);
 
-            const msg = 'Correu autoritzat correctament. Ara ja es pot registrar.';
-            notify({ title: 'Usuari autoritzat', message: msg, variant: 'primary' });
+            notify({
+              title: t('adminUsers.authorizedSuccessTitle'),
+              message: t('adminUsers.authorizedSuccessMessage'),
+              variant: 'primary',
+            });
             return true;
           } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : "Error a l'autoritzar el correu.";
-            notify({ title: "Error a l'autoritzar", message, variant: 'danger' });
+            const message = err instanceof Error ? err.message : t('adminUsers.authorizedErrorTitle');
+            notify({ title: t('adminUsers.authorizedErrorTitle'), message, variant: 'danger' });
             return false;
           }
         },
@@ -198,9 +220,13 @@ const handleSaveUser = async (data: UpdateProfileData): Promise<void> => {
     }
 
     showEditModal.value = false;
-    notify({ title: 'Dades personals', message: "Dades de l'usuari actualitzades correctament.", variant: 'primary' });
+    notify({
+      title: t('adminUsers.userUpdatedTitle'),
+      message: t('adminUsers.userUpdatedMessage'),
+      variant: 'primary',
+    });
   } catch (err: unknown) {
-    modalError.value = err instanceof Error ? err.message : "Error a l'actualitzar l'usuari.";
+    modalError.value = err instanceof Error ? err.message : t('adminUsers.userUpdatedMessage');
   } finally {
     isSaving.value = false;
   }
@@ -211,37 +237,35 @@ const handleRemoveUser = async (user: User): Promise<void> => {
 
   if (!isPending && String(user.id) === String(authUser.value?.id)) {
     notify({
-      title: 'Acció no permesa',
-      message: 'No et pots eliminar a tu mateix.',
+      title: t('adminUsers.notAllowedTitle'),
+      message: t('adminUsers.cannotDeleteSelf'),
       variant: 'danger',
     });
     return;
   }
 
   const alert = await alertController.create({
-    header: isPending ? 'Cancel·lar autorització' : 'Eliminar usuari',
+    header: isPending ? t('adminUsers.cancelAuthHeader') : t('adminUsers.deleteUserHeader'),
     message: isPending
-      ? `Vols cancel·lar l'autorització per al correu ${user.email}?`
-      : `Vols eliminar l'usuari ${user.name}?`,
+      ? t('adminUsers.cancelAuthMessage', { email: user.email })
+      : t('adminUsers.deleteUserMessage', { name: user.name }),
     buttons: [
-      { text: 'Cancel·lar', role: 'cancel' },
+      { text: t('common.cancel'), role: 'cancel' },
       {
-        text: 'Eliminar',
+        text: t('common.delete'),
         role: 'destructive',
         handler: async () => {
           try {
             await removeUserOrInvitation(user.id);
             closeModal();
             notify({
-              title: isPending ? 'Autorització cancel·lada' : 'Usuari eliminat',
-              message: isPending
-                ? 'S’ha cancel·lat l’autorització correctament.'
-                : 'S’ha eliminat l’usuari correctament.',
+              title: isPending ? t('adminUsers.cancelAuthSuccessTitle') : t('adminUsers.deleteSuccessTitle'),
+              message: isPending ? t('adminUsers.cancelAuthSuccessMessage') : t('adminUsers.deleteSuccessMessage'),
               variant: 'primary',
             });
           } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Error al processar la sol·licitud.';
-            notify({ title: 'Error en la sol·licitud', message: msg, variant: 'danger' });
+            const msg = err instanceof Error ? err.message : t('adminUsers.rolesErrorMessage');
+            notify({ title: t('adminUsers.rolesErrorTitle'), message: msg, variant: 'danger' });
           }
         },
       },
@@ -252,9 +276,7 @@ const handleRemoveUser = async (user: User): Promise<void> => {
 };
 
 onMounted(async () => {
-  await fetchUsers().catch(() => {
-    // Error is handled in composable state
-  });
+  await Promise.all([fetchUsers().catch(() => {}), fetchRoles().catch(() => {})]);
 });
 </script>
 
@@ -267,22 +289,22 @@ onMounted(async () => {
           type="button"
           class="c-admin-users-section__back-btn"
           data-testid="back-btn"
-          aria-label="Tornar a l'inici"
+          :aria-label="t('adminUsers.backAriaLabel')"
           @click="emit('back')"
         >
           <ion-icon :icon="iconArrowBack" aria-hidden="true" />
         </button>
       </div>
 
-      <h2 class="c-admin-users-section__main-title">Gestió d’usuaris</h2>
+      <h2 class="c-admin-users-section__main-title">{{ t('adminUsers.title') }}</h2>
 
       <div class="c-admin-users-section__subbar">
         <button type="button" class="c-admin-users-section__filter-indicator">
           <ion-icon :icon="iconFilterList" class="c-admin-users-section__filter-icon" aria-hidden="true" />
-          <span class="c-admin-users-section__filter-label">Veure tots</span>
+          <span class="c-admin-users-section__filter-label">{{ t('adminUsers.filterAll') }}</span>
         </button>
         <div class="c-admin-users-section__counter">
-          <span class="c-admin-users-section__count-value">{{ totalUsers }}</span> usuaris
+          <span class="c-admin-users-section__count-value">{{ totalUsers }}</span> {{ t('adminUsers.counterSuffix') }}
         </div>
       </div>
     </header>
@@ -291,7 +313,7 @@ onMounted(async () => {
     <div class="c-admin-users-section__action-bar">
       <button type="button" class="c-admin-users-section__add-btn" data-testid="add-user-btn" @click="handleAddNewUser">
         <ion-icon :icon="iconPersonAdd" class="c-admin-users-section__add-icon" />
-        <span>Afegir nou usuari</span>
+        <span>{{ t('adminUsers.addUser') }}</span>
       </button>
     </div>
 
@@ -303,11 +325,11 @@ onMounted(async () => {
 
       <div v-else-if="error" class="c-admin-users-section__error">
         <p>{{ error }}</p>
-        <ion-button fill="outline" size="small" @click="fetchUsers">Reintentar</ion-button>
+        <ion-button fill="outline" size="small" @click="fetchUsers">{{ t('common.retry') }}</ion-button>
       </div>
 
       <div v-else-if="users.length === 0" class="c-admin-users-section__empty">
-        <p>No s'ha trobat cap usuari registrat.</p>
+        <p>{{ t('adminUsers.empty') }}</p>
       </div>
 
       <ul v-else class="c-admin-users-section__list">
@@ -316,7 +338,7 @@ onMounted(async () => {
             type="button"
             class="c-admin-users-section__item-btn"
             data-testid="user-item-btn"
-            :aria-label="`Consultar usuari ${user.name}`"
+            :aria-label="t('adminUsers.consultUserAria', { name: user.name })"
             @click="openUserModal(user)"
           >
             <UserAvatar :src="user.avatar" :alt="user.name" size="md" class="c-admin-users-section__avatar" />
@@ -327,17 +349,19 @@ onMounted(async () => {
               </span>
               <span class="c-admin-users-section__email">{{ user.email }}</span>
             </div>
-            <span v-if="user.is_pending" class="c-admin-users-section__badge c-admin-users-section__badge--pending"
-              >Pendent</span
-            >
-            <span v-else-if="user.role === 'admin'" class="c-admin-users-section__badge">Admin</span>
+            <span v-if="user.is_pending" class="c-admin-users-section__badge c-admin-users-section__badge--pending">{{
+              t('domain.attendance.tentative')
+            }}</span>
+            <span v-else-if="user.role === 'admin'" class="c-admin-users-section__badge">{{
+              t('domain.roles.adminBadge')
+            }}</span>
           </button>
         </li>
       </ul>
 
       <div class="c-admin-users-section__footer">
         <button type="button" class="c-admin-users-section__footer-btn">
-          <span class="c-admin-users-section__footer-text">Llista completa</span>
+          <span class="c-admin-users-section__footer-text">{{ t('adminUsers.fullList') }}</span>
         </button>
       </div>
     </section>

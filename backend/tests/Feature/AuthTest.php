@@ -157,7 +157,7 @@ class AuthTest extends TestCase {
 
         $response = $this->withHeader('Authorization', 'Bearer ' . $token)->postJson('/api/logout');
 
-        $response->assertOk()->assertJson(['message' => 'Logged out successfully']);
+        $response->assertOk()->assertJson(['message' => __('auth.logged_out')]);
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
 import { AppButton, iconCheck, iconLocationOn, iconRemove, iconSchedule } from '@shared';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   title: string;
@@ -26,6 +27,8 @@ const emit = defineEmits<{
   (e: 'click-details'): void;
   (e: 'toggle-status'): void;
 }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -41,8 +44,8 @@ const emit = defineEmits<{
         :aria-pressed="confirmed"
         :aria-label="
           confirmed
-            ? 'Assistència confirmada. Prem per canviar estat'
-            : 'Pendent de confirmació. Prem per confirmar assistència'
+            ? t('events.confirmedAriaLabel')
+            : t('events.pendingAriaLabel')
         "
         @click.stop="emit('toggle-status')"
       >
@@ -80,7 +83,7 @@ const emit = defineEmits<{
     <div class="c-event-card__footer">
       <div class="c-event-card__attendance">
         <p class="c-event-card__count">
-          Han confirmat <strong>{{ attendeesCount }} persones</strong>
+          {{ t('events.attendeesCount') }} <strong>{{ attendeesCount }} persones</strong>
         </p>
         <p class="c-event-card__roles">{{ carriersCount }} Portadors &nbsp; {{ musiciansCount }} Músics</p>
       </div>
@@ -90,10 +93,10 @@ const emit = defineEmits<{
         variant="outline-light"
         class="c-event-card__details-btn"
         data-testid="event-details-btn"
-        aria-label="Veure més detalls"
+        :aria-label="t('events.detailsAriaLabel')"
         @click.stop="emit('click-details')"
       >
-        + DETALLS
+        {{ t('events.detailsButton') }}
       </AppButton>
     </div>
   </article>

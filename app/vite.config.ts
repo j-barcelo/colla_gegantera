@@ -77,6 +77,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    setupFiles: [fileURLToPath(new URL('./tests/setup.ts', import.meta.url))],
     include: ['tests/unit/**/*.spec.ts', 'src/**/*.spec.ts', '../shared/src/**/*.spec.ts'],
     coverage: {
       reporter: ['text', 'lcov', 'html'],

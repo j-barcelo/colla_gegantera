@@ -2,6 +2,8 @@
 import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import { AppAlert, AppButton, iconClose } from '@shared';
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -11,11 +13,15 @@ interface Props {
   errorMessage?: string;
 }
 
-withDefaults(defineProps<Props>(), {
-  altText: 'Previsualització de la imatge de perfil',
+const { t } = useI18n();
+
+const props = withDefaults(defineProps<Props>(), {
+  altText: '',
   isLoading: false,
   errorMessage: '',
 });
+
+const resolvedAlt = computed(() => props.altText || t('profile.modals.defaultAvatarPreviewAlt'));
 
 const emit = defineEmits<{
   'update:isOpen': [value: boolean];
@@ -35,12 +41,14 @@ const handleClose = (): void => {
     <ion-content class="c-avatar-preview-modal__content">
       <div class="c-avatar-preview-modal__inner">
         <header class="c-avatar-preview-modal__header">
-          <h2 id="avatar-modal-title" class="c-avatar-preview-modal__title">Previsualització de la imatge</h2>
+          <h2 id="avatar-modal-title" class="c-avatar-preview-modal__title">
+            {{ t('profile.modals.avatarPreviewTitle') }}
+          </h2>
           <button
             type="button"
             class="c-avatar-preview-modal__close"
             data-testid="close-modal-btn"
-            aria-label="Tancar"
+            :aria-label="t('common.close')"
             @click="handleClose"
           >
             <ion-icon :icon="iconClose" aria-hidden="true" />
@@ -53,7 +61,7 @@ const handleClose = (): void => {
           </AppAlert>
 
           <div class="c-avatar-preview-modal__preview-wrap">
-            <UserAvatar :src="previewUrl" :alt="altText" size="xl" />
+            <UserAvatar :src="previewUrl" :alt="resolvedAlt" size="xl" />
             <AppButton
               type="button"
               variant="outline-light"
@@ -61,7 +69,7 @@ const handleClose = (): void => {
               :disabled="isLoading"
               @click="emit('change-file')"
             >
-              Triar una altra imatge
+              {{ t('profile.modals.chooseAnotherImage') }}
             </AppButton>
           </div>
 
@@ -73,7 +81,7 @@ const handleClose = (): void => {
               :disabled="isLoading"
               @click="handleClose"
             >
-              Cancel·lar
+              {{ t('common.cancel') }}
             </AppButton>
             <AppButton
               type="button"
@@ -82,7 +90,7 @@ const handleClose = (): void => {
               :disabled="isLoading"
               @click="emit('confirm')"
             >
-              {{ isLoading ? 'Desant...' : 'Desar imatge' }}
+              {{ isLoading ? t('profile.modals.saving') : t('profile.modals.saveAvatar') }}
             </AppButton>
           </div>
         </div>

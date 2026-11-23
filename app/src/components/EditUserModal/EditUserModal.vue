@@ -3,7 +3,8 @@ import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import { AppAlert, AppButton, AppInput, iconClose } from '@shared';
 import type { UpdateProfileData, User } from '@shared/types/auth';
 import { validators } from '@shared/utils/validators';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -13,12 +14,16 @@ interface Props {
   title?: string;
 }
 
+const { t } = useI18n();
+
 const props = withDefaults(defineProps<Props>(), {
   user: null,
   isSaving: false,
   errorMessage: '',
-  title: 'Editar dades personals',
+  title: '',
 });
+
+const modalTitle = computed(() => props.title || t('profile.modals.editTitle'));
 
 const emit = defineEmits<{
   'update:isOpen': [value: boolean];
@@ -44,10 +49,11 @@ const formData = ref<FormFields>({
 
 const localError = ref('');
 
-const validateName = validators.required('El nom és obligatori.');
-const validateSurname = validators.required('Els cognoms són obligatoris.');
-const validateEmail = validators.email();
-const validatePhone = validators.phone();
+const validateName = (value: string) => validators.required(t('validation.nameRequired'))(value);
+const validateSurname = (value: string) => validators.required(t('validation.surnameRequired'))(value);
+const validateEmail = (value: string) =>
+  validators.email(t('validation.emailRequired'), t('validation.emailInvalid'))(value);
+const validatePhone = (value: string) => validators.phone(t('validation.phoneInvalid'))(value);
 
 const initFormData = (): void => {
   localError.value = '';
@@ -95,7 +101,7 @@ const handleSubmit = (): void => {
   const phoneErr = formData.value.phone ? validatePhone(formData.value.phone) : null;
 
   if (nameErr || surnameErr || emailErr || phoneErr) {
-    localError.value = nameErr || surnameErr || emailErr || phoneErr || 'Revisa les dades del formulari.';
+    localError.value = nameErr || surnameErr || emailErr || phoneErr || t('validation.reviewFormData');
     return;
   }
 
@@ -114,12 +120,12 @@ const handleSubmit = (): void => {
     <ion-content class="c-edit-user-modal__content">
       <div class="c-edit-user-modal__inner">
         <header class="c-edit-user-modal__header">
-          <h2 id="edit-user-title" class="c-edit-user-modal__title">{{ title }}</h2>
+          <h2 id="edit-user-title" class="c-edit-user-modal__title">{{ modalTitle }}</h2>
           <button
             type="button"
             class="c-edit-user-modal__close"
             data-testid="close-modal-btn"
-            aria-label="Tancar"
+            :aria-label="t('common.close')"
             @click="handleClose"
           >
             <ion-icon :icon="iconClose" aria-hidden="true" />
@@ -136,8 +142,8 @@ const handleSubmit = (): void => {
             v-model="formData.name"
             type="text"
             name="name"
-            label="Nom"
-            placeholder="Nom"
+            :label="t('profile.details.name')"
+            :placeholder="t('profile.details.name')"
             :disabled="isSaving"
             :validator="validateName"
           />
@@ -147,8 +153,8 @@ const handleSubmit = (): void => {
             v-model="formData.surname"
             type="text"
             name="surname"
-            label="Cognoms"
-            placeholder="Cognoms"
+            :label="t('profile.details.surname')"
+            :placeholder="t('profile.details.surname')"
             :disabled="isSaving"
             :validator="validateSurname"
           />
@@ -159,8 +165,8 @@ const handleSubmit = (): void => {
             type="email"
             name="email"
             autocomplete="email"
-            label="Correu electrònic"
-            placeholder="Correu electrònic"
+            :label="t('profile.details.email')"
+            :placeholder="t('profile.details.email')"
             :disabled="isSaving"
             :validator="validateEmail"
           />
@@ -171,8 +177,8 @@ const handleSubmit = (): void => {
             type="tel"
             name="phone"
             autocomplete="tel"
-            label="Telèfon"
-            placeholder="Telèfon"
+            :label="t('profile.details.phone')"
+            :placeholder="t('profile.details.phone')"
             :disabled="isSaving"
             :validator="validatePhone"
           />
@@ -182,8 +188,8 @@ const handleSubmit = (): void => {
             v-model="formData.address"
             type="text"
             name="address"
-            label="Adreça"
-            placeholder="Adreça"
+            :label="t('profile.details.address')"
+            :placeholder="t('profile.details.address')"
             :disabled="isSaving"
           />
 
@@ -195,10 +201,10 @@ const handleSubmit = (): void => {
               :disabled="isSaving"
               @click="handleClose"
             >
-              Cancel·lar
+              {{ t('common.cancel') }}
             </AppButton>
             <AppButton type="submit" variant="outline-light" data-testid="save-btn" :disabled="isSaving">
-              {{ isSaving ? 'Desant...' : 'Desar canvis' }}
+              {{ isSaving ? t('profile.modals.saving') : t('profile.modals.saveChanges') }}
             </AppButton>
           </div>
         </form>

@@ -14,9 +14,11 @@ import {
 } from '@shared';
 import { useAuth } from '@shared/composables/useAuth';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
+const { t } = useI18n();
 const { register, isLoading } = useAuth();
 const { notify } = useNotification();
 
@@ -61,11 +63,10 @@ const handleRegister = async (): Promise<void> => {
     if (err instanceof ApiError && err.errors?.email) {
       const emailMsg = err.errors.email[0] || '';
       if (emailMsg.toLowerCase().includes('autoritzat')) {
-        errors.email = 'Correu no autoritzat.';
+        errors.email = t('auth.register.unauthorizedEmail');
         notify({
-          title: 'Registre no autoritzat',
-          message:
-            'Aquest correu no està a la llista d’admissions de la colla. Contacta amb un administrador per habilitar el teu registre.',
+          title: t('auth.register.unauthorizedTitle'),
+          message: t('auth.register.unauthorizedMessage'),
           variant: 'danger',
           duration: 5000,
         });
@@ -83,17 +84,17 @@ const handleRegister = async (): Promise<void> => {
           <figure class="c-login__brand">
             <img
               src="@shared/assets/images/logo-colla.svg"
-              alt="Colla Gegantera"
+              :alt="t('auth.register.logoAlt')"
               class="c-login__logo"
               width="300"
               height="125"
             />
-            <figcaption class="u-visually-hidden">Colla Gegantera - App de gestió interna</figcaption>
+            <figcaption class="u-visually-hidden">{{ t('auth.register.logoCaption') }}</figcaption>
           </figure>
         </header>
 
         <section class="c-login__body" aria-labelledby="register-heading">
-          <h1 id="register-heading" class="u-visually-hidden">Crear un nou compte a la Colla</h1>
+          <h1 id="register-heading" class="u-visually-hidden">{{ t('auth.register.title') }}</h1>
 
           <!-- Global alert if registration failed -->
           <AppAlert v-if="generalError" variant="danger">
@@ -111,8 +112,8 @@ const handleRegister = async (): Promise<void> => {
               v-model:error="errors.name"
               type="text"
               name="name"
-              label="Nom"
-              placeholder="Nom"
+              :label="t('auth.register.nameLabel')"
+              :placeholder="t('auth.register.namePlaceholder')"
               :disabled="isLoading"
               :validator="validateName"
             />
@@ -124,8 +125,8 @@ const handleRegister = async (): Promise<void> => {
               v-model:error="errors.surname"
               type="text"
               name="surname"
-              label="Cognoms"
-              placeholder="Cognoms"
+              :label="t('auth.register.surnameLabel')"
+              :placeholder="t('auth.register.surnamePlaceholder')"
               :disabled="isLoading"
               :validator="validateSurname"
             />
@@ -138,8 +139,8 @@ const handleRegister = async (): Promise<void> => {
               type="email"
               name="email"
               autocomplete="email"
-              label="Usuari / Correu electrònic"
-              placeholder="Correu electrònic"
+              :label="t('auth.register.emailLabel')"
+              :placeholder="t('auth.register.emailPlaceholder')"
               :disabled="isLoading"
               :validator="validateEmail"
             />
@@ -152,8 +153,8 @@ const handleRegister = async (): Promise<void> => {
               type="password"
               name="password"
               autocomplete="new-password"
-              label="Contrasenya (mínim 8 caràcters)"
-              placeholder="Contrasenya (mínim 8 caràcters)"
+              :label="t('auth.register.passwordLabel')"
+              :placeholder="t('auth.register.passwordPlaceholder')"
               :disabled="isLoading"
               :validator="validatePassword"
               @update:model-value="onPasswordChange"
@@ -167,19 +168,19 @@ const handleRegister = async (): Promise<void> => {
               type="password"
               name="password_confirmation"
               autocomplete="new-password"
-              label="Confirma la contrasenya"
-              placeholder="Confirma la contrasenya"
+              :label="t('auth.register.confirmPasswordLabel')"
+              :placeholder="t('auth.register.confirmPasswordPlaceholder')"
               :disabled="isLoading"
               :validator="validateConfirmation"
             />
 
             <div class="c-login__links-row">
-              <router-link to="/login" class="c-login__link"> Ja tens compte? Inicia sessió </router-link>
+              <router-link to="/login" class="c-login__link"> {{ t('auth.register.hasAccount') }} </router-link>
             </div>
 
             <div class="c-login__btn-wrap">
               <AppButton type="submit" variant="outline-light" :disabled="isLoading">
-                {{ isLoading ? 'CREANT COMPTE...' : 'REGISTRAR-SE' }}
+                {{ isLoading ? t('auth.register.submitting') : t('auth.register.submit') }}
               </AppButton>
             </div>
           </form>

@@ -6,11 +6,14 @@ import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import type { User } from '@shared';
 import { AppButton, iconClose } from '@shared';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
   user: User | null;
 }
+
+const { t } = useI18n();
 
 const props = defineProps<Props>();
 
@@ -38,7 +41,7 @@ const userHandle = computed(() => {
           <div class="c-profile-header__top">
             <div class="c-profile-header__text">
               <h1 id="user-modal-title" class="c-profile-header__title">
-                {{ user.is_pending ? 'Invitació pendent' : 'Dades personals' }}
+                {{ user.is_pending ? t('profile.modals.pendingInvitation') : t('profile.details.title') }}
               </h1>
               <p class="c-profile-header__handle">{{ userHandle }}</p>
             </div>
@@ -47,7 +50,7 @@ const userHandle = computed(() => {
               type="button"
               class="c-profile-header__logout"
               data-testid="close-modal-btn"
-              aria-label="Tancar"
+              :aria-label="t('common.close')"
               @click="emit('close')"
             >
               <ion-icon :icon="iconClose" aria-hidden="true" />
@@ -71,7 +74,7 @@ const userHandle = computed(() => {
             class="c-user-detail-modal__action-btn"
             @click="emit('remove', user)"
           >
-            {{ user.is_pending ? 'Cancel·lar autorització' : 'ELIMINAR USUARI' }}
+            {{ user.is_pending ? t('profile.modals.cancelAuthorization') : t('profile.modals.deleteUser') }}
           </AppButton>
         </section>
       </div>

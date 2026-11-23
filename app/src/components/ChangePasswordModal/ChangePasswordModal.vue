@@ -4,12 +4,15 @@ import { AppAlert, AppButton, AppInput, iconClose } from '@shared';
 import type { UpdatePasswordData } from '@shared/types/auth';
 import { validators } from '@shared/utils/validators';
 import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
   isSaving?: boolean;
   errorMessage?: string;
 }
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   isSaving: false,
@@ -27,12 +30,15 @@ const newPassword = ref('');
 const confirmPassword = ref('');
 const localError = ref('');
 
-const validateOldPassword = validators.required('La contrasenya actual és obligatòria.');
-const validateNewPassword = validators.password();
-const validateConfirmPassword = validators.passwordConfirmation(
-  () => newPassword.value,
-  'La confirmació de la contrasenya no coincideix.',
-);
+const validateOldPassword = (value: string) => validators.required(t('validation.currentPasswordRequired'))(value);
+const validateNewPassword = (value: string) =>
+  validators.password(t('validation.passwordRequired'), t('validation.passwordMinLength'))(value);
+const validateConfirmPassword = (value: string) =>
+  validators.passwordConfirmation(
+    () => newPassword.value,
+    t('validation.passwordConfirmRequired'),
+    t('validation.passwordMismatch'),
+  )(value);
 
 const resetForm = (): void => {
   oldPassword.value = '';
@@ -63,7 +69,7 @@ const handleSubmit = (): void => {
   const confirmErr = validateConfirmPassword(confirmPassword.value);
 
   if (oldErr || newErr || confirmErr) {
-    localError.value = oldErr || newErr || confirmErr || 'Revisa les dades de la contrasenya.';
+    localError.value = oldErr || newErr || confirmErr || t('validation.reviewPasswordData');
     return;
   }
 
@@ -80,12 +86,12 @@ const handleSubmit = (): void => {
     <ion-content class="c-change-password-modal__content">
       <div class="c-change-password-modal__inner">
         <header class="c-change-password-modal__header">
-          <h2 id="password-modal-title" class="c-change-password-modal__title">Modificar contrasenya</h2>
+          <h2 id="password-modal-title" class="c-change-password-modal__title">{{ t('profile.modals.passwordTitle') }}</h2>
           <button
             type="button"
             class="c-change-password-modal__close"
             data-testid="close-modal-btn"
-            aria-label="Tancar"
+            :aria-label="t('common.close')"
             @click="handleClose"
           >
             <ion-icon :icon="iconClose" aria-hidden="true" />
@@ -103,8 +109,8 @@ const handleSubmit = (): void => {
             type="password"
             name="current_password"
             autocomplete="current-password"
-            label="Contrasenya actual"
-            placeholder="Contrasenya actual"
+            :label="t('profile.passwordForm.currentPasswordLabel')"
+            :placeholder="t('profile.passwordForm.currentPasswordPlaceholder')"
             :disabled="isSaving"
             :validator="validateOldPassword"
           />
@@ -115,8 +121,8 @@ const handleSubmit = (): void => {
             type="password"
             name="password"
             autocomplete="new-password"
-            label="Nova contrasenya (mínim 8 caràcters)"
-            placeholder="Nova contrasenya (mínim 8 caràcters)"
+            :label="t('profile.passwordForm.newPasswordLabel')"
+            :placeholder="t('profile.passwordForm.newPasswordPlaceholder')"
             :disabled="isSaving"
             :validator="validateNewPassword"
           />
@@ -127,8 +133,8 @@ const handleSubmit = (): void => {
             type="password"
             name="password_confirmation"
             autocomplete="new-password"
-            label="Confirma la nova contrasenya"
-            placeholder="Confirma la nova contrasenya"
+            :label="t('profile.passwordForm.confirmPasswordLabel')"
+            :placeholder="t('profile.passwordForm.confirmPasswordPlaceholder')"
             :disabled="isSaving"
             :validator="validateConfirmPassword"
           />
@@ -141,10 +147,10 @@ const handleSubmit = (): void => {
               :disabled="isSaving"
               @click="handleClose"
             >
-              Cancel·lar
+              {{ t('common.cancel') }}
             </AppButton>
             <AppButton type="submit" variant="outline-primary" data-testid="save-btn" :disabled="isSaving">
-              {{ isSaving ? 'Desant...' : 'Desar contrasenya' }}
+              {{ isSaving ? t('profile.modals.saving') : t('profile.modals.savePassword') }}
             </AppButton>
           </div>
         </form>
