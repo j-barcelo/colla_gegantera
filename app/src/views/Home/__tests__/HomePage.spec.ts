@@ -1,6 +1,8 @@
 import { mount } from '@vue/test-utils';
+import type { EventItem } from '@shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
+import { i18n } from '../../../i18n';
 import HomePage from '../HomePage.vue';
 
 const navigateMock = vi.fn();
@@ -8,6 +10,7 @@ vi.mock('@ionic/vue', async () => {
   const actual = await vi.importActual('@ionic/vue');
   return {
     ...actual,
+    onIonViewWillEnter: vi.fn(),
     useIonRouter: () => ({
       navigate: navigateMock,
     }),
@@ -19,12 +22,36 @@ vi.mock('@ionic/vue', async () => {
 });
 
 const isAdminMock = ref(false);
-vi.mock('@shared/composables/useAuth', () => ({ useAuth: () => ({ isAdmin: isAdminMock }) }));
+const eventsMock = ref<EventItem[]>([]);
+const isLoadingEventsMock = ref(false);
+const eventsErrorMock = ref<string | null>(null);
+const fetchEventsMock = vi.fn().mockResolvedValue([]);
+const updateAttendanceMock = vi.fn().mockResolvedValue({});
+const notifyMock = vi.fn();
+
+vi.mock('@shared', async () => {
+  const actual = await vi.importActual<typeof import('@shared')>('@shared');
+  return {
+    ...actual,
+    useAuth: () => ({ isAdmin: isAdminMock }),
+    useEvents: () => ({
+      events: eventsMock,
+      isLoading: isLoadingEventsMock,
+      error: eventsErrorMock,
+      fetchEvents: fetchEventsMock,
+      updateAttendance: updateAttendanceMock,
+    }),
+    useNotification: () => ({ notify: notifyMock }),
+  };
+});
 
 describe('HomePage.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     isAdminMock.value = false;
+    eventsMock.value = [];
+    isLoadingEventsMock.value = false;
+    eventsErrorMock.value = null;
   });
 
   const mountHomePage = () =>
@@ -39,27 +66,28 @@ describe('HomePage.vue', () => {
       },
     });
 
-  it('renders home header and default filter state', () => {
+  it('renders home header, fetches events on mount, and hides admin button for members', () => {
     const wrapper = mountHomePage();
 
-    expect(wrapper.find('h1').text()).toMatch(/assistència/i);
-    expect(wrapper.find('button[aria-haspopup="listbox"]').text()).toMatch(/tot/i);
+    expect(wrapper.find('h1').text()).toBe(i18n.global.t('home.title'));
+    expect(wrapper.find('button[aria-haspopup="listbox"]').text()).toContain(i18n.global.t('home.filters.all'));
     expect(wrapper.findComponent({ name: 'EventsList' }).exists()).toBe(true);
-    expect(wrapper.find('button[aria-label="Panell d\'administració"]').exists()).toBe(false);
+    expect(wrapper.find(`button[aria-label="${i18n.global.t('home.adminPanelAriaLabel')}"]`).exists()).toBe(false);
+    expect(fetchEventsMock).toHaveBeenCalledWith('all');
   });
 
   it('shows admin icon button and navigates to admin users when user is admin', async () => {
     isAdminMock.value = true;
     const wrapper = mountHomePage();
 
-    const adminBtn = wrapper.find('button[aria-label="Panell d\'administració"]');
+    const adminBtn = wrapper.find(`button[aria-label="${i18n.global.t('home.adminPanelAriaLabel')}"]`);
     expect(adminBtn.exists()).toBe(true);
 
     await adminBtn.trigger('click');
     expect(navigateMock).toHaveBeenCalledWith('/admin/users', 'forward', 'push', expect.anything());
   });
 
-  it('toggles filter menu and selects a filter', async () => {
+  it('toggles filter menu, selects a filter, and refetches events', async () => {
     const wrapper = mountHomePage();
 
     const filterBtn = wrapper.find('button[aria-haspopup="listbox"]');
@@ -71,5 +99,38 @@ describe('HomePage.vue', () => {
     await confirmedOption.trigger('click');
 
     expect(wrapper.find('ul').exists()).toBe(false);
+    expect(fetchEventsMock).toHaveBeenLastCalledWith('confirmed');
+  });
+
+  it('toggles event attendance when EventsList emits toggle-status', async () => {
+    const sampleEvent: EventItem = {
+      id: 7,
+      edition: null,
+      title: 'Trobada Test',
+      description: null,
+      type: 'trobada',
+      start_date: '2027-01-10T10:00:00Z',
+      end_date: null,
+      attendance_deadline: null,
+      location: 'Inca',
+      map_url: null,
+      is_public: true,
+      confirmed: false,
+      user_attendance_status: 'pending',
+      user_attendance: null,
+      attendees_count: 3,
+      carriers_count: 2,
+      musicians_count: 1,
+      created_at: null,
+      updated_at: null,
+    };
+
+    eventsMock.value = [sampleEvent];
+    const wrapper = mountHomePage();
+    const eventsList = wrapper.findComponent({ name: 'EventsList' });
+
+    await eventsList.vm.$emit('toggle-status', sampleEvent);
+
+    expect(updateAttendanceMock).toHaveBeenCalledWith(7, { status: 'confirmed' });
   });
 });

@@ -1,95 +1,73 @@
 <script setup lang="ts">
 import EventCard from '@/components/EventCard/EventCard.vue';
+import { AppButton, formatEventDateParts, type EventItem } from '@shared';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-export interface EventListItem {
-  id: number | string;
-  title: string;
-  dayNumber: string | number;
-  monthName: string;
-  location: string;
-  time: string;
-  confirmed?: boolean;
-  attendeesCount?: number;
-  carriersCount?: number;
-  musiciansCount?: number;
-}
-
 interface Props {
-  items?: EventListItem[];
+  items?: EventItem[];
+  isLoading?: boolean;
+  error?: string | null;
 }
-
-const defaultMockEvents: EventListItem[] = [
-  {
-    id: 1,
-    title: "23ª TROBADA DE GEGANTS D'INCA",
-    dayNumber: '10',
-    monthName: 'NOVEMBRE',
-    location: 'Inca',
-    time: '09:30',
-    confirmed: true,
-    attendeesCount: 20,
-    carriersCount: 9,
-    musiciansCount: 4,
-  },
-  {
-    id: 2,
-    title: '27ª TROBADA DE GEGANTS DE SA POBLA',
-    dayNumber: '16',
-    monthName: 'NOVEMBRE',
-    location: 'Sa Pobla',
-    time: '17:00',
-    confirmed: false,
-    attendeesCount: 15,
-    carriersCount: 5,
-    musiciansCount: 2,
-  },
-  {
-    id: 3,
-    title: "TROBADA DE GEGANTS D'ALCÚDIA",
-    dayNumber: '23',
-    monthName: 'NOVEMBRE',
-    location: 'Alcúdia',
-    time: '16:00',
-    confirmed: true,
-    attendeesCount: 12,
-    carriersCount: 5,
-    musiciansCount: 0,
-  },
-];
 
 const props = withDefaults(defineProps<Props>(), {
   items: () => [],
+  isLoading: false,
+  error: null,
 });
 
 const emit = defineEmits<{
-  (e: 'select-event', item: EventListItem): void;
-  (e: 'details-event', item: EventListItem): void;
-  (e: 'toggle-status', item: EventListItem): void;
+  (e: 'select-event', item: EventItem): void;
+  (e: 'details-event', item: EventItem): void;
+  (e: 'toggle-status', item: EventItem): void;
+  (e: 'retry'): void;
 }>();
 
-const { t } = useI18n();
-const currentEvents = () => (props.items.length > 0 ? props.items : defaultMockEvents);
+const { t, locale } = useI18n();
+
+const formattedEvents = computed(() =>
+  props.items.map((event) => ({
+    raw: event,
+    ...formatEventDateParts(event.start_date, locale.value),
+  })),
+);
 </script>
 
 <template>
   <section class="c-events-list" :aria-label="t('events.listAriaLabel')">
-    <EventCard
-      v-for="event in currentEvents()"
-      :key="event.id"
-      :title="event.title"
-      :day-number="event.dayNumber"
-      :month-name="event.monthName"
-      :location="event.location"
-      :time="event.time"
-      :confirmed="event.confirmed"
-      :attendees-count="event.attendeesCount"
-      :carriers-count="event.carriersCount"
-      :musicians-count="event.musiciansCount"
-      @click="emit('select-event', event)"
-      @click-details="emit('details-event', event)"
-      @toggle-status="emit('toggle-status', event)"
-    />
+    <output v-if="isLoading && items.length === 0" class="c-events-list__status">
+      {{ t('events.loading') }}
+    </output>
+
+    <div v-else-if="error && items.length === 0" class="c-events-list__status" role="alert">
+      <p class="c-events-list__message">{{ error }}</p>
+      <AppButton type="button" variant="outline-light" @click="emit('retry')">
+        {{ t('events.retry') }}
+      </AppButton>
+    </div>
+
+    <p v-else-if="items.length === 0" class="c-events-list__status">
+      {{ t('events.empty') }}
+    </p>
+
+    <template v-else>
+      <EventCard
+        v-for="entry in formattedEvents"
+        :key="entry.raw.id"
+        :title="entry.raw.title"
+        :day-number="entry.dayNumber"
+        :month-name="entry.monthName"
+        :location="entry.raw.location"
+        :time="entry.time"
+        :confirmed="entry.raw.confirmed"
+        :attendees-count="entry.raw.attendees_count"
+        :carriers-count="entry.raw.carriers_count"
+        :musicians-count="entry.raw.musicians_count"
+        @click="emit('select-event', entry.raw)"
+        @click-details="emit('details-event', entry.raw)"
+        @toggle-status="emit('toggle-status', entry.raw)"
+      />
+    </template>
   </section>
 </template>
 

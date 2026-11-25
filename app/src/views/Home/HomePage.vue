@@ -1,15 +1,26 @@
 <script setup lang="ts">
 import EventsList from '@/components/EventsList/EventsList.vue';
 import { slideFromLeftTransition } from '@/utils/pageTransitions';
-import { createGesture, IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/vue';
-import { iconAdminPanelSettings, iconCalendar, iconFilterList, iconNotifications } from '@shared';
-import { useAuth } from '@shared/composables/useAuth';
+import { createGesture, IonContent, IonIcon, IonPage, onIonViewWillEnter, useIonRouter } from '@ionic/vue';
+import {
+  iconAdminPanelSettings,
+  iconCalendar,
+  iconFilterList,
+  iconNotifications,
+  useAuth,
+  useEvents,
+  useNotification,
+  type EventFilter,
+  type EventItem,
+} from '@shared';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 const ionRouter = useIonRouter();
 const { isAdmin } = useAuth();
+const { events, isLoading, error, fetchEvents, updateAttendance } = useEvents();
+const { notify } = useNotification();
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 
 let swipeGesture: ReturnType<typeof createGesture> | null = null;
@@ -20,7 +31,7 @@ const goToAdmin = () => {
   }
 };
 
-const activeFilter = ref<'all' | 'confirmed' | 'pending'>('all');
+const activeFilter = ref<EventFilter>('all');
 const showFilterMenu = ref(false);
 
 const filterOptions = computed(() => [
@@ -33,12 +44,39 @@ const activeFilterLabel = computed(() => {
   return filterOptions.value.find((f) => f.id === activeFilter.value)?.label ?? t('home.filters.all');
 });
 
-const selectFilter = (id: 'all' | 'confirmed' | 'pending') => {
-  activeFilter.value = id;
-  showFilterMenu.value = false;
+const loadEvents = async (): Promise<void> => {
+  try {
+    await fetchEvents(activeFilter.value);
+  } catch {
+    // Error handled by useEvents
+  }
 };
 
+const selectFilter = async (id: EventFilter): Promise<void> => {
+  activeFilter.value = id;
+  showFilterMenu.value = false;
+  await loadEvents();
+};
+
+const handleToggleStatus = async (event: EventItem): Promise<void> => {
+  const nextStatus = event.confirmed ? 'pending' : 'confirmed';
+
+  try {
+    await updateAttendance(event.id, { status: nextStatus });
+
+    if (activeFilter.value !== 'all') await loadEvents();
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : t('events.attendanceUpdateError');
+    notify({variant: 'danger', message});
+  }
+};
+
+onIonViewWillEnter(async () => {
+  await loadEvents();
+});
+
 onMounted(async () => {
+  await loadEvents();
   await nextTick();
   const pageEl = (pageRef.value as unknown as { $el?: HTMLElement })?.$el ?? (pageRef.value as unknown as HTMLElement);
   if (pageEl) {
@@ -123,7 +161,13 @@ onUnmounted(() => {
     </header>
 
     <ion-content :fullscreen="true" class="c-home-page__content">
-      <EventsList />
+      <EventsList
+        :items="events"
+        :is-loading="isLoading"
+        :error="error"
+        @retry="loadEvents"
+        @toggle-status="handleToggleStatus"
+      />
     </ion-content>
   </ion-page>
 </template>

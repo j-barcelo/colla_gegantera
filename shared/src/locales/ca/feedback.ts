@@ -22,5 +22,7 @@ export const feedback = {
   adminUsersInviteError: "Error a l'afegir el correu.",
   adminUsersUpdateError: "Error a l'actualitzar l'usuari.",
   adminUsersDeleteError: "Error a l'eliminar.",
+  eventsFetchError: 'Error al carregar els esdeveniments.',
+  eventAttendanceUpdateError: "Error a l'actualitzar l'assistència.",
 } as const;
 

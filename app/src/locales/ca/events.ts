@@ -7,5 +7,8 @@ export const events = {
   attendeesCount: 'Han confirmat',
   peopleCount: '{count} persones',
   rolesSummary: '{carriers} Portadors   {musicians} Músics',
+  loading: 'Carregant esdeveniments...',
+  empty: 'No hi ha esdeveniments per mostrar.',
+  retry: 'Torna a intentar-ho',
+  attendanceUpdateError: "No s'ha pogut actualitzar l'assistència.",
 } as const;
-

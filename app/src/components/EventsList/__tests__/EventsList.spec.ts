@@ -1,11 +1,36 @@
 import { mount } from '@vue/test-utils';
+import { sharedCa, type EventItem } from '@shared';
 import { describe, expect, it } from 'vitest';
-import EventsList, { type EventListItem } from '../EventsList.vue';
+import { i18n } from '../../../i18n';
+import EventsList from '../EventsList.vue';
+
+const buildEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
+  id: 99,
+  edition: null,
+  title: 'Trobada de Prova',
+  description: null,
+  type: 'trobada',
+  start_date: '2027-01-01T11:00:00',
+  end_date: null,
+  attendance_deadline: null,
+  location: 'Palma',
+  map_url: null,
+  is_public: true,
+  confirmed: true,
+  user_attendance_status: 'confirmed',
+  user_attendance: null,
+  attendees_count: 15,
+  carriers_count: 10,
+  musicians_count: 5,
+  created_at: null,
+  updated_at: null,
+  ...overrides,
+});
 
 describe('EventsList.vue', () => {
-  const mountEventsList = (items?: EventListItem[]) =>
+  const mountEventsList = (props: { items?: EventItem[]; isLoading?: boolean; error?: string | null } = {}) =>
     mount(EventsList, {
-      props: items ? { items } : {},
+      props,
       global: {
         stubs: {
           EventCard: true,
@@ -13,31 +38,41 @@ describe('EventsList.vue', () => {
       },
     });
 
-  it('renders default mock events when no items provided', () => {
-    const wrapper = mountEventsList();
-    const cards = wrapper.findAllComponents({ name: 'EventCard' });
+  it('renders empty state when no items provided', () => {
+    const wrapper = mountEventsList({ items: [] });
 
-    expect(cards).toHaveLength(3);
+    expect(wrapper.findAllComponents({ name: 'EventCard' })).toHaveLength(0);
+    expect(wrapper.text()).toContain(i18n.global.t('events.empty'));
   });
 
-  it('renders custom items when items prop is passed', () => {
-    const customItems: EventListItem[] = [
-      {
-        id: 99,
-        title: 'Trobada de Prova',
-        dayNumber: '01',
-        monthName: 'GENER',
-        location: 'Palma',
-        time: '11:00',
-        confirmed: true,
-      },
-    ];
+  it('renders loading state when loading with empty list', () => {
+    const wrapper = mountEventsList({ items: [], isLoading: true });
 
-    const wrapper = mountEventsList(customItems);
+    expect(wrapper.text()).toContain(i18n.global.t('events.loading'));
+  });
+
+  it('renders error state and emits retry when clicked', async () => {
+    const errorMessage = sharedCa.feedback.connectionError;
+    const wrapper = mountEventsList({ items: [], error: errorMessage });
+
+    expect(wrapper.text()).toContain(errorMessage);
+    await wrapper.find('button').trigger('click');
+    expect(wrapper.emitted('retry')).toHaveLength(1);
+  });
+
+  it('renders EventCard components with formatted date parts', () => {
+    const customItems = [buildEvent()];
+    const expectedMonth = new Intl.DateTimeFormat(i18n.global.locale.value, { month: 'long' })
+      .format(new Date(customItems[0].start_date))
+      .toUpperCase();
+    const wrapper = mountEventsList({ items: customItems });
     const cards = wrapper.findAllComponents({ name: 'EventCard' });
 
     expect(cards).toHaveLength(1);
     expect(cards[0].props('title')).toBe('Trobada de Prova');
+    expect(cards[0].props('dayNumber')).toBe('01');
+    expect(cards[0].props('monthName')).toBe(expectedMonth);
+    expect(cards[0].props('time')).toBe('11:00');
   });
 
   it.each([
@@ -45,10 +80,11 @@ describe('EventsList.vue', () => {
     { childEmit: 'click-details', forwardedEvent: 'details-event' },
     { childEmit: 'toggle-status', forwardedEvent: 'toggle-status' },
   ])('forwards $forwardedEvent when EventCard emits $childEmit', async ({ childEmit, forwardedEvent }) => {
-    const wrapper = mountEventsList();
+    const eventItem = buildEvent();
+    const wrapper = mountEventsList({ items: [eventItem] });
     const firstCard = wrapper.findComponent({ name: 'EventCard' });
 
     await firstCard.vm.$emit(childEmit);
-    expect(wrapper.emitted(forwardedEvent)).toBeTruthy();
+    expect(wrapper.emitted(forwardedEvent)).toEqual([[eventItem]]);
   });
 });

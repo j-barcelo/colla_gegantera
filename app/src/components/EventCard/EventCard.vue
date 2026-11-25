@@ -83,9 +83,11 @@ const { t } = useI18n();
     <div class="c-event-card__footer">
       <div class="c-event-card__attendance">
         <p class="c-event-card__count">
-          {{ t('events.attendeesCount') }} <strong>{{ attendeesCount }} persones</strong>
+          {{ t('events.attendeesCount') }} <strong>{{ t('events.peopleCount', { count: attendeesCount }) }}</strong>
         </p>
-        <p class="c-event-card__roles">{{ carriersCount }} Portadors &nbsp; {{ musiciansCount }} Músics</p>
+        <p class="c-event-card__roles">
+          {{ t('events.rolesSummary', { carriers: carriersCount, musicians: musiciansCount }) }}
+        </p>
       </div>
 
       <AppButton
