@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -35,6 +36,24 @@ class User extends Authenticatable {
      */
     public function roles(): BelongsToMany {
         return $this->belongsToMany(Role::class);
+    }
+
+    /**
+     * Events created by this user.
+     *
+     * @return HasMany<Event, $this>
+     */
+    public function createdEvents(): HasMany {
+        return $this->hasMany(Event::class, 'user_id');
+    }
+
+    /**
+     * Attendance responses registered by this user.
+     *
+     * @return HasMany<EventAttendance, $this>
+     */
+    public function eventAttendances(): HasMany {
+        return $this->hasMany(EventAttendance::class);
     }
 
     /**

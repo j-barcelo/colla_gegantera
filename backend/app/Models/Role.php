@@ -13,7 +13,10 @@ class Role extends Model {
 
     public const string ADMIN_NAME = 'Administració';
     public const string ADMIN_SLUG = 'administracio';
+    public const string HEAD_ROLE = 'Cap de colla';
     public const string DEFAULT_MEMBER_ROLE = 'Portadors';
+    public const string MUSICIAN_ROLE = 'Músics';
+    public const string SOCIAL_ROLE = 'Xarxes socials';
 
     /**
      * Canonical roles available across any colla.
@@ -22,10 +25,10 @@ class Role extends Model {
      */
     public const array CANONICAL_ROLES = [
         self::ADMIN_NAME,
-        'Cap de colla',
+        self::HEAD_ROLE,
         self::DEFAULT_MEMBER_ROLE,
-        'Músics',
-        'Xarxes socials',
+        self::MUSICIAN_ROLE,
+        self::SOCIAL_ROLE,
     ];
 
     /**
