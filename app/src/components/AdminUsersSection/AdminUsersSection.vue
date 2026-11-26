@@ -3,10 +3,13 @@ import EditUserModal from '@/components/EditUserModal/EditUserModal.vue';
 import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
 import UserDetailModal from '@/components/UserDetailModal/UserDetailModal.vue';
 import { alertController, IonButton, IonIcon, IonSpinner } from '@ionic/vue';
-import type { UpdateProfileData, User } from '@shared';
-import { iconArrowBack, iconFilterList, iconPersonAdd, useAdminUsers, useAuth, useNotification } from '@shared';
-import { onMounted, ref, watch } from 'vue';
+import type { FilterDropdownOption, UpdateProfileData, User } from '@shared';
+import { AppFilterDropdown, iconArrowBack, iconPersonAdd, useAdminUsers, useAuth, useNotification } from '@shared';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+
+const ALL_FILTER_ID = 'all';
+const PENDING_FILTER_ID = 'pending';
 
 const { t } = useI18n();
 
@@ -18,7 +21,6 @@ const emit = defineEmits<{
 const {
   users,
   roles: availableRoles,
-  totalUsers,
   isLoading,
   error,
   fetchUsers,
@@ -29,6 +31,41 @@ const {
 } = useAdminUsers();
 const { user: authUser, syncCurrentUser, fetchUser: refreshAuthUser } = useAuth();
 const { notify } = useNotification();
+
+const activeRoleFilter = ref<string>(ALL_FILTER_ID);
+
+const isPendingUser = (user: User): boolean => Boolean(user.is_pending) || user.status === 'pending';
+
+const resolveUserRoles = (user: User): string[] => {
+  if (Array.isArray(user.roles) && user.roles.length > 0) {
+    return user.roles;
+  }
+
+  const adminRole = availableRoles.value.find((role) => role.is_admin)?.name;
+  if (user.role === 'admin' && adminRole) {
+    return [adminRole];
+  }
+
+  return [];
+};
+
+const filterOptions = computed<FilterDropdownOption[]>(() => [
+  ...availableRoles.value.map((role) => ({ id: role.name, label: role.name })),
+  { id: PENDING_FILTER_ID, label: t('domain.attendance.tentative') },
+  { id: ALL_FILTER_ID, label: t('adminUsers.filterAll') },
+]);
+
+const filteredUsers = computed<User[]>(() => {
+  if (activeRoleFilter.value === ALL_FILTER_ID) {
+    return users.value;
+  }
+
+  if (activeRoleFilter.value === PENDING_FILTER_ID) {
+    return users.value.filter(isPendingUser);
+  }
+
+  return users.value.filter((user) => !isPendingUser(user) && resolveUserRoles(user).includes(activeRoleFilter.value));
+});
 
 // Modal state
 const showUserModal = ref<boolean>(false);
@@ -118,16 +155,7 @@ const handleEditRole = async (): Promise<void> => {
     await fetchRoles().catch(() => {});
   }
 
-  const currentRoles = (() => {
-    if (Array.isArray(selectedUser.value.roles) && selectedUser.value.roles.length > 0) {
-      return selectedUser.value.roles;
-    }
-    const adminRole = availableRoles.value.find((role) => role.is_admin)?.name;
-    if (selectedUser.value.role === 'admin' && adminRole) {
-      return [adminRole];
-    }
-    return [];
-  })();
+  const currentRoles = resolveUserRoles(selectedUser.value);
 
   const isSelf = String(selectedUser.value.id) === String(authUser.value?.id);
 
@@ -299,12 +327,13 @@ onMounted(async () => {
       <h2 class="c-admin-users-section__main-title">{{ t('adminUsers.title') }}</h2>
 
       <div class="c-admin-users-section__subbar">
-        <button type="button" class="c-admin-users-section__filter-indicator">
-          <ion-icon :icon="iconFilterList" class="c-admin-users-section__filter-icon" aria-hidden="true" />
-          <span class="c-admin-users-section__filter-label">{{ t('adminUsers.filterAll') }}</span>
-        </button>
+        <AppFilterDropdown
+          v-model="activeRoleFilter"
+          :options="filterOptions"
+          :fallback-label="t('adminUsers.filterAll')"
+        />
         <div class="c-admin-users-section__counter">
-          <span class="c-admin-users-section__count-value">{{ totalUsers }}</span> {{ t('adminUsers.counterSuffix') }}
+          <span class="c-admin-users-section__count-value">{{ filteredUsers.length }}</span> {{ t('adminUsers.counterSuffix') }}
         </div>
       </div>
     </header>
@@ -328,12 +357,12 @@ onMounted(async () => {
         <ion-button fill="outline" size="small" @click="fetchUsers">{{ t('common.retry') }}</ion-button>
       </div>
 
-      <div v-else-if="users.length === 0" class="c-admin-users-section__empty">
+      <div v-else-if="filteredUsers.length === 0" class="c-admin-users-section__empty">
         <p>{{ t('adminUsers.empty') }}</p>
       </div>
 
       <ul v-else class="c-admin-users-section__list">
-        <li v-for="user in users" :key="user.id" class="c-admin-users-section__item">
+        <li v-for="user in filteredUsers" :key="user.id" class="c-admin-users-section__item">
           <button
             type="button"
             class="c-admin-users-section__item-btn"

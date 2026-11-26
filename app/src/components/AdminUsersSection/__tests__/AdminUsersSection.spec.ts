@@ -2,6 +2,7 @@ import type { RoleOption, User } from '@shared';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
+import { i18n } from '../../../i18n';
 import AdminUsersSection from '../AdminUsersSection.vue';
 
 interface MockAlertButton {
@@ -254,6 +255,68 @@ describe('AdminUsersSection.vue', () => {
 
     expect(removeUserOrInvitationMock).toHaveBeenCalledWith(2);
     expect(notifyMock).toHaveBeenCalled();
+  });
+
+  it('filters users by role and by pending status using the filter dropdown', async () => {
+    usersMock.value = [
+      {
+        id: 1,
+        name: 'Admin',
+        surname: 'User',
+        email: 'admin@colla.cat',
+        role: 'admin',
+        roles: ['Administració'],
+        is_pending: false,
+      },
+      {
+        id: 2,
+        name: 'Marta',
+        surname: 'Serra',
+        email: 'marta@colla.cat',
+        role: 'member',
+        roles: ['Portadors'],
+        is_pending: false,
+      },
+      {
+        id: 3,
+        name: 'Pending',
+        surname: null,
+        email: 'pending@colla.cat',
+        role: 'member',
+        roles: ['Portadors'],
+        is_pending: true,
+      },
+    ];
+
+    const wrapper = mountSection();
+    const filterTrigger = wrapper.find('button[aria-haspopup="listbox"]');
+
+    expect(filterTrigger.text()).toBe(i18n.global.t('adminUsers.filterAll'));
+    expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(3);
+
+    await filterTrigger.trigger('click');
+    await wrapper.find('button[data-filter-id="Portadors"]').trigger('click');
+
+    expect(filterTrigger.text()).toBe('Portadors');
+    expect(wrapper.find('.c-admin-users-section__count-value').text()).toBe('1');
+    expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(1);
+    expect(wrapper.text()).toContain('Marta');
+    expect(wrapper.text()).not.toContain('pending@colla.cat');
+
+    await filterTrigger.trigger('click');
+    await wrapper.find('button[data-filter-id="pending"]').trigger('click');
+
+    expect(filterTrigger.text()).toBe(i18n.global.t('domain.attendance.tentative'));
+    expect(wrapper.find('.c-admin-users-section__count-value').text()).toBe('1');
+    expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(1);
+    expect(wrapper.text()).toContain('pending@colla.cat');
+
+    await filterTrigger.trigger('click');
+    await wrapper.find('button[data-filter-id="all"]').trigger('click');
+
+    expect(filterTrigger.text()).toBe(i18n.global.t('adminUsers.filterAll'));
+    expect(wrapper.find('.c-admin-users-section__count-value').text()).toBe('3');
+    expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(3);
   });
 
   it('emits back event when back button is clicked', async () => {

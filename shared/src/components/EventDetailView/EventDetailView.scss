@@ -1,0 +1,312 @@
+@use '../../../styles/2-tools/functions' as *;
+@use '../../../styles/2-tools/mixins' as *;
+
+.c-event-detail {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  &__hero {
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--cl-dark);
+  }
+
+  &__poster {
+    display: block;
+    width: 100%;
+    max-height: to-rem(420);
+    object-fit: cover;
+  }
+
+  &__header {
+    padding-block: to-rem(24) to-rem(8);
+    padding-inline: to-rem(20);
+    color: var(--cl-light);
+    background-color: var(--cl-primary);
+  }
+
+  &__title {
+    margin: 0;
+
+    @include font('text-lg', 1.15);
+
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+    text-transform: uppercase;
+    letter-spacing: to-rem(0.5);
+  }
+
+  &__datetime {
+    display: flex;
+    gap: to-rem(20);
+    align-items: baseline;
+    margin-block-start: to-rem(20);
+
+    @include font('text-sm', 1);
+
+    color: var(--cl-light);
+  }
+
+  &__date-label {
+    strong {
+      @include font('text-lg', 1);
+
+      font-weight: var(--fw-bold);
+    }
+  }
+
+  &__time-label {
+    display: inline-flex;
+    gap: to-rem(6);
+    align-items: baseline;
+  }
+
+  &__time-icon {
+    flex-shrink: 0;
+    align-self: center;
+    width: to-rem(20);
+    height: to-rem(20);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: to-rem(22);
+    height: to-rem(22);
+  }
+
+  &__location-section {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(12.8);
+    align-items: flex-start;
+    padding-block: to-rem(20);
+    padding-inline: to-rem(20);
+    color: var(--cl-dark);
+    background-color: var(--cl-light);
+  }
+
+  &__location-row {
+    display: flex;
+    gap: to-rem(8);
+    align-items: center;
+
+    @include font('text-sm');
+  }
+
+  &__location-icon {
+    flex-shrink: 0;
+    width: to-rem(26);
+    height: to-rem(26);
+  }
+
+  &__location-text {
+    font-weight: var(--fw-regular);
+
+    strong {
+      font-weight: var(--fw-bold);
+    }
+  }
+
+  &__map-btn {
+    padding-block: to-rem(8);
+    padding-inline: to-rem(18);
+    font-weight: var(--fw-bold);
+    letter-spacing: to-rem(0.5);
+  }
+
+  &__description-section {
+    padding-block: to-rem(86.4) to-rem(73.6);
+    padding-inline: to-rem(20);
+    color: var(--cl-light);
+    background-color: var(--cl-dark);
+  }
+
+  &__description {
+    margin: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-light);
+  }
+
+  &__itinerary-section {
+    padding-block: to-rem(51.2) to-rem(54.4);
+    padding-inline: to-rem(20);
+    color: var(--cl-dark);
+    background-color: var(--cl-light);
+  }
+
+  &__section-title {
+    margin: 0;
+
+    @include font('text-lg');
+
+    font-weight: var(--fw-bold);
+    color: var(--cl-dark);
+
+    &--light {
+      color: var(--cl-light);
+    }
+  }
+
+  &__itinerary {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(18);
+    padding: 0;
+    margin: 0;
+    margin-block-start: to-rem(20);
+    list-style: none;
+  }
+
+  &__itinerary-item {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(4);
+  }
+
+  &__itinerary-heading {
+    margin: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-dark);
+
+    strong {
+      font-weight: var(--fw-bold);
+      color: var(--cl-primary);
+    }
+  }
+
+  &__itinerary-place {
+    margin: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-text-muted);
+  }
+
+  &__attendance-section {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(8);
+    padding-block: to-rem(52) to-rem(40);
+    padding-inline: to-rem(20);
+    color: var(--cl-light);
+    background-color: var(--cl-primary);
+  }
+
+  &__status-row {
+    display: flex;
+    gap: to-rem(16);
+    align-items: center;
+    margin-block-end: to-rem(16);
+  }
+
+  &__status-text {
+    margin: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-light);
+  }
+
+  &__deadline {
+    margin: 0;
+    margin-block-end: to-rem(32);
+
+    @include font('text-sm');
+
+    color: var(--cl-light);
+  }
+
+  &__counts {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(4);
+  }
+
+  &__count-line,
+  &__roles-line {
+    margin: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-light);
+  }
+
+  &__roles-line {
+    display: flex;
+    gap: to-rem(16);
+  }
+
+  &__attendees-block {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(16);
+    padding-block-start: to-rem(16);
+    padding-inline: to-rem(20);
+    margin-inline: to-rem(-20);
+    border-top: to-rem(1) solid var(--cl-light);
+  }
+
+  &__copy-btn {
+    position: absolute;
+    inset-block-start: to-rem(14);
+    inset-inline-end: to-rem(20);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: to-rem(4);
+    color: var(--cl-light);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+  }
+
+  &__attendees {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(10);
+    padding: 0;
+    padding-inline-end: to-rem(32);
+    margin: 0;
+    list-style: none;
+  }
+
+  &__attendee {
+    display: flex;
+    gap: to-rem(12);
+    align-items: center;
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+    width: to-rem(32);
+    height: to-rem(32);
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  &__attendee-name {
+    @include font('text-sm');
+
+    color: var(--cl-light);
+  }
+
+  &__full-list-btn {
+    align-self: center;
+    padding: to-rem(4) to-rem(12);
+
+    @include font('text-sm');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-light);
+    text-decoration: underline;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+  }
+}

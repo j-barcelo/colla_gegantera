@@ -1,17 +1,18 @@
 <script setup lang="ts">
+import EventDetailModal from '@/components/EventDetailModal/EventDetailModal.vue';
 import EventsList from '@/components/EventsList/EventsList.vue';
 import { slideFromLeftTransition } from '@/utils/pageTransitions';
 import { createGesture, IonContent, IonIcon, IonPage, onIonViewWillEnter, useIonRouter } from '@ionic/vue';
 import {
+  AppFilterDropdown,
   iconAdminPanelSettings,
   iconCalendar,
-  iconFilterList,
   iconNotifications,
   useAuth,
   useEvents,
   useNotification,
-  type EventFilter,
   type EventItem,
+  type EventTypeFilter,
 } from '@shared';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -19,7 +20,7 @@ import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 const ionRouter = useIonRouter();
 const { isAdmin } = useAuth();
-const { events, isLoading, error, fetchEvents, updateAttendance } = useEvents();
+const { events, isLoading, error, fetchEvents, fetchEvent, updateAttendance } = useEvents();
 const { notify } = useNotification();
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 
@@ -31,44 +32,70 @@ const goToAdmin = () => {
   }
 };
 
-const activeFilter = ref<EventFilter>('all');
-const showFilterMenu = ref(false);
+const activeFilter = ref<EventTypeFilter>('all');
+const selectedEvent = ref<EventItem | null>(null);
+const isDetailOpen = ref(false);
+
+const currentDayNumber = computed(() => String(new Date().getDate()).padStart(2, '0'));
 
 const filterOptions = computed(() => [
+  { id: 'assaig' as const, label: t('home.filters.assaig') },
+  { id: 'trobada' as const, label: t('home.filters.trobada') },
+  { id: 'reunio' as const, label: t('home.filters.reunio') },
   { id: 'all' as const, label: t('home.filters.all') },
-  { id: 'confirmed' as const, label: t('home.filters.confirmed') },
-  { id: 'pending' as const, label: t('home.filters.pending') },
 ]);
-
-const activeFilterLabel = computed(() => {
-  return filterOptions.value.find((f) => f.id === activeFilter.value)?.label ?? t('home.filters.all');
-});
 
 const loadEvents = async (): Promise<void> => {
   try {
-    await fetchEvents(activeFilter.value);
+    const typeFilter = activeFilter.value === 'all' ? undefined : activeFilter.value;
+    await fetchEvents('all', typeFilter);
   } catch {
-    // Error handled by useEvents
+    // Error state is handled reactively by useEvents
   }
 };
 
-const selectFilter = async (id: EventFilter): Promise<void> => {
-  activeFilter.value = id;
-  showFilterMenu.value = false;
-  await loadEvents();
+const openEventDetail = async (event: EventItem): Promise<void> => {
+  selectedEvent.value = event;
+  isDetailOpen.value = true;
+
+  try {
+    const detailed = await fetchEvent(event.id);
+    if (selectedEvent.value?.id === event.id) {
+      selectedEvent.value = detailed;
+    }
+  } catch {
+    // Keep summary event visible if background detail refresh fails
+  }
+};
+
+const closeEventDetail = (): void => {
+  isDetailOpen.value = false;
+  selectedEvent.value = null;
 };
 
 const handleToggleStatus = async (event: EventItem): Promise<void> => {
   const nextStatus = event.confirmed ? 'pending' : 'confirmed';
 
   try {
-    await updateAttendance(event.id, { status: nextStatus });
+    const updated = await updateAttendance(event.id, { status: nextStatus });
 
-    if (activeFilter.value !== 'all') await loadEvents();
+    if (selectedEvent.value?.id === updated.id) {
+      selectedEvent.value = updated;
+    }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : t('events.attendanceUpdateError');
-    notify({variant: 'danger', message});
+    notify({
+      variant: 'danger',
+      message,
+    });
   }
+};
+
+const handleCopyAttendees = (): void => {
+  notify({
+    variant: 'primary',
+    message: t('events.attendeesCopied'),
+  });
 };
 
 onIonViewWillEnter(async () => {
@@ -129,34 +156,17 @@ onUnmounted(() => {
       <h1 class="c-home-page__title">{{ t('home.title') }}</h1>
 
       <div class="c-home-page__sub-bar">
-        <button
-          type="button"
-          class="c-home-page__filter-btn"
-          :aria-expanded="showFilterMenu"
-          aria-haspopup="listbox"
-          @click="showFilterMenu = !showFilterMenu"
-        >
-          <ion-icon :icon="iconFilterList" aria-hidden="true" />
-          <span>{{ activeFilterLabel }}</span>
-        </button>
+        <AppFilterDropdown
+          v-model="activeFilter"
+          :options="filterOptions"
+          :fallback-label="t('home.filters.all')"
+          @update:model-value="loadEvents"
+        />
 
         <button type="button" class="c-home-page__toggle-btn" :aria-label="t('home.calendarViewAriaLabel')">
           <ion-icon :icon="iconCalendar" aria-hidden="true" />
-          <span class="c-home-page__cal-num" aria-hidden="true">04</span>
+          <span class="c-home-page__cal-num" aria-hidden="true">{{ currentDayNumber }}</span>
         </button>
-
-        <ul v-if="showFilterMenu" class="c-home-page__menu">
-          <li
-            v-for="f in filterOptions"
-            :key="f.id"
-            class="c-home-page__menu-item"
-            :class="{ 'c-home-page__menu-item--active': activeFilter === f.id }"
-          >
-            <button type="button" class="c-home-page__menu-btn" :data-filter-id="f.id" @click="selectFilter(f.id)">
-              {{ f.label }}
-            </button>
-          </li>
-        </ul>
       </div>
     </header>
 
@@ -166,9 +176,19 @@ onUnmounted(() => {
         :is-loading="isLoading"
         :error="error"
         @retry="loadEvents"
+        @select-event="openEventDetail"
+        @details-event="openEventDetail"
         @toggle-status="handleToggleStatus"
       />
     </ion-content>
+
+    <EventDetailModal
+      :is-open="isDetailOpen"
+      :event="selectedEvent"
+      @close="closeEventDetail"
+      @toggle-status="handleToggleStatus"
+      @copy-attendees="handleCopyAttendees"
+    />
   </ion-page>
 </template>
 

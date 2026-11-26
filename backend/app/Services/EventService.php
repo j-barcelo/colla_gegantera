@@ -53,7 +53,7 @@ class EventService {
      * Load a single event with the authenticated user's attendance and aggregates.
      */
     public function loadEventForUser(Event $event, User $user): Event {
-        return $event->load($this->userRelations($user))
+        return $event->load([...$this->userRelations($user),  'confirmedAttendances.user:id,name,surname,avatar'])
             ->loadCount($this->attendanceCountConstraints())
             ->loadSum($this->confirmedCompanionsSumConstraint(), 'companions_count');
     }

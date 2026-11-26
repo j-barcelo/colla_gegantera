@@ -4,6 +4,23 @@ export type AttendanceStatus = 'pending' | 'confirmed' | 'declined';
 
 export type EventFilter = 'all' | 'confirmed' | 'pending';
 
+export type EventTypeFilter = 'all' | EventType;
+
+export interface EventItineraryItem {
+  time: string;
+  title: string;
+  location?: string | null;
+}
+
+export interface EventAttendeeSummary {
+  id: number;
+  name: string;
+  surname: string | null;
+  avatar: string | null;
+  companions_count: number;
+  performance_role: string | null;
+}
+
 export interface EventAttendanceDetail {
   status: AttendanceStatus;
   companions_count: number;
@@ -17,11 +34,14 @@ export interface EventItem {
   edition: string | null;
   title: string;
   description: string | null;
+  image: string | null;
+  itinerary: EventItineraryItem[];
   type: EventType;
   start_date: string;
   end_date: string | null;
   attendance_deadline: string | null;
   location: string;
+  address?: string | null;
   map_url: string | null;
   is_public: boolean;
   confirmed: boolean;
@@ -30,6 +50,7 @@ export interface EventItem {
   attendees_count: number;
   carriers_count: number;
   musicians_count: number;
+  attendees?: EventAttendeeSummary[];
   created_at: string | null;
   updated_at: string | null;
 }

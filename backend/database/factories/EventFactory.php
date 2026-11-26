@@ -20,6 +20,7 @@ class EventFactory extends Factory {
     public function definition(): array {
         $type = fake()->randomElement(EventType::cases());
         $city = fake()->city();
+        $address = fake()->streetAddress();
         $edition = $type === EventType::Trobada ? fake()->numberBetween(1, 35) . 'ª' : null;
         $startHour = fake()->randomElement([9, 10, 11, 16, 17, 18, 19]);
         $startMinute = fake()->randomElement([0, 30]);
@@ -49,17 +50,38 @@ class EventFactory extends Factory {
             ]),
         };
 
+        $itinerary = $type === EventType::Trobada ? [
+            [
+                'time' => $startDate->format('H:i') . 'h',
+                'title' => 'Concentració i plantada dels gegants de les diferents colles.',
+                'location' => 'Plaça Major de ' . $city,
+            ],
+            [
+                'time' => $startDate->copy()->addMinutes(90)->format('H:i') . 'h',
+                'title' => 'Cercavila.',
+                'location' => 'Carrers del centre de ' . $city,
+            ],
+            [
+                'time' => $startDate->copy()->addMinutes(150)->format('H:i') . 'h',
+                'title' => 'Ballada de gegants.',
+                'location' => 'Plaça de la Vila de ' . $city,
+            ],
+        ] : [];
+
         return [
             'user_id' => User::factory(),
             'edition' => $edition,
             'title' => $title,
             'description' => $description,
+            'image' => null,
+            'itinerary' => $itinerary,
             'type' => $type,
             'start_date' => $startDate,
             'end_date' => $startDate->copy()->addHours(fake()->numberBetween(2, 5)),
             'attendance_deadline' => $startDate->copy()->subDays(fake()->numberBetween(2, 5))->setTime(23, 59),
             'location' => $city,
-            'map_url' => null,
+            'address' => $address,
+            'map_url' => 'https://www.google.com/maps/search/?api=1&query=' . urlencode("$address, $city"),
             'is_public' => $type === EventType::Trobada ? fake()->boolean(85) : false,
         ];
     }

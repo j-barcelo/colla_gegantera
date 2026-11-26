@@ -11,4 +11,5 @@ export const events = {
   empty: 'No hi ha esdeveniments per mostrar.',
   retry: 'Torna a intentar-ho',
   attendanceUpdateError: "No s'ha pogut actualitzar l'assistència.",
+  attendeesCopied: "Llista d'assistents copiada.",
 } as const;

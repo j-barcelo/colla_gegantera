@@ -91,27 +91,6 @@
     justify-content: space-between;
   }
 
-  &__filter-btn {
-    display: inline-flex;
-    gap: to-rem(10);
-    align-items: center;
-    padding: 0;
-
-    @include font('text-sm');
-
-    color: var(--cl-dark);
-    cursor: pointer;
-    background-color: transparent;
-    border: none;
-
-    ion-icon {
-      width: to-rem(24);
-      height: to-rem(24);
-
-      @include font('text-md');
-    }
-  }
-
   &__toggle-btn {
     position: relative;
     display: flex;
@@ -138,51 +117,6 @@
     @include font('base');
 
     color: var(--cl-dark);
-  }
-
-  &__menu {
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline-start: 0;
-    z-index: 20;
-    width: to-rem(220);
-    padding-block: to-rem(6);
-    padding-inline: 0;
-    margin-block-start: to-rem(6);
-    list-style: none;
-    background-color: var(--cl-light);
-    border: to-rem(1) solid var(--cl-border-light);
-    border-radius: to-rem(10);
-    box-shadow: 0 to-rem(10) to-rem(20) rgb(0 0 0 / 10%);
-  }
-
-  &__menu-item {
-    padding: 0;
-
-    &--active .c-home-page__menu-btn {
-      font-weight: var(--fw-bold);
-      color: var(--cl-primary);
-      background-color: var(--cl-surface-muted);
-    }
-  }
-
-  &__menu-btn {
-    width: 100%;
-    padding-block: to-rem(8);
-    padding-inline: to-rem(14);
-
-    @include font('base');
-
-    font-weight: var(--fw-regular);
-    color: var(--cl-text-muted);
-    text-align: start;
-    cursor: pointer;
-    background-color: transparent;
-    border: none;
-
-    &:hover {
-      background-color: var(--cl-surface-muted);
-    }
   }
 
   &__content {

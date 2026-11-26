@@ -10,17 +10,22 @@ export interface EventDateParts {
 export function formatEventDateParts(isoDate: string, locale = 'ca-ES'): EventDateParts {
   const date = new Date(isoDate);
 
-  if (Number.isNaN(date.getTime())) {
-    return {dayNumber: '--',  monthName: '', time: '--:--'};
-  }
+  if (Number.isNaN(date.getTime()))  return {dayNumber: '--', monthName: '', time: '--:--'};
 
   const dayNumber = String(date.getDate()).padStart(2, '0');
   const monthName = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date).toUpperCase();
-  const time = new Intl.DateTimeFormat(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(date);
+  const time = new Intl.DateTimeFormat(locale, {hour: '2-digit',  minute: '2-digit', hour12: false}).format(date);
 
   return { dayNumber, monthName, time };
+}
+
+/**
+ * Format an ISO 8601 date string into a long human-readable date (e.g. "25 gener de 2024").
+ */
+export function formatEventFullDate(isoDate: string, locale = 'ca-ES'): string {
+  const date = new Date(isoDate);
+
+  if (Number.isNaN(date.getTime())) return '';
+
+  return new Intl.DateTimeFormat(locale, {day: 'numeric',  month: 'long', year: 'numeric'}).format(date);
 }

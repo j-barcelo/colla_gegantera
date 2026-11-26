@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AttendanceStatus;
 use App\Enums\EventType;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,11 +18,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'edition',
     'title',
     'description',
+    'image',
+    'itinerary',
     'type',
     'start_date',
     'end_date',
     'attendance_deadline',
     'location',
+    'address',
     'map_url',
     'is_public',
 ])]
@@ -58,6 +62,15 @@ class Event extends Model {
     }
 
     /**
+     * Confirmed member attendance responses for this event.
+     *
+     * @return HasMany<EventAttendance, $this>
+     */
+    public function confirmedAttendances(): HasMany {
+        return $this->hasMany(EventAttendance::class)->where('status', AttendanceStatus::Confirmed);
+    }
+
+    /**
      * Filter upcoming events ordered chronologically.
      *
      * @param  Builder<Event>  $query
@@ -87,6 +100,7 @@ class Event extends Model {
     protected function casts(): array {
         return [
             'type' => EventType::class,
+            'itinerary' => 'array',
             'start_date' => 'datetime',
             'end_date' => 'datetime',
             'attendance_deadline' => 'datetime',

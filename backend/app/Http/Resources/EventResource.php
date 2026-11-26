@@ -31,11 +31,14 @@ class EventResource extends JsonResource {
             'edition' => $this->edition,
             'title' => $this->title,
             'description' => $this->description,
+            'image' => $this->image,
+            'itinerary' => $this->itinerary ?? [],
             'type' => $this->type?->value ?? (string) $this->type,
             'start_date' => $this->start_date?->toIso8601String(),
             'end_date' => $this->end_date?->toIso8601String(),
             'attendance_deadline' => $this->attendance_deadline?->toIso8601String(),
             'location' => $this->location,
+            'address' => $this->address,
             'map_url' => $this->map_url,
             'is_public' => (bool) $this->is_public,
             'confirmed' => $userAttendance?->status === AttendanceStatus::Confirmed,
@@ -50,6 +53,17 @@ class EventResource extends JsonResource {
             'attendees_count' => $confirmedMembers + $confirmedCompanions,
             'carriers_count' => (int) ($this->carriers_count ?? 0),
             'musicians_count' => (int) ($this->musicians_count ?? 0),
+            'attendees' => $this->whenLoaded('confirmedAttendances', fn () => $this->confirmedAttendances
+                ->map(fn (EventAttendance $attendance) => [
+                    'id' => $attendance->user?->id ?? $attendance->user_id,
+                    'name' => $attendance->user?->name ?? '',
+                    'surname' => $attendance->user?->surname,
+                    'avatar' => $attendance->user?->avatar,
+                    'companions_count' => (int) $attendance->companions_count,
+                    'performance_role' => $attendance->performance_role,
+                ])
+                ->values()
+                ->all()),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

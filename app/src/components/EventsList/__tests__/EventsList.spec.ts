@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import { sharedCa, type EventItem } from '@shared';
+import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { i18n } from '../../../i18n';
 import EventsList from '../EventsList.vue';
@@ -9,6 +9,8 @@ const buildEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
   edition: null,
   title: 'Trobada de Prova',
   description: null,
+  image: null,
+  itinerary: [],
   type: 'trobada',
   start_date: '2027-01-01T11:00:00',
   end_date: null,
@@ -62,9 +64,8 @@ describe('EventsList.vue', () => {
 
   it('renders EventCard components with formatted date parts', () => {
     const customItems = [buildEvent()];
-    const expectedMonth = new Intl.DateTimeFormat(i18n.global.locale.value, { month: 'long' })
-      .format(new Date(customItems[0].start_date))
-      .toUpperCase();
+    const activeLocale = typeof i18n.global.locale === 'string' ? i18n.global.locale : (i18n.global.locale as { value: string }).value;
+    const expectedMonth = new Intl.DateTimeFormat(activeLocale, { month: 'long' }).format(new Date(customItems[0].start_date)).toUpperCase();
     const wrapper = mountEventsList({ items: customItems });
     const cards = wrapper.findAllComponents({ name: 'EventCard' });
 

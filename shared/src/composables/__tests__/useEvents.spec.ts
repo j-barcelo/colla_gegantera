@@ -14,6 +14,8 @@ const buildMockEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
   edition: '23ª',
   title: "23ª Trobada de Gegants d'Inca",
   description: 'Plantada i cercavila.',
+  image: null,
+  itinerary: [],
   type: 'trobada',
   start_date: '2027-01-10T09:30:00Z',
   end_date: '2027-01-10T14:00:00Z',
@@ -61,6 +63,36 @@ describe('useEvents composable', () => {
 
     expect(apiModule.apiFetch).toHaveBeenCalledWith('/api/events?filter=confirmed');
     expect(events.value).toEqual([confirmedEvent]);
+  });
+
+  it('passes type query parameter when event type filter is provided', async () => {
+    const rehearsalEvent = buildMockEvent({ id: 9, type: 'assaig', title: 'Assaig general' });
+    vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({ data: [rehearsalEvent] });
+
+    const { fetchEvents, events } = useEvents();
+    await fetchEvents('all', 'assaig');
+
+    expect(apiModule.apiFetch).toHaveBeenCalledWith('/api/events?type=assaig');
+    expect(events.value).toEqual([rehearsalEvent]);
+  });
+
+  it('fetches single event detail via GET /api/events/:id and updates matching item', async () => {
+    const summary = buildMockEvent({ id: 1 });
+    const detailed = buildMockEvent({
+      id: 1,
+      attendees: [{ id: 2, name: 'Miquel', surname: 'Pons', avatar: null, companions_count: 0, performance_role: 'Portadors' }],
+    });
+
+    vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({ data: [summary] });
+    const { fetchEvents, fetchEvent, events } = useEvents();
+    await fetchEvents();
+
+    vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({ data: detailed });
+    const result = await fetchEvent(1);
+
+    expect(apiModule.apiFetch).toHaveBeenCalledWith('/api/events/1');
+    expect(result).toEqual(detailed);
+    expect(events.value[0].attendees).toHaveLength(1);
   });
 
   it('sets error state when fetchEvents fails', async () => {

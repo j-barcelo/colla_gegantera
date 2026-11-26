@@ -2,15 +2,21 @@
 import { computed } from 'vue';
 
 interface Props {
-  variant?: 'outline-light' | 'outline-primary' | 'primary' | 'outline';
+  variant?: 'outline-light' | 'outline-primary' | 'outline-dark' | 'primary' | 'outline';
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
+  href?: string;
+  target?: string;
+  rel?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   variant: 'outline-light',
   type: 'button',
   disabled: false,
+  href: undefined,
+  target: undefined,
+  rel: undefined,
 });
 
 const emit = defineEmits<{
@@ -21,7 +27,17 @@ const buttonClasses = computed(() => ['c-btn', `c-btn--${props.variant}`]);
 </script>
 
 <template>
-  <button :type="type" :class="buttonClasses" :disabled="disabled" @click="emit('click', $event)">
+  <a
+    v-if="href"
+    :href="href"
+    :target="target"
+    :rel="rel"
+    :class="buttonClasses"
+    @click="emit('click', $event)"
+  >
+    <slot />
+  </a>
+  <button v-else :type="type" :class="buttonClasses" :disabled="disabled" @click="emit('click', $event)">
     <slot />
   </button>
 </template>

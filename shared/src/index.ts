@@ -14,6 +14,8 @@ export * from './utils/validators';
 
 export { default as AppAlert } from './components/AppAlert/AppAlert.vue';
 export { default as AppButton } from './components/AppButton/AppButton.vue';
+export { default as AppFilterDropdown } from './components/AppFilterDropdown/AppFilterDropdown.vue';
 export { default as AppInput } from './components/AppInput/AppInput.vue';
 export { default as AppNotification } from './components/AppNotification/AppNotification.vue';
 export { default as AppNotificationHost } from './components/AppNotification/AppNotificationHost.vue';
+export { default as EventDetailView } from './components/EventDetailView/EventDetailView.vue';

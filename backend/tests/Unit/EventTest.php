@@ -12,15 +12,20 @@ class EventTest extends TestCase {
     use RefreshDatabase;
 
     public function test_event_casts_dates_booleans_and_type_enum(): void {
+        $itinerary = [['time' => '09:30h', 'title' => 'Plantada', 'location' => 'Plaça Major']];
         $event = Event::factory()->create([
             'type' => EventType::Assaig,
             'is_public' => false,
+            'image' => 'https://example.org/poster.jpg',
+            'itinerary' => $itinerary,
         ]);
 
         $fresh = $event->fresh();
 
         $this->assertSame(EventType::Assaig, $fresh->type);
         $this->assertFalse($fresh->is_public);
+        $this->assertSame('https://example.org/poster.jpg', $fresh->image);
+        $this->assertSame($itinerary, $fresh->itinerary);
         $this->assertInstanceOf(Carbon::class, $fresh->start_date);
         $this->assertInstanceOf(Carbon::class, $fresh->end_date);
         $this->assertInstanceOf(Carbon::class, $fresh->attendance_deadline);

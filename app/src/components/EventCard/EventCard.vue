@@ -38,8 +38,8 @@ const { t } = useI18n();
     <div class="c-event-card__main">
       <button
         type="button"
-        class="c-event-card__status"
-        :class="confirmed ? 'c-event-card__status--confirmed' : 'c-event-card__status--pending'"
+        class="c-attendance-toggle"
+        :class="confirmed ? 'c-attendance-toggle--confirmed' : 'c-attendance-toggle--pending'"
         data-testid="attendance-toggle-btn"
         :aria-pressed="confirmed"
         :aria-label="
@@ -51,13 +51,13 @@ const { t } = useI18n();
       >
         <ion-icon
           v-if="confirmed"
-          class="c-event-card__check-icon"
+          class="c-attendance-toggle__icon"
           :icon="iconCheck"
           aria-hidden="true"
         />
         <ion-icon
           v-else
-          class="c-event-card__dash-icon"
+          class="c-attendance-toggle__icon"
           :icon="iconRemove"
           aria-hidden="true"
         />

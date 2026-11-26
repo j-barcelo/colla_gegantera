@@ -15,11 +15,14 @@ return new class extends Migration {
             $table->string('edition', 50)->nullable();
             $table->string('title');
             $table->text('description')->nullable();
+            $table->string('image')->nullable();
+            $table->json('itinerary')->nullable();
             $table->string('type', 30)->default('trobada');
             $table->dateTime('start_date')->index();
             $table->dateTime('end_date')->nullable();
             $table->dateTime('attendance_deadline')->nullable();
             $table->string('location');
+            $table->string('address')->nullable();
             $table->string('map_url')->nullable();
             $table->boolean('is_public')->default(true)->index();
             $table->timestamps();

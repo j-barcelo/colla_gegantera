@@ -4,9 +4,10 @@ export const home = {
   notificationsAriaLabel: 'Veure avisos i comunicats ({count} nou)',
   calendarViewAriaLabel: 'Vista de calendari',
   filters: {
+    assaig: 'Assajos',
+    trobada: 'Esdeveniments',
+    reunio: 'Reunions',
     all: 'Veure tot',
-    confirmed: 'Només confirmats',
-    pending: 'Pendents de confirmació',
   },
 } as const;
 

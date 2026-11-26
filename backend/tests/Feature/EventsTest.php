@@ -142,15 +142,42 @@ class EventsTest extends TestCase {
     }
 
     public function test_shows_single_event_and_returns_404_for_missing_event(): void {
-        $member = User::factory()->create();
-        $event = Event::factory()->create();
+        $member = User::factory()->create(['name' => 'Miquel', 'surname' => 'Pons Gomila']);
+        $otherConfirmed = User::factory()->create(['name' => 'Maria', 'surname' => 'Genovard']);
+        $itinerary = [['time' => '09:30h', 'title' => 'Plantada de gegants', 'location' => 'Plaça Major']];
+
+        $event = Event::factory()->create([
+            'image' => '/storage/events/inca-23.webp',
+            'itinerary' => $itinerary,
+            'location' => 'Inca',
+            'address' => 'Plaça de Santa Maria la Major',
+            'map_url' => 'https://maps.google.com/?q=Inca',
+        ]);
+
+        EventAttendance::factory()->for($event)->for($member)->confirmed()->create([
+            'companions_count' => 1,
+            'performance_role' => Role::DEFAULT_MEMBER_ROLE,
+        ]);
+        EventAttendance::factory()->for($event)->for($otherConfirmed)->confirmed()->create([
+            'companions_count' => 0,
+            'performance_role' => Role::MUSICIAN_ROLE,
+        ]);
+        EventAttendance::factory()->for($event)->declined()->create();
 
         Sanctum::actingAs($member);
 
         $this->getJson(self::EVENTS_URL . '/' . $event->id)
             ->assertOk()
             ->assertJsonPath('data.id', $event->id)
-            ->assertJsonPath('data.title', $event->title);
+            ->assertJsonPath('data.title', $event->title)
+            ->assertJsonPath('data.image', '/storage/events/inca-23.webp')
+            ->assertJsonPath('data.location', 'Inca')
+            ->assertJsonPath('data.address', 'Plaça de Santa Maria la Major')
+            ->assertJsonPath('data.map_url', 'https://maps.google.com/?q=Inca')
+            ->assertJsonPath('data.itinerary', $itinerary)
+            ->assertJsonCount(2, 'data.attendees')
+            ->assertJsonPath('data.attendees.0.name', 'Miquel')
+            ->assertJsonPath('data.attendees.0.companions_count', 1);
 
         $this->getJson(self::EVENTS_URL . '/999999')->assertNotFound();
     }

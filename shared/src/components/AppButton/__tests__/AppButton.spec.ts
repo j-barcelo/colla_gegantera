@@ -34,4 +34,20 @@ describe('AppButton.vue', () => {
     await wrapper.trigger('click');
     expect(wrapper.emitted('click')).toBeUndefined();
   });
+
+  it('renders an anchor element when href prop is provided', () => {
+    const wrapper = mount(AppButton, {
+      props: {
+        href: 'https://maps.google.com/?q=Inca',
+        variant: 'outline-dark',
+      },
+      slots: {
+        default: 'Veure mapa',
+      },
+    });
+
+    expect(wrapper.element.tagName).toBe('A');
+    expect(wrapper.attributes('href')).toBe('https://maps.google.com/?q=Inca');
+    expect(wrapper.classes()).toContain('c-btn--outline-dark');
+  });
 });
