@@ -23,6 +23,7 @@
     "dev:app": "npm run dev --workspace=app",
     "build:web": "npm run build --workspace=web",
     "build:app": "npm run build --workspace=app",
+    "build:android": "npm run build:capacitor --workspace=app && cd app && npx cap sync android",
     "build": "npm run build:web && npm run build:app",
     "lint:js": "eslint .",
     "lint:js:fix": "eslint . --fix",
