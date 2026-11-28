@@ -40,20 +40,25 @@ describe('TabsPage.vue', () => {
           },
           'ion-router-outlet': { template: '<div class="router-outlet-stub" />' },
           'ion-tab-bar': { template: '<nav><slot /></nav>' },
-          'ion-tab-button': { template: '<button :data-tab="$attrs.tab"><slot /></button>' },
+          'ion-tab-button': {
+            template: '<button :data-tab="$attrs.tab" :aria-label="$attrs[\'aria-label\']"><slot /></button>',
+          },
           'ion-icon': true,
-          'ion-label': { template: '<span><slot /></span>' },
+          'ion-label': { template: '<span class="ion-label-stub"><slot /></span>' },
           UserAvatar: true,
         },
       },
     });
 
-  it('renders tab bar items for home, gallery, and profile', () => {
+  it('renders tab bar items for home, gallery, and profile in compact icon-only mode', () => {
     const wrapper = mountTabsPage();
 
-    expect(wrapper.find('button[data-tab="home"]').exists()).toBe(true);
-    expect(wrapper.find('button[data-tab="gallery"]').exists()).toBe(true);
-    expect(wrapper.find('button[data-tab="profile"]').exists()).toBe(true);
+    const nav = wrapper.find('nav');
+    expect(nav.classes()).toContain('c-app-tab-bar');
+    expect(wrapper.findAll('.ion-label-stub')).toHaveLength(0);
+    expect(wrapper.find('button[data-tab="home"]').attributes('aria-label')).toBeTruthy();
+    expect(wrapper.find('button[data-tab="gallery"]').attributes('aria-label')).toBeTruthy();
+    expect(wrapper.find('button[data-tab="profile"]').attributes('aria-label')).toBeTruthy();
   });
 
   it('updates current tab based on route changes', async () => {

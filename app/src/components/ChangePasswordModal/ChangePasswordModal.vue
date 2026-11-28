@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useModalSystemBars } from '@/composables/useModalSystemBars';
+import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import { AppAlert, AppButton, AppInput, iconClose } from '@shared';
 import type { UpdatePasswordData } from '@shared/types/auth';
@@ -19,6 +21,8 @@ const props = withDefaults(defineProps<Props>(), {
   errorMessage: '',
 });
 
+useModalSystemBars(() => props.isOpen, 'change-password-modal', SYSTEM_BAR_THEMES.darkBars);
+
 const emit = defineEmits<{
   'update:isOpen': [value: boolean];
   close: [];
@@ -32,7 +36,8 @@ const localError = ref('');
 
 const validateOldPassword = (value: string) => validators.required(t('validation.currentPasswordRequired'))(value);
 const validateNewPassword = (value: string) =>
-  validators.password(t('validation.passwordRequired'), t('validation.passwordMinLength'))(value);
+  validators.required(t('validation.passwordRequired'))(value) ||
+  validators.password(t('validation.passwordMinLength'))(value);
 const validateConfirmPassword = (value: string) =>
   validators.passwordConfirmation(
     () => newPassword.value,

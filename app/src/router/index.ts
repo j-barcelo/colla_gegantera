@@ -1,3 +1,4 @@
+import { syncRouteSystemBars } from '@/services/systemBars';
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { useAuth } from '@shared/composables/useAuth';
 import { getStoredToken } from '@shared/utils/api';
@@ -69,6 +70,10 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
   }
 
   next();
+});
+
+router.afterEach((to: RouteLocationNormalized) => {
+  void syncRouteSystemBars(to.path);
 });
 
 export default router;

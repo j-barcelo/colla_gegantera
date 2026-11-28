@@ -1,0 +1,28 @@
+@use '@shared/styles' as *;
+
+.c-safe-area-strip {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  width: 100%;
+
+  &--top {
+    height: var(--ion-safe-area-top, 0);
+  }
+
+  &--bottom {
+    height: var(--ion-safe-area-bottom, 0);
+  }
+
+  &--primary {
+    background-color: var(--cl-primary);
+  }
+
+  &--light {
+    background-color: var(--cl-light);
+  }
+
+  &--dark {
+    background-color: var(--cl-dark);
+  }
+}

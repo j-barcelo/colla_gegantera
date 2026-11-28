@@ -35,10 +35,12 @@ import '@ionic/vue/css/palettes/dark.system.css';
 import '@shared/styles/index.scss';
 import { i18n } from './i18n';
 import { initAppStorage } from './services/storage';
+import { syncRouteSystemBars } from './services/systemBars';
 import './theme/variables.css';
 
 const app = createApp(App).use(IonicVue).use(router).use(i18n);
 
 await initAppStorage();
 await router.isReady();
+void syncRouteSystemBars(router.currentRoute.value.path);
 app.mount('#app');

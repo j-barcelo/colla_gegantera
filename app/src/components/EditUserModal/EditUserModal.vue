@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useModalSystemBars } from '@/composables/useModalSystemBars';
+import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import { AppAlert, AppButton, AppInput, iconClose } from '@shared';
 import type { UpdateProfileData, User } from '@shared/types/auth';
@@ -24,6 +26,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const modalTitle = computed(() => props.title || t('profile.modals.editTitle'));
+useModalSystemBars(() => props.isOpen, 'edit-user-modal', SYSTEM_BAR_THEMES.darkBars);
 
 const emit = defineEmits<{
   'update:isOpen': [value: boolean];

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminUsersSection from '@/components/AdminUsersSection/AdminUsersSection.vue';
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { slideFromLeftTransition } from '@/utils/pageTransitions';
 import { createGesture, IonContent, IonPage, useIonRouter } from '@ionic/vue';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
@@ -42,9 +43,13 @@ onUnmounted(() => {
 
 <template>
   <ion-page ref="pageRef" class="c-admin-page">
+    <SafeAreaStrip position="top" variant="light" />
+
     <ion-content class="c-admin-page__content">
       <AdminUsersSection @modal-open="isModalOpen = $event" @back="handleGoBack" />
     </ion-content>
+
+    <SafeAreaStrip position="bottom" variant="light" />
   </ion-page>
 </template>
 

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
+import { useModalSystemBars } from '@/composables/useModalSystemBars';
+import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import { AppAlert, AppButton, iconClose } from '@shared';
 import { computed } from 'vue';
@@ -22,6 +24,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const resolvedAlt = computed(() => props.altText || t('profile.modals.defaultAvatarPreviewAlt'));
+useModalSystemBars(() => props.isOpen, 'avatar-preview-modal', SYSTEM_BAR_THEMES.darkBars);
 
 const emit = defineEmits<{
   'update:isOpen': [value: boolean];
