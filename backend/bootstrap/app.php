@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', SetLocaleFromHeader::class);
         $middleware->appendToGroup('web', SetLocaleFromHeader::class);
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

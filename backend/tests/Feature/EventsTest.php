@@ -31,6 +31,7 @@ class EventsTest extends TestCase {
         $event = Event::factory()->create();
 
         $this->getJson(self::EVENTS_URL)->assertUnauthorized();
+        $this->get(self::EVENTS_URL, ['Accept' => 'text/html'])->assertUnauthorized();
         $this->getJson(self::EVENTS_URL . '/' . $event->id)->assertUnauthorized();
         $this->putJson($this->attendanceUrl($event), [
             'status' => AttendanceStatus::Confirmed->value,
