@@ -12,11 +12,10 @@ use App\Http\Requests\Api\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AvatarService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller {
@@ -115,16 +114,9 @@ class AuthController extends Controller {
     /**
      * Update the authenticated user avatar image.
      */
-    public function updateAvatar(UpdateAvatarRequest $request): JsonResponse {
-        $user = $request->user();
+    public function updateAvatar(UpdateAvatarRequest $request, AvatarService $avatarService): JsonResponse {
+        $updated = $avatarService->replaceAvatar($request->user(), $request->file('avatar'));
 
-        if ($user->avatar && str_starts_with($user->avatar, '/storage/avatars/')) {
-            Storage::disk('public')->delete(Str::after($user->avatar, '/storage/'));
-        }
-
-        $path = $request->file('avatar')->store('avatars', 'public');
-        $user->update(['avatar' => '/storage/' . $path]);
-
-        return response()->json(['user' => new UserResource($user->fresh())]);
+        return response()->json(['user' => new UserResource($updated)]);
     }
 }

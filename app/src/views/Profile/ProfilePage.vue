@@ -5,19 +5,12 @@ import EditUserModal from '@/components/EditUserModal/EditUserModal.vue';
 import ProfileDetails from '@/components/ProfileDetails/ProfileDetails.vue';
 import ProfileRoles from '@/components/ProfileRoles/ProfileRoles.vue';
 import ProfileSecurity from '@/components/ProfileSecurity/ProfileSecurity.vue';
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
+import { useAvatarUpload } from '@/composables/useAvatarUpload';
 import { IonContent, IonIcon, IonPage, onIonViewWillEnter } from '@ionic/vue';
 import type { UpdatePasswordData, UpdateProfileData } from '@shared';
-import {
-  ApiError,
-  AppAlert,
-  FORM_MESSAGES,
-  iconError,
-  iconLogout,
-  optimizeAvatarToWebp,
-  useNotification,
-  validators,
-} from '@shared';
+import { ApiError, AppAlert, FORM_MESSAGES, iconError, iconLogout, useNotification } from '@shared';
 import { useAuth } from '@shared/composables/useAuth';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -30,14 +23,31 @@ const { notify } = useNotification();
 
 const showEditModal = ref(false);
 const showPasswordModal = ref(false);
-const showAvatarModal = ref(false);
 const avatarComponentRef = ref<InstanceType<typeof UserAvatar> | null>(null);
-const pendingAvatarFile = ref<File | null>(null);
-const avatarPreviewUrl = ref('');
 
-const avatarError = ref('');
 const profileError = ref('');
 const passwordError = ref('');
+
+const {
+  showAvatarModal,
+  avatarPreviewUrl,
+  avatarError,
+  handleAvatarSelected,
+  cancelAvatarPreview,
+  confirmAvatarUpload,
+} = useAvatarUpload(async (file) => {
+  await updateAvatar(file);
+  notify({
+    title: t('profile.notifications.avatarTitle'),
+    message: FORM_MESSAGES.avatarUpdateSuccess,
+    variant: 'primary',
+  });
+});
+
+const triggerAvatarSelection = (): void => {
+  avatarError.value = '';
+  avatarComponentRef.value?.openFilePicker();
+};
 
 const handleProfileServerError = (err: unknown): void => {
   if (err instanceof ApiError && err.errors) {
@@ -78,68 +88,6 @@ const userHandle = computed(() => {
   return '#usuari';
 });
 
-const validateAvatarFile = validators.avatarFile();
-
-const clearAvatarPreview = (): void => {
-  if (avatarPreviewUrl.value) {
-    URL.revokeObjectURL(avatarPreviewUrl.value);
-    avatarPreviewUrl.value = '';
-  }
-  pendingAvatarFile.value = null;
-};
-
-const triggerAvatarSelection = (): void => {
-  avatarError.value = '';
-  avatarComponentRef.value?.openFilePicker();
-};
-
-const handleAvatarSelected = async (file: File): Promise<void> => {
-  avatarError.value = '';
-
-  const validationError = validateAvatarFile(file);
-  if (validationError) {
-    avatarError.value = validationError;
-    return;
-  }
-
-  try {
-    clearAvatarPreview();
-    const optimized = await optimizeAvatarToWebp(file);
-    pendingAvatarFile.value = optimized.file;
-    avatarPreviewUrl.value = optimized.previewUrl;
-    showAvatarModal.value = true;
-  } catch (err: unknown) {
-    avatarError.value = err instanceof Error ? err.message : FORM_MESSAGES.avatarUpdateFallback;
-  }
-};
-
-const cancelAvatarPreview = (): void => {
-  clearAvatarPreview();
-  avatarError.value = '';
-  showAvatarModal.value = false;
-};
-
-const confirmAvatarUpload = async (): Promise<void> => {
-  if (!pendingAvatarFile.value) return;
-
-  avatarError.value = '';
-
-  try {
-    await updateAvatar(pendingAvatarFile.value);
-    clearAvatarPreview();
-    showAvatarModal.value = false;
-    notify({ title: t('profile.notifications.avatarTitle'), message: FORM_MESSAGES.avatarUpdateSuccess, variant: 'primary' });
-  } catch (err: unknown) {
-    if (err instanceof ApiError && err.errors?.avatar?.[0]) {
-      avatarError.value = err.errors.avatar[0];
-    } else if (err instanceof Error && err.message) {
-      avatarError.value = err.message;
-    } else {
-      avatarError.value = FORM_MESSAGES.avatarUpdateFallback;
-    }
-  }
-};
-
 const startEditing = (): void => {
   profileError.value = '';
   showEditModal.value = true;
@@ -154,7 +102,11 @@ const saveProfile = async (data: UpdateProfileData): Promise<void> => {
   try {
     await updateProfile(data);
     showEditModal.value = false;
-    notify({ title: t('profile.notifications.detailsTitle'), message: FORM_MESSAGES.profileUpdateSuccess, variant: 'primary' });
+    notify({
+      title: t('profile.notifications.detailsTitle'),
+      message: FORM_MESSAGES.profileUpdateSuccess,
+      variant: 'primary',
+    });
   } catch (err: unknown) {
     handleProfileServerError(err);
   }
@@ -175,7 +127,11 @@ const handlePasswordChange = async (data: UpdatePasswordData): Promise<void> => 
   try {
     await updatePassword(data);
     showPasswordModal.value = false;
-    notify({ title: t('profile.notifications.passwordTitle'), message: FORM_MESSAGES.passwordUpdateSuccess, variant: 'primary' });
+    notify({
+      title: t('profile.notifications.passwordTitle'),
+      message: FORM_MESSAGES.passwordUpdateSuccess,
+      variant: 'primary',
+    });
   } catch (err: unknown) {
     handlePasswordServerError(err);
   }
@@ -189,7 +145,9 @@ const handleLogout = async (): Promise<void> => {
 
 <template>
   <ion-page>
-    <ion-content :fullscreen="true">
+    <SafeAreaStrip position="top" variant="primary" />
+
+    <ion-content>
       <main class="c-profile-view">
         <!-- Cyan Hero Header -->
         <header class="c-profile-header">

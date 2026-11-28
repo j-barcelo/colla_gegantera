@@ -30,7 +30,8 @@ export const auth = {
     submitting: 'CREANT COMPTE...',
     hasAccount: 'Ja tens compte? Inicia sessió',
     unauthorizedTitle: 'Registre no autoritzat',
-    unauthorizedMessage: "Aquest correu no està a la llista d'admissions de la colla. Contacta amb un administrador per habilitar el teu registre.",
+    unauthorizedMessage:
+      "Aquest correu no està a la llista d'admissions de la colla. Contacta amb un administrador per habilitar el teu registre.",
     unauthorizedEmail: 'Correu no autoritzat.',
   },
 } as const;
