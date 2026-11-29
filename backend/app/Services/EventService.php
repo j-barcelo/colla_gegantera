@@ -3,12 +3,16 @@
 namespace App\Services;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\EventType;
 use App\Models\Event;
 use App\Models\EventAttendance;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class EventService {
@@ -56,6 +60,81 @@ class EventService {
         return $event->load([...$this->userRelations($user),  'confirmedAttendances.user:id,name,surname,avatar'])
             ->loadCount($this->attendanceCountConstraints())
             ->loadSum($this->confirmedCompanionsSumConstraint(), 'companions_count');
+    }
+
+    /**
+     * Create a new event and optionally store its poster image on the public disk.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function createEvent(User $creator, array $data, ?UploadedFile $image = null): Event {
+        $imagePath = $image ? '/storage/' . $image->store('events', 'public') : null;
+
+        $event = Event::create(['user_id' => $creator->id,  ...$this->buildEventAttributes($data, $imagePath)]);
+
+        return $this->loadEventForUser($event, $creator);
+    }
+
+    /**
+     * Update an existing event and manage poster image replacement or removal.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function updateEvent(Event $event, User $actor, array $data, ?UploadedFile $image = null): Event {
+        $typeValue = $data['type'] ?? $event->type?->value ?? EventType::Trobada->value;
+        $isTrobada = $typeValue === EventType::Trobada->value;
+        $imagePath = $event->image;
+
+        if ($image) {
+            $this->deletePublicEventImage($event->image);
+            $imagePath = '/storage/' . $image->store('events', 'public');
+        } elseif (!$isTrobada || !empty($data['remove_image'])) {
+            $this->deletePublicEventImage($event->image);
+            $imagePath = null;
+        }
+
+        $event->update($this->buildEventAttributes([...$data, 'type' => $typeValue], $imagePath));
+
+        return $this->loadEventForUser($event->fresh() ?? $event, $actor);
+    }
+
+    /**
+     * Delete an event and clean up any locally stored poster image.
+     */
+    public function deleteEvent(Event $event): void {
+        $this->deletePublicEventImage($event->image);
+        $event->delete();
+    }
+
+    /**
+     * Build normalized attribute payload shared by event creation and update.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function buildEventAttributes(array $data, ?string $imagePath): array {
+        $isTrobada = ($data['type'] ?? null) === EventType::Trobada->value;
+
+        return [
+            'type' => $data['type'],
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'image' => $isTrobada ? $imagePath : null,
+            'itinerary' => $isTrobada ? ($data['itinerary'] ?? []) : [],
+            'start_date' => $data['start_date'],
+            'end_date' => $isTrobada ? ($data['end_date'] ?? null) : null,
+            'attendance_deadline' => $isTrobada ? ($data['attendance_deadline'] ?? null) : null,
+            'location' => $data['location'],
+            'address' => $data['address'] ?? null,
+            'map_url' => $isTrobada ? ($data['map_url'] ?? null) : null,
+            'is_public' => $isTrobada,
+        ];
+    }
+
+    private function deletePublicEventImage(?string $imagePath): void {
+        if ($imagePath && str_starts_with($imagePath, '/storage/')) {
+            Storage::disk('public')->delete(Str::after($imagePath, '/storage/'));
+        }
     }
 
     /**

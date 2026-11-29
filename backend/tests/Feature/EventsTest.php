@@ -8,7 +8,11 @@ use App\Models\Event;
 use App\Models\EventAttendance;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -224,6 +228,27 @@ class EventsTest extends TestCase {
             ->assertJsonPath('data.musicians_count', 0);
     }
 
+    public function test_returns_latest_confirmed_attendees_first_with_newly_confirmed_user_at_top(): void {
+        $earlierMember = User::factory()->create(['name' => 'Maria']);
+        $latestMember = User::factory()->create(['name' => 'Miquel']);
+        $event = Event::factory()->create(['attendance_deadline' => now()->addDays(2)]);
+
+        EventAttendance::factory()->for($event)->for($earlierMember)->confirmed()->create([
+            'updated_at' => now()->subHour(),
+        ]);
+
+        Sanctum::actingAs($latestMember);
+
+        $this->putJson($this->attendanceUrl($event), [
+            'status' => AttendanceStatus::Confirmed->value,
+            'companions_count' => 1,
+        ])
+            ->assertOk()
+            ->assertJsonCount(2, 'data.attendees')
+            ->assertJsonPath('data.attendees.0.id', $latestMember->id)
+            ->assertJsonPath('data.attendees.1.id', $earlierMember->id);
+    }
+
     public function test_attendance_update_rejects_expired_deadline_and_invalid_status_with_422(): void {
         $member = User::factory()->create();
         $expiredEvent = Event::factory()->create(['attendance_deadline' => now()->subHour()]);
@@ -242,5 +267,180 @@ class EventsTest extends TestCase {
         $this->putJson($this->attendanceUrl($openEvent), ['status' => 'maybe'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['status']);
+    }
+
+    public function test_admin_can_create_trobada_with_itinerary_and_poster_image(): void {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create();
+        Sanctum::actingAs($admin);
+
+        $itinerary = [
+            ['time' => '09:30h', 'title' => 'Plantada', 'location' => 'Plaça Major'],
+            ['time' => '11:00h', 'title' => 'Cercavila', 'location' => null],
+        ];
+
+        $response = $this->postJson('/api/admin/events', [
+            'type' => EventType::Trobada->value,
+            'title' => '24ª Trobada de Gegants',
+            'start_date' => now()->addWeeks(2)->toIso8601String(),
+            'attendance_deadline' => now()->addWeek()->toIso8601String(),
+            'location' => 'Inca',
+            'address' => 'Plaça de Santa Maria la Major',
+            'description' => 'Trobada anual.',
+            'itinerary' => $itinerary,
+            'image' => UploadedFile::fake()->image('cartell.webp', 800, 1000),
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('message', __('events.event_created'))
+            ->assertJsonPath('data.type', EventType::Trobada->value)
+            ->assertJsonPath('data.title', '24ª Trobada de Gegants')
+            ->assertJsonPath('data.is_public', true)
+            ->assertJsonCount(2, 'data.itinerary');
+
+        $imageUrl = $response->json('data.image');
+        $this->assertNotNull($imageUrl);
+        $this->assertStringStartsWith('/storage/events/', $imageUrl);
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+        $disk->assertExists(Str::after($imageUrl, '/storage/'));
+    }
+
+    public function test_admin_can_create_assaig_and_non_admin_is_forbidden(): void {
+        $admin = User::factory()->admin()->create();
+        $member = User::factory()->create();
+
+        Sanctum::actingAs($member);
+        $this->postJson('/api/admin/events', [
+            'type' => EventType::Assaig->value,
+            'title' => 'Assaig divendres',
+            'start_date' => now()->addDays(4)->toIso8601String(),
+            'location' => 'Inca',
+        ])->assertForbidden();
+
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/admin/events', [
+            'type' => EventType::Assaig->value,
+            'title' => 'Assaig divendres',
+            'start_date' => now()->addDays(4)->toIso8601String(),
+            'location' => 'Inca',
+            'address' => 'Local social',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.type', EventType::Assaig->value)
+            ->assertJsonPath('data.is_public', false)
+            ->assertJsonCount(0, 'data.itinerary');
+    }
+
+    public function test_admin_event_creation_validates_required_fields(): void {
+        $admin = User::factory()->admin()->create();
+        Sanctum::actingAs($admin);
+
+        $this->postJson('/api/admin/events', ['type' => 'invalid'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['type', 'title', 'start_date', 'location']);
+    }
+
+    public function test_admin_can_update_event_and_replace_or_remove_poster_image(): void {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create();
+        $member = User::factory()->create();
+
+        $oldPath = UploadedFile::fake()->image('old.webp', 600, 800)->store('events', 'public');
+        $event = Event::factory()->create([
+            'type' => EventType::Trobada,
+            'title' => 'Trobada antiga',
+            'image' => '/storage/' . $oldPath,
+        ]);
+
+        Sanctum::actingAs($member);
+        $this->putJson("/api/admin/events/{$event->id}", [
+            'title' => 'Intento sense permís',
+            'start_date' => now()->addWeeks(2)->toIso8601String(),
+            'location' => 'Inca',
+        ])->assertForbidden();
+
+        Sanctum::actingAs($admin);
+        $response = $this->post("/api/admin/events/{$event->id}", [
+            '_method' => 'PUT',
+            'type' => EventType::Trobada->value,
+            'title' => 'Trobada actualitzada',
+            'start_date' => now()->addWeeks(3)->toIso8601String(),
+            'location' => 'Manacor',
+            'address' => 'Plaça de sa Bassa',
+            'description' => 'Descripció nova',
+            'itinerary' => json_encode([['time' => '10:00h', 'title' => 'Plantada', 'location' => 'Centre']]),
+            'image' => UploadedFile::fake()->image('new.webp', 800, 1000),
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('message', __('events.event_updated'))
+            ->assertJsonPath('data.title', 'Trobada actualitzada')
+            ->assertJsonPath('data.location', 'Manacor')
+            ->assertJsonCount(1, 'data.itinerary');
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+        $disk->assertMissing($oldPath);
+        $newImageUrl = $response->json('data.image');
+        $this->assertNotNull($newImageUrl);
+        $disk->assertExists(Str::after($newImageUrl, '/storage/'));
+
+        $this->putJson("/api/admin/events/{$event->id}", [
+            'type' => EventType::Trobada->value,
+            'title' => 'Sense cartell',
+            'start_date' => now()->addWeeks(3)->toIso8601String(),
+            'location' => 'Manacor',
+            'remove_image' => true,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.image', null);
+
+        $disk->assertMissing(Str::after($newImageUrl, '/storage/'));
+    }
+
+    public function test_admin_can_delete_event_and_non_admin_is_forbidden(): void {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create();
+        $member = User::factory()->create();
+
+        $storedPath = UploadedFile::fake()->image('poster.webp', 600, 800)->store('events', 'public');
+        $event = Event::factory()->create(['image' => '/storage/' . $storedPath]);
+
+        Sanctum::actingAs($member);
+        $this->deleteJson("/api/admin/events/{$event->id}")->assertForbidden();
+        $this->assertDatabaseHas('events', ['id' => $event->id]);
+
+        Sanctum::actingAs($admin);
+        $this->deleteJson("/api/admin/events/{$event->id}")
+            ->assertOk()
+            ->assertJsonPath('message', __('events.event_deleted'));
+
+        $this->assertDatabaseMissing('events', ['id' => $event->id]);
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+        $disk->assertMissing($storedPath);
+    }
+
+    public function test_admin_event_rejects_attendance_deadline_after_start_date(): void {
+        $admin = User::factory()->admin()->create();
+        Sanctum::actingAs($admin);
+
+        $startDate = now()->addWeeks(2);
+
+        $this->postJson('/api/admin/events', [
+            'type' => EventType::Trobada->value,
+            'title' => 'Trobada amb termini invàlid',
+            'start_date' => $startDate->toIso8601String(),
+            'attendance_deadline' => $startDate->copy()->addDay()->toIso8601String(),
+            'location' => 'Inca',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['attendance_deadline']);
     }
 }

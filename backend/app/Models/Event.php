@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id',
-    'edition',
     'title',
     'description',
     'image',
@@ -67,7 +66,10 @@ class Event extends Model {
      * @return HasMany<EventAttendance, $this>
      */
     public function confirmedAttendances(): HasMany {
-        return $this->hasMany(EventAttendance::class)->where('status', AttendanceStatus::Confirmed);
+        return $this->hasMany(EventAttendance::class)
+            ->where('status', AttendanceStatus::Confirmed)
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id');
     }
 
     /**

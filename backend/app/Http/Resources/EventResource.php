@@ -28,7 +28,6 @@ class EventResource extends JsonResource {
 
         return [
             'id' => $this->id,
-            'edition' => $this->edition,
             'title' => $this->title,
             'description' => $this->description,
             'image' => $this->image,
@@ -54,6 +53,16 @@ class EventResource extends JsonResource {
             'carriers_count' => (int) ($this->carriers_count ?? 0),
             'musicians_count' => (int) ($this->musicians_count ?? 0),
             'attendees' => $this->whenLoaded('confirmedAttendances', fn () => $this->confirmedAttendances
+                ->sort(function (EventAttendance $a, EventAttendance $b) use ($user): int {
+                    $timeComparison = ($b->updated_at?->getTimestamp() ?? 0) <=> ($a->updated_at?->getTimestamp() ?? 0);
+                    if ($timeComparison !== 0) return $timeComparison;
+
+                    $aIsSelf = $a->user_id === $user?->id ? 1 : 0;
+                    $bIsSelf = $b->user_id === $user?->id ? 1 : 0;
+                    if ($aIsSelf !== $bIsSelf) return $bIsSelf <=> $aIsSelf;
+
+                    return $b->id <=> $a->id;
+                })
                 ->map(fn (EventAttendance $attendance) => [
                     'id' => $attendance->user?->id ?? $attendance->user_id,
                     'name' => $attendance->user?->name ?? '',

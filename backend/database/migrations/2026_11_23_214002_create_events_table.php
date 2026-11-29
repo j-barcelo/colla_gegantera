@@ -12,7 +12,6 @@ return new class extends Migration {
         Schema::create('events', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
-            $table->string('edition', 50)->nullable();
             $table->string('title');
             $table->text('description')->nullable();
             $table->string('image')->nullable();

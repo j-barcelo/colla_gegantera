@@ -70,7 +70,6 @@ class EventFactory extends Factory {
 
         return [
             'user_id' => User::factory(),
-            'edition' => $edition,
             'title' => $title,
             'description' => $description,
             'image' => null,
