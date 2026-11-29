@@ -6,6 +6,7 @@ export const adminUsers = {
   addUser: 'Afegir nou usuari',
   empty: "No s'ha trobat cap usuari registrat.",
   fullList: 'Llista completa',
+  showLessList: 'Mostrar menys',
   consultUserAria: 'Consultar usuari {name}',
   notAllowedTitle: 'Acció no permesa',
   cannotRemoveOwnAdmin: "No et pots treure el rol d'administrador a tu mateix.",

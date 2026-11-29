@@ -110,11 +110,19 @@
     flex-direction: column;
     gap: to-rem(8);
     padding: 0;
+    padding-inline-end: to-rem(14);
     margin: 0;
+    scrollbar-gutter: stable;
     list-style: none;
+
+    &--expanded {
+      max-height: to-rem(520);
+      overflow: hidden auto;
+    }
   }
 
   &__item {
+    min-width: 0;
     list-style: none;
   }
 
@@ -123,6 +131,7 @@
     gap: to-rem(10);
     align-items: center;
     width: 100%;
+    min-width: 0;
     padding: to-rem(4) to-rem(8);
     font: inherit;
     color: inherit;
@@ -178,13 +187,16 @@
   }
 
   &__badge {
+    flex-shrink: 0;
     padding-block: to-rem(2);
     padding-inline: to-rem(8);
-    color: var(--cl-dark);
-    background-color: var(--cl-light);
-    border-radius: to-rem(10);
 
     @include font('small');
+
+    color: var(--cl-dark);
+    white-space: nowrap;
+    background-color: var(--cl-light);
+    border-radius: to-rem(10);
 
     &--pending {
       color: var(--cl-light);

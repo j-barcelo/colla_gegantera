@@ -21,11 +21,12 @@ describe('UserDetailModal.vue', () => {
     is_pending: true,
   };
 
-  const mountModal = (user: User | null, isOpen = true) =>
+  const mountModal = (user: User | null, isOpen = true, extraProps: Record<string, unknown> = {}) =>
     mount(UserDetailModal, {
       props: {
         isOpen,
         user,
+        ...extraProps,
       },
       global: {
         stubs: {
@@ -36,10 +37,15 @@ describe('UserDetailModal.vue', () => {
           },
           'ion-content': { template: '<div><slot /></div>' },
           'ion-icon': true,
-          UserAvatar: true,
+          UserAvatar: {
+            name: 'UserAvatar',
+            template: '<div />',
+            props: ['src', 'alt', 'size', 'editable', 'disabled'],
+            emits: ['select-file'],
+          },
           ProfileDetails: {
             name: 'ProfileDetails',
-            template: '<div />',
+            template: '<div><slot name="alerts" /></div>',
             props: ['user', 'editable'],
             emits: ['edit'],
           },
@@ -48,6 +54,10 @@ describe('UserDetailModal.vue', () => {
             template: '<div />',
             props: ['user', 'editable'],
             emits: ['edit'],
+          },
+          AppAlert: {
+            name: 'AppAlert',
+            template: '<div role="alert"><slot /></div>',
           },
           AppButton: {
             name: 'AppButton',
@@ -70,9 +80,7 @@ describe('UserDetailModal.vue', () => {
     const pendingWrapper = mountModal(pendingUser);
 
     expect(pendingWrapper.text()).toContain('#nou');
-    expect(pendingWrapper.find('#user-modal-title').text()).not.toBe(
-      activeWrapper.find('#user-modal-title').text(),
-    );
+    expect(pendingWrapper.find('#user-modal-title').text()).not.toBe(activeWrapper.find('#user-modal-title').text());
     expect(pendingWrapper.findComponent({ name: 'AppButton' }).text()).not.toBe(
       activeWrapper.findComponent({ name: 'AppButton' }).text(),
     );
@@ -109,5 +117,17 @@ describe('UserDetailModal.vue', () => {
     await actionBtn.trigger('click');
     expect(wrapper.emitted('remove')).toBeTruthy();
     expect(wrapper.emitted('remove')?.[0]).toEqual([activeUser]);
+  });
+
+  it('forwards select-avatar from editable UserAvatar and renders avatarError alert', async () => {
+    const wrapper = mountModal(activeUser, true, { avatarError: 'Format no vàlid' });
+
+    const avatar = wrapper.findComponent({ name: 'UserAvatar' });
+    expect(avatar.props('editable')).toBe(true);
+    expect(wrapper.find('[role="alert"]').text()).toBe('Format no vàlid');
+
+    const file = new File(['img'], 'avatar.webp', { type: 'image/webp' });
+    await avatar.vm.$emit('select-file', file);
+    expect(wrapper.emitted('select-avatar')).toEqual([[file]]);
   });
 });

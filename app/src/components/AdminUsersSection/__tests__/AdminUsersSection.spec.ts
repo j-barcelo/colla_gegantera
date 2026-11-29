@@ -34,13 +34,19 @@ const fetchUsersMock = vi.fn().mockResolvedValue([]);
 const fetchRolesMock = vi.fn().mockResolvedValue([]);
 const addAllowedEmailMock = vi.fn().mockResolvedValue({});
 const updateUserMock = vi.fn().mockResolvedValue({ id: 1, name: 'Admin', role: 'admin' });
+const updateUserAvatarMock = vi
+  .fn()
+  .mockResolvedValue({ id: 1, name: 'Admin', role: 'admin', avatar: '/storage/avatars/updated.webp' });
 const removeUserOrInvitationMock = vi.fn().mockResolvedValue({});
 const notifyMock = vi.fn();
+const optimizeAvatarMock = vi.fn();
+const openAvatarPickerMock = vi.fn();
 
 vi.mock('@shared', async () => {
   const actual = await vi.importActual('@shared');
   return {
     ...actual,
+    optimizeAvatarToWebp: (file: File) => optimizeAvatarMock(file),
     useAdminUsers: () => ({
       users: usersMock,
       roles: rolesMock,
@@ -51,6 +57,7 @@ vi.mock('@shared', async () => {
       fetchRoles: fetchRolesMock,
       addAllowedEmail: addAllowedEmailMock,
       updateUser: updateUserMock,
+      updateUserAvatar: updateUserAvatarMock,
       removeUserOrInvitation: removeUserOrInvitationMock,
     }),
     useAuth: () => ({
@@ -69,6 +76,10 @@ describe('AdminUsersSection.vue', () => {
     vi.clearAllMocks();
     isLoadingMock.value = false;
     errorMock.value = null;
+    optimizeAvatarMock.mockResolvedValue({
+      file: new File(['fake-webp'], 'avatar.webp', { type: 'image/webp' }),
+      previewUrl: 'blob:http://localhost/fake-webp',
+    });
     usersMock.value = [
       { id: 1, name: 'Admin', surname: 'User', email: 'admin@colla.cat', role: 'admin', is_pending: false },
       { id: 2, name: 'Pending', surname: null, email: 'pending@colla.cat', role: 'member', is_pending: true },
@@ -87,14 +98,23 @@ describe('AdminUsersSection.vue', () => {
           UserDetailModal: {
             name: 'UserDetailModal',
             template: '<div />',
-            props: ['isOpen', 'user'],
-            emits: ['close', 'edit-details', 'edit-roles', 'remove'],
+            props: ['isOpen', 'user', 'isSavingAvatar', 'avatarError'],
+            emits: ['close', 'edit-details', 'edit-roles', 'select-avatar', 'remove'],
+            methods: {
+              openAvatarPicker: openAvatarPickerMock,
+            },
           },
           EditUserModal: {
             name: 'EditUserModal',
             template: '<div />',
             props: ['isOpen', 'user', 'isSaving', 'errorMessage'],
             emits: ['close', 'save', 'update:isOpen'],
+          },
+          AvatarPreviewModal: {
+            name: 'AvatarPreviewModal',
+            template: '<div />',
+            props: ['isOpen', 'previewUrl', 'altText', 'isLoading', 'errorMessage'],
+            emits: ['close', 'change-file', 'confirm', 'update:isOpen'],
           },
           IonSpinner: {
             name: 'IonSpinner',
@@ -325,5 +345,64 @@ describe('AdminUsersSection.vue', () => {
     expect(backBtn.exists()).toBe(true);
     await backBtn.trigger('click');
     expect(wrapper.emitted('back')).toBeTruthy();
+  });
+
+  it('limits initial users and enables scrollable expanded list after clicking full list', async () => {
+    usersMock.value = Array.from({ length: 8 }, (_, idx) => ({
+      id: idx + 1,
+      name: `Membre ${idx + 1}`,
+      surname: 'Colla',
+      email: `membre${idx + 1}@colla.cat`,
+      role: 'member',
+      roles: ['Portadors'],
+      is_pending: false,
+    }));
+
+    const wrapper = mountSection();
+    const list = wrapper.find('.c-admin-users-section__list');
+    const toggleBtn = wrapper.find('[data-testid="toggle-full-users-btn"]');
+
+    expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(6);
+    expect(list.classes()).not.toContain('c-admin-users-section__list--expanded');
+    expect(toggleBtn.exists()).toBe(true);
+    expect(toggleBtn.text()).toBe(i18n.global.t('adminUsers.fullList'));
+
+    await toggleBtn.trigger('click');
+
+    expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(8);
+    expect(wrapper.find('.c-admin-users-section__list').classes()).toContain('c-admin-users-section__list--expanded');
+    expect(toggleBtn.text()).toBe(i18n.global.t('adminUsers.showLessList'));
+
+    await toggleBtn.trigger('click');
+
+    expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(6);
+    expect(wrapper.find('.c-admin-users-section__list').classes()).not.toContain(
+      'c-admin-users-section__list--expanded',
+    );
+    expect(toggleBtn.text()).toBe(i18n.global.t('adminUsers.fullList'));
+  });
+
+  it('handles editing user avatar via UserDetailModal and AvatarPreviewModal', async () => {
+    const wrapper = mountSection();
+    await wrapper.find('[data-testid="user-item-btn"]').trigger('click');
+
+    const detailModal = wrapper.findComponent({ name: 'UserDetailModal' });
+    const rawFile = new File(['img'], 'photo.png', { type: 'image/png' });
+    await detailModal.vm.$emit('select-avatar', rawFile);
+    await flushPromises();
+
+    const previewModal = wrapper.findComponent({ name: 'AvatarPreviewModal' });
+    expect(previewModal.props('isOpen')).toBe(true);
+    expect(previewModal.props('previewUrl')).toBe('blob:http://localhost/fake-webp');
+
+    await previewModal.vm.$emit('change-file');
+    expect(openAvatarPickerMock).toHaveBeenCalled();
+
+    await previewModal.vm.$emit('confirm');
+    await flushPromises();
+
+    expect(updateUserAvatarMock).toHaveBeenCalledWith(1, expect.any(File));
+    expect(previewModal.props('isOpen')).toBe(false);
+    expect(notifyMock).toHaveBeenCalledWith(expect.objectContaining({ variant: 'primary' }));
   });
 });

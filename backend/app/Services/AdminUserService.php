@@ -7,10 +7,13 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class AdminUserService {
+    public function __construct(private readonly AvatarService $avatarService) {}
+
     /**
      * Return all registered and pending users ordered with active members first.
      *
@@ -97,6 +100,13 @@ class AdminUserService {
         $target->save();
 
         return $target->load('roles');
+    }
+
+    /**
+     * Replace a user's avatar image on the public disk.
+     */
+    public function updateAvatar(User $target, UploadedFile $file): User {
+        return $this->avatarService->replaceAvatar($target, $file)->load('roles');
     }
 
     /**

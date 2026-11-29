@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Admin\StoreUserRequest;
 use App\Http\Requests\Api\Admin\UpdateUserRequest;
+use App\Http\Requests\Api\UpdateAvatarRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\AdminUserService;
@@ -43,6 +44,20 @@ class UserController extends Controller {
      */
     public function update(UpdateUserRequest $request, User $user): JsonResponse {
         $updated = $this->adminUserService->updateUser($request->user(), $user, $request->validated());
+
+        return response()->json([
+            'message' => __('admin.user_updated'),
+            'data' => (new UserResource($updated))->resolve(),
+        ]);
+    }
+
+    /**
+     * Update a user's avatar image.
+     */
+    public function updateAvatar(UpdateAvatarRequest $request, User $user): JsonResponse {
+        Gate::authorize('update', $user);
+
+        $updated = $this->adminUserService->updateAvatar($user, $request->file('avatar'));
 
         return response()->json([
             'message' => __('admin.user_updated'),

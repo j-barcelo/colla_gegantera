@@ -3,7 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -207,5 +211,60 @@ class AdminUsersTest extends TestCase {
         $response->assertOk()
             ->assertJsonPath('message', __('admin.user_deleted'));
         $this->assertDatabaseMissing('users', ['id' => $member->id, 'deleted_at' => null]);
+    }
+
+    public function test_admin_can_update_user_avatar_and_replaces_previous_avatar(): void {
+        Storage::fake('public');
+
+        $oldPath = UploadedFile::fake()->image('old.webp', 256, 256)->store('avatars', 'public');
+        $member = User::factory()->create(['avatar' => '/storage/' . $oldPath]);
+
+        Sanctum::actingAs($this->adminUser);
+
+        $response = $this->postJson(self::ADMIN_USERS_URL . '/' . $member->id . '/avatar', [
+            'avatar' => UploadedFile::fake()->image('new-avatar.webp', 512, 512),
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('message', __('admin.user_updated'));
+
+        $newAvatarUrl = $response->json('data.avatar');
+        $this->assertNotNull($newAvatarUrl);
+        $this->assertStringStartsWith('/storage/avatars/', $newAvatarUrl);
+        $this->assertStringEndsWith('.webp', $newAvatarUrl);
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+        $disk->assertExists(Str::after($newAvatarUrl, '/storage/'));
+        $disk->assertMissing($oldPath);
+
+        $this->assertDatabaseHas('users', ['id' => $member->id, 'avatar' => $newAvatarUrl]);
+    }
+
+    public function test_non_admin_cannot_update_another_users_avatar(): void {
+        Storage::fake('public');
+
+        $member = User::factory()->create();
+        $otherMember = User::factory()->create();
+        Sanctum::actingAs($member);
+
+        $this->postJson(self::ADMIN_USERS_URL . '/' . $otherMember->id . '/avatar', [
+            'avatar' => UploadedFile::fake()->image('avatar.webp', 256, 256),
+        ])->assertForbidden();
+    }
+
+    public function test_admin_avatar_upload_validates_webp_and_dimensions(): void {
+        Storage::fake('public');
+
+        $member = User::factory()->create();
+        Sanctum::actingAs($this->adminUser);
+
+        $this->postJson(self::ADMIN_USERS_URL . '/' . $member->id . '/avatar', [
+            'avatar' => UploadedFile::fake()->image('avatar.png', 256, 256),
+        ])->assertUnprocessable()->assertJsonValidationErrors(['avatar']);
+
+        $this->postJson(self::ADMIN_USERS_URL . '/' . $member->id . '/avatar', [
+            'avatar' => UploadedFile::fake()->image('huge.webp', 800, 800),
+        ])->assertUnprocessable()->assertJsonValidationErrors(['avatar']);
     }
 }

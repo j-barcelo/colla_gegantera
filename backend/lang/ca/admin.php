@@ -9,4 +9,3 @@ return [
     'user_deleted' => 'Usuari eliminat correctament.',
     'email_unique' => 'Aquest correu ja està registrat o autoritzat.',
 ];
-

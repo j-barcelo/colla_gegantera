@@ -133,6 +133,31 @@ describe('useAdminUsers composable', () => {
     expect(result).toEqual(updatedUser);
   });
 
+  it('updates a user avatar via POST /api/admin/users/:id/avatar', async () => {
+    const updatedUser: User = {
+      id: 1,
+      name: 'Miquel',
+      email: 'miquel@example.com',
+      role: 'admin',
+      avatar: '/storage/avatars/new.webp',
+    };
+
+    vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({
+      message: 'Usuari actualitzat correctament.',
+      data: updatedUser,
+    });
+
+    const file = new File(['webp-data'], 'avatar.webp', { type: 'image/webp' });
+    const { updateUserAvatar } = useAdminUsers();
+    const result = await updateUserAvatar(1, file);
+
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      '/api/admin/users/1/avatar',
+      expect.objectContaining({ method: 'POST', body: expect.any(FormData) }),
+    );
+    expect(result).toEqual(updatedUser);
+  });
+
   it('removes a user or invitation via DELETE /api/admin/users/:id', async () => {
     vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({ message: 'Invitació eliminada correctament.' });
 

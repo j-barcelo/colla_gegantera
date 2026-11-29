@@ -1,15 +1,33 @@
 <script setup lang="ts">
+import AvatarPreviewModal from '@/components/AvatarPreviewModal/AvatarPreviewModal.vue';
 import EditUserModal from '@/components/EditUserModal/EditUserModal.vue';
 import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
 import UserDetailModal from '@/components/UserDetailModal/UserDetailModal.vue';
+import { useAvatarUpload } from '@/composables/useAvatarUpload';
 import { alertController, IonButton, IonIcon, IonSpinner } from '@ionic/vue';
 import type { FilterDropdownOption, UpdateProfileData, User } from '@shared';
-import { AppFilterDropdown, iconArrowBack, iconPersonAdd, useAdminUsers, useAuth, useNotification } from '@shared';
+import {
+  AppFilterDropdown,
+  FORM_MESSAGES,
+  iconArrowBack,
+  iconPersonAdd,
+  useAdminUsers,
+  useAuth,
+  useNotification,
+} from '@shared';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const ALL_FILTER_ID = 'all';
 const PENDING_FILTER_ID = 'pending';
+
+interface Props {
+  initialUsersLimit?: number;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  initialUsersLimit: 6,
+});
 
 const { t } = useI18n();
 
@@ -27,6 +45,7 @@ const {
   fetchRoles,
   addAllowedEmail,
   updateUser,
+  updateUserAvatar,
   removeUserOrInvitation,
 } = useAdminUsers();
 const { user: authUser, syncCurrentUser, fetchUser: refreshAuthUser } = useAuth();
@@ -67,27 +86,81 @@ const filteredUsers = computed<User[]>(() => {
   return users.value.filter((user) => !isPendingUser(user) && resolveUserRoles(user).includes(activeRoleFilter.value));
 });
 
+const showAllUsers = ref<boolean>(false);
+
+watch(activeRoleFilter, () => {
+  showAllUsers.value = false;
+});
+
+const hasMoreUsers = computed<boolean>(() => filteredUsers.value.length > props.initialUsersLimit);
+
+const isUsersListExpanded = computed<boolean>(() => showAllUsers.value && hasMoreUsers.value);
+
+const visibleUsers = computed<User[]>(() =>
+  isUsersListExpanded.value ? filteredUsers.value : filteredUsers.value.slice(0, props.initialUsersLimit),
+);
+
 // Modal state
 const showUserModal = ref<boolean>(false);
 const showEditModal = ref<boolean>(false);
 const selectedUser = ref<User | null>(null);
 const isSaving = ref<boolean>(false);
+const isSavingAvatar = ref<boolean>(false);
 const modalError = ref<string>('');
+const userDetailModalRef = ref<InstanceType<typeof UserDetailModal> | null>(null);
 
-watch([showUserModal, showEditModal], () => {
-  emit('modal-open', showUserModal.value || showEditModal.value);
+const {
+  showAvatarModal,
+  avatarPreviewUrl,
+  avatarError,
+  handleAvatarSelected,
+  cancelAvatarPreview,
+  confirmAvatarUpload,
+} = useAvatarUpload(async (file) => {
+  if (!selectedUser.value) return;
+
+  isSavingAvatar.value = true;
+  try {
+    const updated = await updateUserAvatar(selectedUser.value.id, file);
+    selectedUser.value = { ...selectedUser.value, ...updated };
+
+    if (String(selectedUser.value.id) === String(authUser.value?.id)) {
+      syncCurrentUser({ avatar: updated.avatar });
+      await refreshAuthUser().catch(() => {});
+    }
+
+    notify({
+      title: t('profile.notifications.avatarTitle'),
+      message: FORM_MESSAGES.avatarUpdateSuccess,
+      variant: 'primary',
+    });
+  } finally {
+    isSavingAvatar.value = false;
+  }
+});
+
+const triggerAvatarSelection = (): void => {
+  avatarError.value = '';
+  userDetailModalRef.value?.openAvatarPicker();
+};
+
+watch([showUserModal, showEditModal, showAvatarModal], () => {
+  emit('modal-open', showUserModal.value || showEditModal.value || showAvatarModal.value);
 });
 
 const openUserModal = (user: User): void => {
   selectedUser.value = user;
   modalError.value = '';
+  avatarError.value = '';
   showEditModal.value = false;
+  cancelAvatarPreview();
   showUserModal.value = true;
 };
 
 const closeModal = (): void => {
   showUserModal.value = false;
   showEditModal.value = false;
+  cancelAvatarPreview();
   selectedUser.value = null;
   modalError.value = '';
 };
@@ -333,7 +406,8 @@ onMounted(async () => {
           :fallback-label="t('adminUsers.filterAll')"
         />
         <div class="c-admin-users-section__counter">
-          <span class="c-admin-users-section__count-value">{{ filteredUsers.length }}</span> {{ t('adminUsers.counterSuffix') }}
+          <span class="c-admin-users-section__count-value">{{ filteredUsers.length }}</span>
+          {{ t('adminUsers.counterSuffix') }}
         </div>
       </div>
     </header>
@@ -361,8 +435,12 @@ onMounted(async () => {
         <p>{{ t('adminUsers.empty') }}</p>
       </div>
 
-      <ul v-else class="c-admin-users-section__list">
-        <li v-for="user in filteredUsers" :key="user.id" class="c-admin-users-section__item">
+      <ul
+        v-else
+        class="c-admin-users-section__list"
+        :class="{ 'c-admin-users-section__list--expanded': isUsersListExpanded }"
+      >
+        <li v-for="user in visibleUsers" :key="user.id" class="c-admin-users-section__item">
           <button
             type="button"
             class="c-admin-users-section__item-btn"
@@ -388,20 +466,31 @@ onMounted(async () => {
         </li>
       </ul>
 
-      <div class="c-admin-users-section__footer">
-        <button type="button" class="c-admin-users-section__footer-btn">
-          <span class="c-admin-users-section__footer-text">{{ t('adminUsers.fullList') }}</span>
+      <div v-if="!isLoading && !error && hasMoreUsers" class="c-admin-users-section__footer">
+        <button
+          type="button"
+          class="c-admin-users-section__footer-btn"
+          data-testid="toggle-full-users-btn"
+          @click="showAllUsers = !showAllUsers"
+        >
+          <span class="c-admin-users-section__footer-text">{{
+            isUsersListExpanded ? t('adminUsers.showLessList') : t('adminUsers.fullList')
+          }}</span>
         </button>
       </div>
     </section>
 
     <!-- Modal de detall d'usuari -->
     <UserDetailModal
+      ref="userDetailModalRef"
       :is-open="showUserModal"
       :user="selectedUser"
+      :is-saving-avatar="isSavingAvatar"
+      :avatar-error="avatarError"
       @close="closeModal"
       @edit-details="startEditing"
       @edit-roles="handleEditRole"
+      @select-avatar="handleAvatarSelected"
       @remove="handleRemoveUser"
     />
 
@@ -413,6 +502,22 @@ onMounted(async () => {
       :error-message="modalError"
       @close="cancelEditing"
       @save="handleSaveUser"
+    />
+
+    <!-- Modal de previsualització d'avatar -->
+    <AvatarPreviewModal
+      v-model:is-open="showAvatarModal"
+      :preview-url="avatarPreviewUrl"
+      :alt-text="
+        selectedUser?.name
+          ? t('profile.modals.avatarAlt', { name: selectedUser.name })
+          : t('profile.modals.defaultAvatarPreviewAlt')
+      "
+      :is-loading="isSavingAvatar"
+      :error-message="avatarError"
+      @close="cancelAvatarPreview"
+      @change-file="triggerAvatarSelection"
+      @confirm="confirmAvatarUpload"
     />
   </div>
 </template>

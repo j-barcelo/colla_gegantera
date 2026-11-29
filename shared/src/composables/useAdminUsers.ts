@@ -62,7 +62,7 @@ async function updateUser(userId: number | string, data: Partial<User>): Promise
       body: JSON.stringify(data),
     });
 
-    adminUsers.value = adminUsers.value.map((u) => (u.id === userId ? { ...u, ...response.data } : u));
+    adminUsers.value = adminUsers.value.map((u) => (String(u.id) === String(userId) ? { ...u, ...response.data } : u));
     return response.data;
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersUpdateError;
@@ -77,6 +77,30 @@ async function updateUserRole(userId: number | string, role: UserRole): Promise<
   return updateUser(userId, { role });
 }
 
+async function updateUserAvatar(userId: number | string, file: File): Promise<User> {
+  isLoadingUsers.value = true;
+  usersError.value = null;
+
+  try {
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    const response = await apiFetch<{ message: string; data: User }>(`/api/admin/users/${userId}/avatar`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    adminUsers.value = adminUsers.value.map((u) => (String(u.id) === String(userId) ? { ...u, ...response.data } : u));
+    return response.data;
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : sharedCa.feedback.avatarUpdateErrorFallback;
+    usersError.value = message;
+    throw err;
+  } finally {
+    isLoadingUsers.value = false;
+  }
+}
+
 async function removeUserOrInvitation(userId: number | string): Promise<void> {
   isLoadingUsers.value = true;
   usersError.value = null;
@@ -84,7 +108,7 @@ async function removeUserOrInvitation(userId: number | string): Promise<void> {
   try {
     await apiFetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
 
-    adminUsers.value = adminUsers.value.filter((u) => u.id !== userId);
+    adminUsers.value = adminUsers.value.filter((u) => String(u.id) !== String(userId));
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersDeleteError;
     usersError.value = message;
@@ -106,6 +130,7 @@ export function useAdminUsers() {
     addAllowedEmail,
     updateUser,
     updateUserRole,
+    updateUserAvatar,
     removeUserOrInvitation,
   };
 }
