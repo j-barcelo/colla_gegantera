@@ -9,6 +9,7 @@ export * from './icons';
 export * from './types';
 export * from './utils/api';
 export * from './utils/date';
+export * from './utils/events';
 export * from './utils/image';
 export * from './utils/validators';
 
@@ -18,4 +19,5 @@ export { default as AppFilterDropdown } from './components/AppFilterDropdown/App
 export { default as AppInput } from './components/AppInput/AppInput.vue';
 export { default as AppNotification } from './components/AppNotification/AppNotification.vue';
 export { default as AppNotificationHost } from './components/AppNotification/AppNotificationHost.vue';
+export { default as AttendanceToggle } from './components/AttendanceToggle/AttendanceToggle.vue';
 export { default as EventDetailView } from './components/EventDetailView/EventDetailView.vue';

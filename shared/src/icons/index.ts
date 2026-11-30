@@ -1,4 +1,5 @@
 import calendarTodayFillSvg from '@material-symbols/svg-300/rounded/calendar_today-fill.svg?raw';
+import addSvg from '@material-symbols/svg-400/rounded/add.svg?raw';
 import adminPanelSettingsSvg from '@material-symbols/svg-400/rounded/admin_panel_settings.svg?raw';
 import arrowBackSvg from '@material-symbols/svg-400/rounded/arrow_back.svg?raw';
 import barChartSvg from '@material-symbols/svg-400/rounded/bar_chart.svg?raw';
@@ -6,6 +7,7 @@ import calendarTodaySvg from '@material-symbols/svg-400/rounded/calendar_today.s
 import checkSvg from '@material-symbols/svg-400/rounded/check.svg?raw';
 import closeSvg from '@material-symbols/svg-400/rounded/close.svg?raw';
 import contentCopySvg from '@material-symbols/svg-400/rounded/content_copy.svg?raw';
+import deleteSvg from '@material-symbols/svg-400/rounded/delete.svg?raw';
 import editSvg from '@material-symbols/svg-400/rounded/edit.svg?raw';
 import editLineSvg from '@material-symbols/svg-400/rounded/edit_line.svg?raw';
 import errorSvg from '@material-symbols/svg-400/rounded/error.svg?raw';
@@ -15,6 +17,7 @@ import homeSvg from '@material-symbols/svg-400/rounded/home.svg?raw';
 import locationOnFillSvg from '@material-symbols/svg-400/rounded/location_on-fill.svg?raw';
 import locationOnSvg from '@material-symbols/svg-400/rounded/location_on.svg?raw';
 import logoutSvg from '@material-symbols/svg-400/rounded/logout.svg?raw';
+import moreVertSvg from '@material-symbols/svg-400/rounded/more_vert.svg?raw';
 import myLocationSvg from '@material-symbols/svg-400/rounded/my_location.svg?raw';
 import notificationsSvg from '@material-symbols/svg-400/rounded/notifications.svg?raw';
 import personAddSvg from '@material-symbols/svg-400/rounded/person_add.svg?raw';
@@ -33,11 +36,12 @@ function toIonIcon(svgContent: string): string {
 }
 
 function extractPath(svgContent: string): string {
-  const match = svgContent.match(/d="([^"]+)"/);
+  const match = new RegExp(/d="([^"]+)"/).exec(svgContent);
   return match?.[1] ?? '';
 }
 
 export const iconHome = toIonIcon(homeSvg);
+export const iconAdd = toIonIcon(addSvg);
 export const iconHomeFilled = toIonIcon(homeFillSvg);
 export const iconBarChart = toIonIcon(barChartSvg);
 export const iconPhotoLibrary = toIonIcon(photoLibrarySvg);
@@ -52,10 +56,14 @@ export const iconCalendar = toIonIcon(calendarTodayFillSvg);
 export const iconCalendarToday = toIonIcon(calendarTodaySvg);
 export const iconCalendarTodayFilled = iconCalendar;
 export const iconLocationOn = toIonIcon(locationOnSvg);
+export const iconLocationOnFilled = toIonIcon(locationOnFillSvg);
 export const iconSchedule = toIonIcon(scheduleSvg);
 export const iconArrowBack = toIonIcon(arrowBackSvg);
 export const iconPersonAdd = toIonIcon(personAddSvg);
 export const iconClose = toIonIcon(closeSvg);
+export const iconContentCopy = toIonIcon(contentCopySvg);
+export const iconDelete = toIonIcon(deleteSvg);
+export const iconMoreVert = toIonIcon(moreVertSvg);
 export const iconError = toIonIcon(errorSvg);
 export const iconLogout = toIonIcon(logoutSvg);
 export const iconEdit = toIonIcon(editLineSvg);

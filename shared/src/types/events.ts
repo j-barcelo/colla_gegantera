@@ -31,7 +31,6 @@ export interface EventAttendanceDetail {
 
 export interface EventItem {
   id: number;
-  edition: string | null;
   title: string;
   description: string | null;
   image: string | null;
@@ -61,4 +60,22 @@ export interface UpdateEventAttendancePayload {
   performance_role?: string | null;
   lunch_attending?: boolean;
   notes?: string | null;
+}
+
+export interface CreateEventPayload {
+  type: EventType;
+  title: string;
+  start_date: string;
+  end_date?: string | null;
+  attendance_deadline?: string | null;
+  location: string;
+  address?: string | null;
+  description?: string | null;
+  map_url?: string | null;
+  itinerary?: EventItineraryItem[];
+  image?: File | null;
+}
+
+export interface UpdateEventPayload extends CreateEventPayload {
+  remove_image?: boolean;
 }

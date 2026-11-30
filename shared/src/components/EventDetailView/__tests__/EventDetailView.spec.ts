@@ -6,7 +6,6 @@ import EventDetailView from '../EventDetailView.vue';
 
 const buildEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
   id: 1,
-  edition: '23ª',
   title: "23ª Trobada de Gegants d'Inca",
   description: 'Jornada gegantera amb cercavila i ballada.',
   image: 'https://externa.example.org/cartell.jpg',
@@ -29,8 +28,22 @@ const buildEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
   carriers_count: 6,
   musicians_count: 0,
   attendees: [
-    { id: 1, name: 'Miquel', surname: 'Pons Gomila', avatar: null, companions_count: 0, performance_role: 'Portadors' },
-    { id: 2, name: 'Maria', surname: 'Genovard', avatar: '/storage/avatars/maria.webp', companions_count: 1, performance_role: 'Portadors' },
+    {
+      id: 1,
+      name: 'Miquel',
+      surname: 'Pons Gomila',
+      avatar: null,
+      companions_count: 0,
+      performance_role: 'Portadors',
+    },
+    {
+      id: 2,
+      name: 'Maria',
+      surname: 'Genovard',
+      avatar: '/storage/avatars/maria.webp',
+      companions_count: 1,
+      performance_role: 'Portadors',
+    },
   ],
   created_at: null,
   updated_at: null,
@@ -48,7 +61,9 @@ describe('EventDetailView.vue', () => {
     expect(img.attributes('src')).toBe('https://externa.example.org/cartell.jpg');
     expect(externalWrapper.find('.c-event-detail__location-text strong').text()).toBe('Inca');
     expect(externalWrapper.find('.c-event-detail__location-text').text()).toBe('Inca, Plaça de Santa Maria la Major');
-    expect(externalWrapper.find('[data-testid="event-map-link"]').attributes('href')).toBe('https://maps.google.com/?q=Inca');
+    expect(externalWrapper.find('[data-testid="event-map-link"]').attributes('href')).toBe(
+      'https://maps.google.com/?q=Inca',
+    );
     expect(externalWrapper.text()).toContain('Concentració i plantada');
     expect(externalWrapper.find('.c-event-detail__attendance-section').exists()).toBe(false);
 
@@ -90,12 +105,67 @@ describe('EventDetailView.vue', () => {
       `${sharedCa.events.attendeesCount} 15 ${sharedCa.events.peopleLabel}`,
     );
     expect(wrapper.findAll('.c-event-detail__attendee')).toHaveLength(6);
+    expect(wrapper.find('.c-event-detail__attendees').classes()).not.toContain('c-event-detail__attendees--expanded');
+    expect(wrapper.find('[data-testid="toggle-full-attendees-btn"]').text()).toBe(sharedCa.events.fullList);
 
     await wrapper.find('[data-testid="toggle-full-attendees-btn"]').trigger('click');
     expect(wrapper.findAll('.c-event-detail__attendee')).toHaveLength(8);
+    expect(wrapper.find('.c-event-detail__attendees').classes()).toContain('c-event-detail__attendees--expanded');
+    expect(wrapper.find('[data-testid="toggle-full-attendees-btn"]').text()).toBe(sharedCa.events.showLessList);
+
+    await wrapper.find('[data-testid="toggle-full-attendees-btn"]').trigger('click');
+    expect(wrapper.findAll('.c-event-detail__attendee')).toHaveLength(6);
+    expect(wrapper.find('.c-event-detail__attendees').classes()).not.toContain('c-event-detail__attendees--expanded');
 
     await wrapper.find('[data-testid="detail-attendance-toggle"]').trigger('click');
-    expect(wrapper.emitted('toggle-status')).toEqual([[event]]);
+    expect(wrapper.find('.c-event-detail__status-text').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="attendance-confirm-btn"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="attendance-decline-btn"]').exists()).toBe(true);
+    expect(wrapper.emitted('update-status')).toBeUndefined();
+
+    await wrapper.find('[data-testid="attendance-confirm-btn"]').trigger('click');
+    expect(wrapper.emitted('update-status')).toEqual([[event, 'confirmed']]);
+    expect(wrapper.find('.c-event-detail__status-text').exists()).toBe(true);
+  });
+
+  it('displays confirmed with companions and declined attendance messages', async () => {
+    const confirmedWrapper = mount(EventDetailView, {
+      props: {
+        event: buildEvent({
+          confirmed: true,
+          user_attendance_status: 'confirmed',
+          user_attendance: {
+            status: 'confirmed',
+            companions_count: 2,
+            performance_role: 'Portadors',
+            lunch_attending: false,
+            notes: null,
+          },
+        }),
+        showAttendance: true,
+      },
+    });
+
+    const statusText = confirmedWrapper.find('.c-event-detail__status-text').text();
+    expect(statusText).toContain(sharedCa.events.confirmedMessage);
+    expect(statusText).toContain(sharedCa.events.companionsMessage.replace('{count}', '2'));
+
+    await confirmedWrapper.find('[data-testid="detail-attendance-toggle"]').trigger('click');
+    expect(confirmedWrapper.emitted('update-status')?.[0]?.[1]).toBe('pending');
+
+    const declinedWrapper = mount(EventDetailView, {
+      props: {
+        event: buildEvent({
+          confirmed: false,
+          user_attendance_status: 'declined',
+        }),
+        showAttendance: true,
+      },
+    });
+
+    expect(declinedWrapper.find('.c-event-detail__status-text').text()).toBe(sharedCa.events.declinedMessage);
+    await declinedWrapper.find('[data-testid="detail-attendance-toggle"]').trigger('click');
+    expect(declinedWrapper.emitted('update-status')?.[0]?.[1]).toBe('pending');
   });
 
   it('copies formatted attendees list when copy button is clicked', async () => {

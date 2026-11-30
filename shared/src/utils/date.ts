@@ -10,11 +10,11 @@ export interface EventDateParts {
 export function formatEventDateParts(isoDate: string, locale = 'ca-ES'): EventDateParts {
   const date = new Date(isoDate);
 
-  if (Number.isNaN(date.getTime()))  return {dayNumber: '--', monthName: '', time: '--:--'};
+  if (Number.isNaN(date.getTime())) return { dayNumber: '--', monthName: '', time: '--:--' };
 
   const dayNumber = String(date.getDate()).padStart(2, '0');
   const monthName = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date).toUpperCase();
-  const time = new Intl.DateTimeFormat(locale, {hour: '2-digit',  minute: '2-digit', hour12: false}).format(date);
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
 
   return { dayNumber, monthName, time };
 }
@@ -27,5 +27,19 @@ export function formatEventFullDate(isoDate: string, locale = 'ca-ES'): string {
 
   if (Number.isNaN(date.getTime())) return '';
 
-  return new Intl.DateTimeFormat(locale, {day: 'numeric',  month: 'long', year: 'numeric'}).format(date);
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+}
+
+/**
+ * Format an ISO 8601 date string into a local `YYYY-MM-DDTHH:mm` value for `datetime-local` inputs.
+ */
+export function toDateTimeLocalInput(isoDate: string | null | undefined): string {
+  if (!isoDate) return '';
+
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const pad = (val: number): string => String(val).padStart(2, '0');
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

@@ -6,7 +6,6 @@ import EventDetailModal from '../EventDetailModal.vue';
 
 const sampleEvent: EventItem = {
   id: 1,
-  edition: '23ª',
   title: "23ª Trobada de Gegants d'Inca",
   description: 'Descripció de prova.',
   image: null,
@@ -30,9 +29,9 @@ const sampleEvent: EventItem = {
 };
 
 describe('EventDetailModal.vue', () => {
-  const mountModal = (isOpen = true, event: EventItem | null = sampleEvent) =>
+  const mountModal = (isOpen = true, event: EventItem | null = sampleEvent, canManage = false) =>
     mount(EventDetailModal, {
-      props: { isOpen, event },
+      props: { isOpen, event, canManage },
       global: {
         stubs: {
           'ion-modal': {
@@ -55,11 +54,31 @@ describe('EventDetailModal.vue', () => {
     expect(wrapper.emitted('close')).toHaveLength(1);
   });
 
-  it('forwards toggle-status from EventDetailView', async () => {
+  it('forwards update-status from EventDetailView', async () => {
     const wrapper = mountModal(true, sampleEvent);
     const detailView = wrapper.findComponent({ name: 'EventDetailView' });
 
-    await detailView.vm.$emit('toggle-status', sampleEvent);
-    expect(wrapper.emitted('toggle-status')).toEqual([[sampleEvent]]);
+    await detailView.vm.$emit('update-status', sampleEvent, 'confirmed');
+    expect(wrapper.emitted('update-status')).toEqual([[sampleEvent, 'confirmed']]);
+  });
+
+  it('shows three-dots actions menu only when canManage is true and emits edit/delete', async () => {
+    const memberWrapper = mountModal(true, sampleEvent, false);
+    expect(memberWrapper.find('[data-testid="event-actions-btn"]').exists()).toBe(false);
+
+    const adminWrapper = mountModal(true, sampleEvent, true);
+    const actionsBtn = adminWrapper.find('[data-testid="event-actions-btn"]');
+    expect(actionsBtn.exists()).toBe(true);
+
+    await actionsBtn.trigger('click');
+    expect(adminWrapper.find('[data-testid="event-actions-menu"]').exists()).toBe(true);
+
+    await adminWrapper.find('[data-testid="edit-event-btn"]').trigger('click');
+    expect(adminWrapper.emitted('edit')).toEqual([[sampleEvent]]);
+    expect(adminWrapper.find('[data-testid="event-actions-menu"]').exists()).toBe(false);
+
+    await actionsBtn.trigger('click');
+    await adminWrapper.find('[data-testid="delete-event-btn"]').trigger('click');
+    expect(adminWrapper.emitted('delete')).toEqual([[sampleEvent]]);
   });
 });

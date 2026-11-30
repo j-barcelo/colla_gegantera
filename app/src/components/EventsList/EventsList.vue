@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import EventCard from '@/components/EventCard/EventCard.vue';
-import { AppButton, formatEventDateParts, type EventItem } from '@shared';
+import { AppButton, formatEventDateParts, type AttendanceStatus, type EventItem } from '@shared';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   (e: 'select-event', item: EventItem): void;
   (e: 'details-event', item: EventItem): void;
-  (e: 'toggle-status', item: EventItem): void;
+  (e: 'update-status', item: EventItem, status: AttendanceStatus): void;
   (e: 'retry'): void;
 }>();
 
@@ -59,13 +59,14 @@ const formattedEvents = computed(() =>
         :month-name="entry.monthName"
         :location="entry.raw.location"
         :time="entry.time"
+        :status="entry.raw.user_attendance_status"
         :confirmed="entry.raw.confirmed"
         :attendees-count="entry.raw.attendees_count"
         :carriers-count="entry.raw.carriers_count"
         :musicians-count="entry.raw.musicians_count"
         @click="emit('select-event', entry.raw)"
         @click-details="emit('details-event', entry.raw)"
-        @toggle-status="emit('toggle-status', entry.raw)"
+        @update-status="(status) => emit('update-status', entry.raw, status)"
       />
     </template>
   </section>

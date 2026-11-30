@@ -23,6 +23,8 @@ export const feedback = {
   adminUsersUpdateError: "Error a l'actualitzar l'usuari.",
   adminUsersDeleteError: "Error a l'eliminar.",
   eventsFetchError: 'Error al carregar els esdeveniments.',
+  eventCreateError: "No s'ha pogut crear l'esdeveniment.",
+  eventUpdateError: "No s'ha pogut actualitzar l'esdeveniment.",
+  eventDeleteError: "No s'ha pogut eliminar l'esdeveniment.",
   eventAttendanceUpdateError: "Error a l'actualitzar l'assistència.",
 } as const;
-

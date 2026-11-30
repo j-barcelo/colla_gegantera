@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
-import { AppButton, iconCheck, iconLocationOn, iconRemove, iconSchedule } from '@shared';
+import { AppButton, AttendanceToggle, iconLocationOn, iconSchedule, type AttendanceStatus } from '@shared';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 interface Props {
@@ -9,13 +10,15 @@ interface Props {
   monthName: string;
   location: string;
   time: string;
+  status?: AttendanceStatus;
   confirmed?: boolean;
   attendeesCount?: number;
   carriersCount?: number;
   musiciansCount?: number;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
+  status: undefined,
   confirmed: false,
   attendeesCount: 0,
   carriersCount: 0,
@@ -25,10 +28,13 @@ withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   (e: 'click'): void;
   (e: 'click-details'): void;
-  (e: 'toggle-status'): void;
+  (e: 'update-status', status: AttendanceStatus): void;
 }>();
 
 const { t } = useI18n();
+const isChoosing = ref(false);
+
+const effectiveStatus = computed<AttendanceStatus>(() => props.status ?? (props.confirmed ? 'confirmed' : 'pending'));
 </script>
 
 <template>
@@ -36,34 +42,13 @@ const { t } = useI18n();
     <h2 class="c-event-card__title">{{ title }}</h2>
 
     <div class="c-event-card__main">
-      <button
-        type="button"
-        class="c-attendance-toggle"
-        :class="confirmed ? 'c-attendance-toggle--confirmed' : 'c-attendance-toggle--pending'"
-        data-testid="attendance-toggle-btn"
-        :aria-pressed="confirmed"
-        :aria-label="
-          confirmed
-            ? t('events.confirmedAriaLabel')
-            : t('events.pendingAriaLabel')
-        "
-        @click.stop="emit('toggle-status')"
-      >
-        <ion-icon
-          v-if="confirmed"
-          class="c-attendance-toggle__icon"
-          :icon="iconCheck"
-          aria-hidden="true"
-        />
-        <ion-icon
-          v-else
-          class="c-attendance-toggle__icon"
-          :icon="iconRemove"
-          aria-hidden="true"
-        />
-      </button>
+      <AttendanceToggle
+        v-model:choosing="isChoosing"
+        :status="effectiveStatus"
+        @select-status="emit('update-status', $event)"
+      />
 
-      <div class="c-event-card__date">
+      <div v-if="!isChoosing" class="c-event-card__date">
         <span class="c-event-card__day">{{ dayNumber }}</span>
         <span class="c-event-card__month">{{ monthName }}</span>
       </div>

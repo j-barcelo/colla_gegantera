@@ -39,20 +39,45 @@ describe('EventCard.vue', () => {
     expect(statusBtn.attributes('aria-pressed')).toBe('true');
   });
 
-  it('displays pending accessible state when confirmed prop is false', () => {
+  it('displays pending state, hides date when choosing, and emits chosen status', async () => {
     const wrapper = mount(EventCard, {
       props: {
         ...defaultProps,
+        status: 'pending',
         confirmed: false,
       },
     });
 
     const statusBtn = wrapper.find('[data-testid="attendance-toggle-btn"]');
     expect(statusBtn.attributes('aria-pressed')).toBe('false');
+    expect(wrapper.find('.c-event-card__date').exists()).toBe(true);
+
+    await statusBtn.trigger('click');
+
+    expect(wrapper.find('.c-event-card__date').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="attendance-confirm-btn"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="attendance-decline-btn"]').exists()).toBe(true);
+    expect(wrapper.emitted('update-status')).toBeUndefined();
+
+    await wrapper.find('[data-testid="attendance-decline-btn"]').trigger('click');
+
+    expect(wrapper.emitted('update-status')).toEqual([['declined']]);
+    expect(wrapper.find('.c-event-card__date').exists()).toBe(true);
+  });
+
+  it('emits pending when clicking confirmed or declined card status button', async () => {
+    const confirmedWrapper = mount(EventCard, { props: { ...defaultProps, status: 'confirmed' } });
+
+    await confirmedWrapper.find('[data-testid="attendance-toggle-btn"]').trigger('click');
+    expect(confirmedWrapper.emitted('update-status')).toEqual([['pending']]);
+
+    const declinedWrapper = mount(EventCard, { props: { ...defaultProps, status: 'declined', confirmed: false } });
+
+    await declinedWrapper.find('[data-testid="attendance-toggle-btn"]').trigger('click');
+    expect(declinedWrapper.emitted('update-status')).toEqual([['pending']]);
   });
 
   it.each([
-    { selector: '[data-testid="attendance-toggle-btn"]', event: 'toggle-status' },
     { selector: '[data-testid="event-details-btn"]', event: 'click-details' },
     { selector: 'article', event: 'click' },
   ])('emits $event when clicking on $selector', async ({ selector, event }) => {

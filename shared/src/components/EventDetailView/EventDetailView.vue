@@ -1,18 +1,13 @@
 <script setup lang="ts">
 import defaultAvatar from '../../../assets/images/default-avatar.svg';
 import AppButton from '../AppButton/AppButton.vue';
-import {
-  pathCheck,
-  pathContentCopy,
-  pathLocationOnFilled,
-  pathMyLocation,
-  pathRemove,
-  pathSchedule,
-} from '../../icons';
+import AttendanceToggle from '../AttendanceToggle/AttendanceToggle.vue';
+import { pathContentCopy, pathLocationOnFilled, pathMyLocation, pathSchedule } from '../../icons';
 import { sharedCa } from '../../locales/ca';
-import type { EventAttendeeSummary, EventItem } from '../../types/events';
+import type { AttendanceStatus, EventAttendeeSummary, EventItem } from '../../types/events';
 import { resolveStorageUrl } from '../../utils/api';
 import { formatEventDateParts, formatEventFullDate } from '../../utils/date';
+import { formatAttendeesClipboardText, splitEventLocation } from '../../utils/events';
 import { computed, ref } from 'vue';
 
 interface Props {
@@ -29,32 +24,37 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  'toggle-status': [event: EventItem];
+  'update-status': [event: EventItem, status: AttendanceStatus];
   'copy-attendees': [summary: string];
 }>();
 
 const showAllAttendees = ref(false);
+const isChoosingAttendance = ref(false);
+
+const attendanceStatus = computed<AttendanceStatus>(
+  () => props.event.user_attendance_status ?? (props.event.confirmed ? 'confirmed' : 'pending'),
+);
+
+const statusMessage = computed(() => {
+  if (attendanceStatus.value === 'confirmed') return sharedCa.events.confirmedMessage;
+  if (attendanceStatus.value === 'declined') return sharedCa.events.declinedMessage;
+  return sharedCa.events.pendingMessage;
+});
+
+const companionsMessage = computed(() => {
+  if (attendanceStatus.value !== 'confirmed') return '';
+
+  const count = props.event.user_attendance?.companions_count ?? 0;
+  if (count <= 0) return '';
+
+  return count === 1
+    ? sharedCa.events.companionSingleMessage
+    : sharedCa.events.companionsMessage.replace('{count}', String(count));
+});
 
 const resolvedImage = computed(() => resolveStorageUrl(props.event.image));
 
-const locationParts = computed(() => {
-  const rawLocation = props.event.location.trim();
-  const rawAddress = props.event.address?.trim();
-
-  if (rawAddress) {
-    return { town: rawLocation, address: rawAddress };
-  }
-
-  const commaIndex = rawLocation.indexOf(',');
-  if (commaIndex !== -1) {
-    return {
-      town: rawLocation.slice(0, commaIndex).trim(),
-      address: rawLocation.slice(commaIndex + 1).trim(),
-    };
-  }
-
-  return { town: rawLocation, address: '' };
-});
+const locationParts = computed(() => splitEventLocation(props.event.location, props.event.address));
 
 const safeMapUrl = computed(() => {
   if (props.event.map_url) {
@@ -78,21 +78,18 @@ const formattedDeadline = computed(() =>
 
 const allAttendees = computed<EventAttendeeSummary[]>(() => props.event.attendees ?? []);
 
-const visibleAttendees = computed(() =>
-  showAllAttendees.value ? allAttendees.value : allAttendees.value.slice(0, props.initialAttendeesLimit),
-);
-
 const hasMoreAttendees = computed(() => allAttendees.value.length > props.initialAttendeesLimit);
+
+const isAttendeesExpanded = computed(() => showAllAttendees.value && hasMoreAttendees.value);
+
+const visibleAttendees = computed(() =>
+  isAttendeesExpanded.value ? allAttendees.value : allAttendees.value.slice(0, props.initialAttendeesLimit),
+);
 
 const attendeeAvatar = (avatar: string | null): string => resolveStorageUrl(avatar) || defaultAvatar;
 
 const copyAttendeesList = async (): Promise<void> => {
-  const lines = allAttendees.value.map((attendee) => {
-    const fullName = [attendee.name, attendee.surname].filter(Boolean).join(' ');
-    const companions = attendee.companions_count > 0 ? ` +${attendee.companions_count}` : '';
-    return `${fullName}${companions}`;
-  });
-  const text = lines.join('\n');
+  const text = formatAttendeesClipboardText(allAttendees.value);
 
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(text);
@@ -163,7 +160,11 @@ const copyAttendeesList = async (): Promise<void> => {
       <h2 class="c-event-detail__section-title">{{ sharedCa.events.itineraryTitle }}</h2>
 
       <ul class="c-event-detail__itinerary">
-        <li v-for="(item, index) in event.itinerary" :key="`${item.time}-${index}`" class="c-event-detail__itinerary-item">
+        <li
+          v-for="(item, index) in event.itinerary"
+          :key="`${item.time}-${index}`"
+          class="c-event-detail__itinerary-item"
+        >
           <p class="c-event-detail__itinerary-heading">
             <strong>{{ item.time }}</strong> {{ item.title }}
           </p>
@@ -178,22 +179,19 @@ const copyAttendeesList = async (): Promise<void> => {
       </h2>
 
       <div class="c-event-detail__status-row">
-        <button
-          type="button"
-          class="c-attendance-toggle"
-          :class="event.confirmed ? 'c-attendance-toggle--confirmed' : 'c-attendance-toggle--pending'"
-          data-testid="detail-attendance-toggle"
-          :aria-pressed="event.confirmed"
-          :aria-label="event.confirmed ? sharedCa.events.confirmedAriaLabel : sharedCa.events.pendingAriaLabel"
-          @click="emit('toggle-status', event)"
-        >
-          <svg class="c-attendance-toggle__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
-            <path :d="event.confirmed ? pathCheck : pathRemove" />
-          </svg>
-        </button>
+        <AttendanceToggle
+          v-model:choosing="isChoosingAttendance"
+          :status="attendanceStatus"
+          toggle-test-id="detail-attendance-toggle"
+          @select-status="emit('update-status', event, $event)"
+        />
 
-        <p class="c-event-detail__status-text">
-          {{ event.confirmed ? sharedCa.events.confirmedMessage : sharedCa.events.pendingMessage }}
+        <p v-if="!isChoosingAttendance" class="c-event-detail__status-text">
+          {{ statusMessage }}
+          <template v-if="companionsMessage">
+            <br />
+            {{ companionsMessage }}
+          </template>
         </p>
       </div>
 
@@ -230,7 +228,7 @@ const copyAttendeesList = async (): Promise<void> => {
           </svg>
         </button>
 
-        <ul class="c-event-detail__attendees">
+        <ul class="c-event-detail__attendees" :class="{ 'c-event-detail__attendees--expanded': isAttendeesExpanded }">
           <li v-for="attendee in visibleAttendees" :key="attendee.id" class="c-event-detail__attendee">
             <img
               :src="attendeeAvatar(attendee.avatar)"
@@ -252,7 +250,7 @@ const copyAttendeesList = async (): Promise<void> => {
           data-testid="toggle-full-attendees-btn"
           @click="showAllAttendees = !showAllAttendees"
         >
-          {{ showAllAttendees ? sharedCa.events.showLessList : sharedCa.events.fullList }}
+          {{ isAttendeesExpanded ? sharedCa.events.showLessList : sharedCa.events.fullList }}
         </button>
       </div>
     </section>

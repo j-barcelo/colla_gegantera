@@ -6,7 +6,6 @@ import EventsList from '../EventsList.vue';
 
 const buildEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
   id: 99,
-  edition: null,
   title: 'Trobada de Prova',
   description: null,
   image: null,
@@ -64,8 +63,11 @@ describe('EventsList.vue', () => {
 
   it('renders EventCard components with formatted date parts', () => {
     const customItems = [buildEvent()];
-    const activeLocale = typeof i18n.global.locale === 'string' ? i18n.global.locale : (i18n.global.locale as { value: string }).value;
-    const expectedMonth = new Intl.DateTimeFormat(activeLocale, { month: 'long' }).format(new Date(customItems[0].start_date)).toUpperCase();
+    const activeLocale =
+      typeof i18n.global.locale === 'string' ? i18n.global.locale : (i18n.global.locale as { value: string }).value;
+    const expectedMonth = new Intl.DateTimeFormat(activeLocale, { month: 'long' })
+      .format(new Date(customItems[0].start_date))
+      .toUpperCase();
     const wrapper = mountEventsList({ items: customItems });
     const cards = wrapper.findAllComponents({ name: 'EventCard' });
 
@@ -77,15 +79,33 @@ describe('EventsList.vue', () => {
   });
 
   it.each([
-    { childEmit: 'click', forwardedEvent: 'select-event' },
-    { childEmit: 'click-details', forwardedEvent: 'details-event' },
-    { childEmit: 'toggle-status', forwardedEvent: 'toggle-status' },
-  ])('forwards $forwardedEvent when EventCard emits $childEmit', async ({ childEmit, forwardedEvent }) => {
-    const eventItem = buildEvent();
-    const wrapper = mountEventsList({ items: [eventItem] });
-    const firstCard = wrapper.findComponent({ name: 'EventCard' });
+    {
+      childEmit: 'click',
+      args: [],
+      forwardedEvent: 'select-event',
+      expectedPayload: (event: EventItem) => [event],
+    },
+    {
+      childEmit: 'click-details',
+      args: [],
+      forwardedEvent: 'details-event',
+      expectedPayload: (event: EventItem) => [event],
+    },
+    {
+      childEmit: 'update-status',
+      args: ['declined'],
+      forwardedEvent: 'update-status',
+      expectedPayload: (event: EventItem) => [event, 'declined'],
+    },
+  ])(
+    'forwards $forwardedEvent when EventCard emits $childEmit',
+    async ({ childEmit, args, forwardedEvent, expectedPayload }) => {
+      const eventItem = buildEvent();
+      const wrapper = mountEventsList({ items: [eventItem] });
+      const firstCard = wrapper.findComponent({ name: 'EventCard' });
 
-    await firstCard.vm.$emit(childEmit);
-    expect(wrapper.emitted(forwardedEvent)).toEqual([[eventItem]]);
-  });
+      await firstCard.vm.$emit(childEmit, ...args);
+      expect(wrapper.emitted(forwardedEvent)).toEqual([expectedPayload(eventItem)]);
+    },
+  );
 });

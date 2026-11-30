@@ -6,14 +6,31 @@
   --background: var(--cl-primary);
 
   &__topbar {
+    position: relative;
+    z-index: 10;
     display: flex;
+    gap: to-rem(8);
     align-items: center;
     justify-content: flex-end;
-    padding-block: to-rem(12);
+    padding-block: calc(#{to-rem(12)} + var(--ion-safe-area-top, 0px)) to-rem(12);
     padding-inline: to-rem(16);
     background-color: var(--cl-dark);
   }
 
+  &__actions-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  &__menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    background-color: transparent;
+  }
+
+  &__more-btn,
   &__close-btn {
     display: flex;
     align-items: center;
@@ -31,6 +48,59 @@
     ion-icon {
       width: to-rem(40);
       height: to-rem(40);
+    }
+  }
+
+  &__more-btn {
+    ion-icon {
+      width: to-rem(28);
+      height: to-rem(28);
+    }
+  }
+
+  &__actions-menu {
+    position: absolute;
+    inset-block-start: calc(100% + to-rem(6));
+    inset-inline-end: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    min-width: to-rem(164);
+    overflow: hidden;
+    background-color: var(--cl-light);
+    border: to-rem(1) solid var(--cl-border-light);
+    border-radius: to-rem(10);
+  }
+
+  &__action-item {
+    display: flex;
+    gap: to-rem(10);
+    align-items: center;
+    width: 100%;
+    padding: to-rem(12) to-rem(16);
+
+    @include font('text-sm');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-dark);
+    text-align: start;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(20);
+      height: to-rem(20);
+    }
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--cl-surface-muted);
+    }
+
+    &--danger {
+      color: var(--cl-danger);
     }
   }
 
