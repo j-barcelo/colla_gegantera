@@ -35,7 +35,7 @@ class UserSeeder extends Seeder {
 
         if ($collaRoles->isNotEmpty()) {
             $members->each(function (User $member, int $index) use ($collaRoles) {
-                $count = $index < 5 ? rand(1, min(2, $collaRoles->count())) : 1;
+                $count = $index < 5 ? random_int(1, min(2, $collaRoles->count())) : 1;
                 $member->roles()->syncWithoutDetaching($collaRoles->random($count)->pluck('id')->all());
             });
         }

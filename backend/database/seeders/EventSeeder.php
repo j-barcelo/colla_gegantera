@@ -26,7 +26,7 @@ class EventSeeder extends Seeder {
             ->create();
 
         $events->each(function (Event $event) use ($activeUsers) {
-            $participantsCount = rand(1, $activeUsers->count());
+            $participantsCount = random_int(1, $activeUsers->count());
             $participants = $activeUsers->random($participantsCount);
 
             $participants->each(function (User $member) use ($event) {
@@ -39,7 +39,7 @@ class EventSeeder extends Seeder {
                     ->create([
                         'status' => $status,
                         'performance_role' => $performanceRole,
-                        'companions_count' => $status === AttendanceStatus::Confirmed ? rand(0, 2) : 0,
+                        'companions_count' => $status === AttendanceStatus::Confirmed ? random_int(0, 2) : 0,
                         'lunch_attending' => $status === AttendanceStatus::Confirmed ? fake()->boolean(70) : false,
                     ]);
             });

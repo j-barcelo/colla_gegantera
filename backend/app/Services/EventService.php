@@ -8,11 +8,10 @@ use App\Models\Event;
 use App\Models\EventAttendance;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class EventService {
@@ -68,7 +67,7 @@ class EventService {
      * @param  array<string, mixed>  $data
      */
     public function createEvent(User $creator, array $data, ?UploadedFile $image = null): Event {
-        $imagePath = $image ? '/storage/' . $image->store('events', 'public') : null;
+        $imagePath = $image ? PublicStorage::store($image, 'events') : null;
 
         $event = Event::create(['user_id' => $creator->id,  ...$this->buildEventAttributes($data, $imagePath)]);
 
@@ -86,10 +85,10 @@ class EventService {
         $imagePath = $event->image;
 
         if ($image) {
-            $this->deletePublicEventImage($event->image);
-            $imagePath = '/storage/' . $image->store('events', 'public');
+            PublicStorage::delete($event->image);
+            $imagePath = PublicStorage::store($image, 'events');
         } elseif (!$isTrobada || !empty($data['remove_image'])) {
-            $this->deletePublicEventImage($event->image);
+            PublicStorage::delete($event->image);
             $imagePath = null;
         }
 
@@ -102,7 +101,7 @@ class EventService {
      * Delete an event and clean up any locally stored poster image.
      */
     public function deleteEvent(Event $event): void {
-        $this->deletePublicEventImage($event->image);
+        PublicStorage::delete($event->image);
         $event->delete();
     }
 
@@ -129,12 +128,6 @@ class EventService {
             'map_url' => $isTrobada ? ($data['map_url'] ?? null) : null,
             'is_public' => $isTrobada,
         ];
-    }
-
-    private function deletePublicEventImage(?string $imagePath): void {
-        if ($imagePath && str_starts_with($imagePath, '/storage/')) {
-            Storage::disk('public')->delete(Str::after($imagePath, '/storage/'));
-        }
     }
 
     /**
