@@ -6,6 +6,7 @@ export interface OptimizedImageResult {
 }
 
 const DEFAULT_AVATAR_SIZE = 512;
+const DEFAULT_POSTER_MAX_WIDTH = 1200;
 const DEFAULT_WEBP_QUALITY = 0.82;
 
 function loadImageElement(src: string): Promise<HTMLImageElement> {
@@ -15,6 +16,25 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error(sharedCa.feedback.imageLoadError));
     img.src = src;
   });
+}
+
+async function canvasToWebpFile(
+  canvas: HTMLCanvasElement,
+  sourceName: string,
+  fallbackBaseName: string,
+  quality: number,
+): Promise<OptimizedImageResult> {
+  const blob = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob((result) => resolve(result), 'image/webp', quality);
+  });
+
+  if (!blob) throw new Error(sharedCa.feedback.imageWebpError);
+
+  const baseName = sourceName.replace(/\.[^.]+$/, '') || fallbackBaseName;
+  const webpFile = new File([blob], `${baseName}.webp`, { type: 'image/webp' });
+  const previewUrl = URL.createObjectURL(webpFile);
+
+  return { file: webpFile, previewUrl };
 }
 
 /**
@@ -48,22 +68,38 @@ export async function optimizeAvatarToWebp(
 
     ctx.drawImage(img, sx, sy, cropSide, cropSide, 0, 0, outputSide, outputSide);
 
-    const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob((result) => resolve(result), 'image/webp', quality);
-    });
+    return await canvasToWebpFile(canvas, sourceFile.name, 'avatar', quality);
+  } finally {
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
 
-    if (!blob) {
-      throw new Error(sharedCa.feedback.imageWebpError);
-    }
+/**
+ * Resizes an event poster image proportionally and converts it to WebP on the client.
+ */
+export async function optimizePosterToWebp(
+  sourceFile: File,
+  maxWidth: number = DEFAULT_POSTER_MAX_WIDTH,
+  quality: number = DEFAULT_WEBP_QUALITY,
+): Promise<OptimizedImageResult> {
+  const sourceUrl = URL.createObjectURL(sourceFile);
 
-    const baseName = sourceFile.name.replace(/\.[^.]+$/, '') || 'avatar';
-    const webpFile = new File([blob], `${baseName}.webp`, { type: 'image/webp' });
-    const previewUrl = URL.createObjectURL(webpFile);
+  try {
+    const img = await loadImageElement(sourceUrl);
+    const naturalWidth = img.naturalWidth || img.width || maxWidth;
+    const naturalHeight = img.naturalHeight || img.height || maxWidth;
+    const scale = naturalWidth > maxWidth ? maxWidth / naturalWidth : 1;
 
-    return {
-      file: webpFile,
-      previewUrl,
-    };
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(naturalHeight * scale));
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error(sharedCa.feedback.imageCanvasError);
+
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    return await canvasToWebpFile(canvas, sourceFile.name, 'poster', quality);
   } finally {
     URL.revokeObjectURL(sourceUrl);
   }

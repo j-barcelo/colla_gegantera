@@ -58,4 +58,15 @@ describe('validators', () => {
     expect(validateAvatar(invalidPdf)).toBe('INVALID_TYPE');
     expect(validateAvatar(oversizedJpg)).toBe('MAX_SIZE');
   });
+
+  it('validates poster file MIME type and 5 MB size limit', () => {
+    const validatePoster = validators.posterFile('INVALID_TYPE', 'MAX_POSTER_SIZE');
+    const validWebp = new File([new Uint8Array(5 * 1024 * 1024)], 'poster.webp', { type: 'image/webp' });
+    const invalidGif = new File(['gif-bytes'], 'poster.gif', { type: 'image/gif' });
+    const oversizedPng = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'huge-poster.png', { type: 'image/png' });
+
+    expect(validatePoster(validWebp)).toBe('');
+    expect(validatePoster(invalidGif)).toBe('INVALID_TYPE');
+    expect(validatePoster(oversizedPng)).toBe('MAX_POSTER_SIZE');
+  });
 });

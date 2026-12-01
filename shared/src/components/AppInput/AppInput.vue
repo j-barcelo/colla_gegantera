@@ -6,7 +6,11 @@ interface Props {
   modelValue?: string;
   id: string;
   name?: string;
-  type?: 'text' | 'email' | 'password' | 'number' | 'tel';
+  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'datetime-local' | 'textarea';
+  variant?: 'filled' | 'outline';
+  showLabel?: boolean;
+  required?: boolean;
+  rows?: number;
   placeholder?: string;
   label?: string;
   autocomplete?: string;
@@ -19,6 +23,10 @@ const props = withDefaults(defineProps<Props>(), {
   modelValue: '',
   name: '',
   type: 'text',
+  variant: 'filled',
+  showLabel: false,
+  required: false,
+  rows: 3,
   placeholder: '',
   label: '',
   autocomplete: undefined,
@@ -37,6 +45,8 @@ const isTouched = ref(false);
 const internalError = ref('');
 
 const isPassword = computed(() => props.type === 'password');
+const isTextarea = computed(() => props.type === 'textarea');
+const isAutoWidth = computed(() => props.type === 'datetime-local');
 const resolvedType = computed(() => (isPassword.value && showPassword.value ? 'text' : props.type));
 const displayError = computed(() => props.error || internalError.value);
 const resolvedAutocomplete = computed(() => {
@@ -66,7 +76,7 @@ const onBlur = (): void => {
 };
 
 const onInput = (event: Event): void => {
-  const target = event.target as HTMLInputElement;
+  const target = event.target as HTMLInputElement | HTMLTextAreaElement;
   const newValue = target.value;
 
   emit('update:modelValue', newValue);
@@ -85,19 +95,48 @@ defineExpose({
 </script>
 
 <template>
-  <div class="c-input" :class="{ 'c-input--error': !!displayError }">
-    <label :for="id" class="u-visually-hidden">{{ label || placeholder }}</label>
+  <div
+    class="c-input"
+    :class="{
+      'c-input--outline': variant === 'outline',
+      'c-input--labeled': showLabel && !!label,
+      'c-input--multiline': isTextarea,
+      'c-input--auto-width': isAutoWidth,
+      'c-input--error': !!displayError,
+    }"
+  >
     <span v-if="displayError" class="c-input__error">{{ displayError }}</span>
+    <label :for="id" :class="showLabel && label ? 'c-input__label' : 'u-visually-hidden'">
+      {{ label || placeholder
+      }}<span v-if="required && showLabel && label" class="c-input__required" aria-hidden="true">*</span>
+    </label>
     <div class="c-input__row">
+      <textarea
+        v-if="isTextarea"
+        :id="id"
+        :value="modelValue"
+        :name="name || id"
+        :rows="rows"
+        :placeholder="placeholder"
+        :aria-required="required || undefined"
+        :aria-invalid="!!displayError"
+        class="c-input__control c-input__control--textarea"
+        :disabled="disabled"
+        @blur="onBlur"
+        @input="onInput"
+      />
       <input
+        v-else
         :id="id"
         :value="modelValue"
         :type="resolvedType"
         :name="name || id"
         :autocomplete="resolvedAutocomplete"
         :placeholder="placeholder"
+        :aria-required="required || undefined"
         :aria-invalid="!!displayError"
         class="c-input__control"
+        :class="{ 'c-input__control--placeholder': isAutoWidth && !modelValue }"
         :disabled="disabled"
         @blur="onBlur"
         @input="onInput"

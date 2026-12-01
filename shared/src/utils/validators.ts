@@ -5,8 +5,9 @@ export type FieldValidator = (value: string) => string;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[0-9\s+()-]{6,20}$/;
 const MIN_PASSWORD_LENGTH = 8;
-const ALLOWED_AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_AVATAR_BYTES = 10 * 1024 * 1024;
+const MAX_POSTER_BYTES = 5 * 1024 * 1024;
 
 export const createRequiredValidator = (message: string = VALIDATION_MESSAGES.required): FieldValidator => {
   return (val: string): string => {
@@ -55,16 +56,23 @@ export const createPasswordConfirmationValidator = (
   };
 };
 
-export const createAvatarFileValidator = (
-  invalidTypeMessage: string = VALIDATION_MESSAGES.avatarInvalidType,
-  maxSizeMessage: string = VALIDATION_MESSAGES.avatarMaxSize,
-) => {
+const createImageFileValidator = (maxBytes: number, invalidTypeMessage: string, maxSizeMessage: string) => {
   return (file: File): string => {
-    if (!ALLOWED_AVATAR_TYPES.has(file.type)) return invalidTypeMessage;
-    if (file.size > MAX_AVATAR_BYTES) return maxSizeMessage;
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) return invalidTypeMessage;
+    if (file.size > maxBytes) return maxSizeMessage;
     return '';
   };
 };
+
+export const createAvatarFileValidator = (
+  invalidTypeMessage: string = VALIDATION_MESSAGES.avatarInvalidType,
+  maxSizeMessage: string = VALIDATION_MESSAGES.avatarMaxSize,
+) => createImageFileValidator(MAX_AVATAR_BYTES, invalidTypeMessage, maxSizeMessage);
+
+export const createPosterFileValidator = (
+  invalidTypeMessage: string = VALIDATION_MESSAGES.avatarInvalidType,
+  maxSizeMessage: string = VALIDATION_MESSAGES.posterMaxSize,
+) => createImageFileValidator(MAX_POSTER_BYTES, invalidTypeMessage, maxSizeMessage);
 
 export const validators = {
   required: createRequiredValidator,
@@ -73,4 +81,5 @@ export const validators = {
   password: createPasswordValidator,
   passwordConfirmation: createPasswordConfirmationValidator,
   avatarFile: createAvatarFileValidator,
+  posterFile: createPosterFileValidator,
 } as const;

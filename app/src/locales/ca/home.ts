@@ -3,6 +3,8 @@ export const home = {
   adminPanelAriaLabel: "Panell d'administració",
   notificationsAriaLabel: 'Veure avisos i comunicats ({count} nou)',
   calendarViewAriaLabel: 'Vista de calendari',
+  createEventAriaLabel: 'Crear nou esdeveniment',
+  createEventMenuAriaLabel: "Tipus d'esdeveniment a crear",
   filters: {
     assaig: 'Assajos',
     trobada: 'Esdeveniments',
@@ -10,4 +12,3 @@ export const home = {
     all: 'Veure tot',
   },
 } as const;
-

@@ -14,7 +14,7 @@ export const validation = {
   passwordMismatch: 'Les contrasenyes no coincideixen',
   avatarInvalidType: 'Selecciona una imatge en format JPG, PNG o WebP',
   avatarMaxSize: 'La imatge seleccionada no pot superar els 10 MB',
+  posterMaxSize: 'La imatge seleccionada no pot superar els 5 MB',
   reviewPasswordData: 'Revisa les dades de la contrasenya.',
   reviewFormData: 'Revisa les dades del formulari.',
 } as const;
-

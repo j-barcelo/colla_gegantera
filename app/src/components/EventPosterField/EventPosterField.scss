@@ -1,0 +1,51 @@
+@use '@shared/styles' as *;
+
+.c-event-poster-field {
+  display: flex;
+  flex-direction: column;
+  gap: to-rem(6);
+  min-width: 0;
+  max-width: 100%;
+
+  &__label {
+    @include font('base');
+
+    font-weight: var(--fw-semibold);
+    color: inherit;
+  }
+
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(10);
+  }
+
+  &__img {
+    width: 100%;
+    max-height: to-rem(220);
+    object-fit: cover;
+    border: to-rem(1) solid var(--cl-light);
+    border-radius: to-rem(8);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: to-rem(10);
+  }
+
+  &__upload-btn {
+    &.c-btn {
+      min-height: to-rem(62);
+      padding-inline: to-rem(16);
+      font-weight: var(--fw-regular);
+      border-radius: to-rem(8);
+    }
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(22);
+      height: to-rem(22);
+    }
+  }
+}
