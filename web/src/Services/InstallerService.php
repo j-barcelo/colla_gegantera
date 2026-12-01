@@ -5,11 +5,19 @@ namespace Web\Services;
 use App\Enums\UserStatus;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\BrandingService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class InstallerService {
+    private BrandingService $brandingService;
+
+    public function __construct(?BrandingService $brandingService = null) {
+        $this->brandingService = $brandingService ?? new BrandingService;
+    }
+
     /**
      * Determine whether the application has completed initial installation.
      */
@@ -51,6 +59,15 @@ class InstallerService {
         $admin->roles()->syncWithoutDetaching([$adminRole->id]);
 
         $this->ensureStorageLink();
+
+        $collaName = trim((string) ($data['colla_name'] ?? BrandingService::DEFAULT_COLLA_NAME));
+        if ($collaName === '') $collaName = BrandingService::DEFAULT_COLLA_NAME;
+
+        $primaryColor = (string) ($data['primary_color'] ?? BrandingService::DEFAULT_PRIMARY_COLOR);
+        $collaLogo = ($data['colla_logo'] ?? null) instanceof UploadedFile ? $data['colla_logo'] : null;
+
+        $savedBranding = $this->brandingService->saveBranding($collaName, $primaryColor, $collaLogo);
+        $envValues['APP_NAME'] = $savedBranding['colla_name'];
 
         $targetEnvPath = $envPath ?? (app()->runningUnitTests() ? null : base_path('.env'));
         if ($targetEnvPath !== null && file_exists($targetEnvPath)) {

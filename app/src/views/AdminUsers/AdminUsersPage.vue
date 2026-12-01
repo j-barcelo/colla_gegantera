@@ -1,16 +1,65 @@
 <script setup lang="ts">
 import AdminUsersSection from '@/components/AdminUsersSection/AdminUsersSection.vue';
+import EditBrandingModal from '@/components/EditBrandingModal/EditBrandingModal.vue';
 import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { slideFromLeftTransition } from '@/utils/pageTransitions';
 import { createGesture, IonContent, IonPage, useIonRouter } from '@ionic/vue';
-import { nextTick, onMounted, onUnmounted, ref } from 'vue';
+import {
+  ApiError,
+  FORM_MESSAGES,
+  pathChevronRight,
+  useBranding,
+  useNotification,
+  type UpdateBrandingPayload,
+} from '@shared';
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const ionRouter = useIonRouter();
+const { branding, isLoading: isSavingBranding, updateBranding } = useBranding();
+const { notify } = useNotification();
+
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
-const isModalOpen = ref(false);
+const isUsersModalOpen = ref(false);
+const isBrandingModalOpen = ref(false);
+const brandingModalError = ref('');
+const isModalOpen = computed(() => isUsersModalOpen.value || isBrandingModalOpen.value);
 
 const handleGoBack = (): void => {
   ionRouter.navigate('/tabs/home', 'back', 'pop', slideFromLeftTransition);
+};
+
+const openBrandingModal = (): void => {
+  brandingModalError.value = '';
+  isBrandingModalOpen.value = true;
+};
+
+const closeBrandingModal = (): void => {
+  isBrandingModalOpen.value = false;
+  brandingModalError.value = '';
+};
+
+const handleSaveBranding = async (payload: UpdateBrandingPayload): Promise<void> => {
+  brandingModalError.value = '';
+  try {
+    await updateBranding(payload);
+    isBrandingModalOpen.value = false;
+    notify({
+      title: t('adminUsers.branding.updatedTitle'),
+      message: t('adminUsers.branding.updatedMessage'),
+      variant: 'primary',
+    });
+  } catch (err: unknown) {
+    if (err instanceof ApiError && err.errors) {
+      const firstError = Object.values(err.errors)[0]?.[0];
+      if (firstError) {
+        brandingModalError.value = firstError;
+        return;
+      }
+    }
+    brandingModalError.value = err instanceof Error ? err.message : FORM_MESSAGES.brandingUpdateError;
+  }
 };
 
 let backGesture: ReturnType<typeof createGesture> | null = null;
@@ -46,8 +95,39 @@ onUnmounted(() => {
     <SafeAreaStrip position="top" variant="light" />
 
     <ion-content class="c-admin-page__content">
-      <AdminUsersSection @modal-open="isModalOpen = $event" @back="handleGoBack" />
+      <AdminUsersSection @modal-open="isUsersModalOpen = $event" @back="handleGoBack" />
+
+      <section class="c-admin-page__settings" aria-labelledby="admin-settings-heading">
+        <h2 id="admin-settings-heading" class="c-admin-page__settings-title">
+          {{ t('adminUsers.settingsTitle') }}
+        </h2>
+
+        <ul class="c-admin-page__settings-list">
+          <li class="c-admin-page__settings-item">
+            <button
+              type="button"
+              class="c-admin-page__settings-row"
+              data-testid="open-branding-modal-btn"
+              @click="openBrandingModal"
+            >
+              <span class="c-admin-page__settings-label">{{ t('adminUsers.branding.editAction') }}</span>
+              <svg class="c-admin-page__settings-chevron" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
+                <path :d="pathChevronRight" />
+              </svg>
+            </button>
+          </li>
+        </ul>
+      </section>
     </ion-content>
+
+    <EditBrandingModal
+      v-model:is-open="isBrandingModalOpen"
+      :branding="branding"
+      :is-saving="isSavingBranding"
+      :error-message="brandingModalError"
+      @close="closeBrandingModal"
+      @save="handleSaveBranding"
+    />
 
     <SafeAreaStrip position="bottom" variant="light" />
   </ion-page>

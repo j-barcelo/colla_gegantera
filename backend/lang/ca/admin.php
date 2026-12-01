@@ -8,4 +8,5 @@ return [
     'invitation_deleted' => 'Invitació eliminada correctament.',
     'user_deleted' => 'Usuari eliminat correctament.',
     'email_unique' => 'Aquest correu ja està registrat o autoritzat.',
+    'branding_updated' => 'Aspecte de la colla actualitzat correctament.',
 ];

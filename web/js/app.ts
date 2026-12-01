@@ -1,13 +1,13 @@
 // web/js/app.ts
 import faviconSvg from '@shared/assets/icons/favicon.svg';
-import gegantsImg from '@shared/assets/images/gegants.webp';
+import logoCollaSvg from '@shared/assets/images/logo-colla.svg';
 import { apiFetch } from '@shared/utils/api';
 import { createApp } from 'vue';
 import InstallWizard from './components/InstallWizard/InstallWizard.vue';
 
 // Inserir actius compartits a la pàgina
 const logoEl = document.getElementById('colla-logo') as HTMLImageElement | null;
-if (logoEl && !logoEl.src) logoEl.src = gegantsImg;
+if (logoEl && !logoEl.src) logoEl.src = logoCollaSvg;
 
 // Inserir favicon dinàmicament
 const linkFavicon = document.createElement('link');
@@ -37,6 +37,7 @@ if (installMountEl) {
 }
 
 // Carregar missatge de l'API de prova a la pàgina d'inici
+const statusLabelEl = document.getElementById('api-status-label');
 const statusEl = document.getElementById('api-status');
 const timestampEl = document.getElementById('api-timestamp');
 
@@ -48,6 +49,7 @@ interface MessageResponse {
 if (statusEl) {
   try {
     const data = await apiFetch<MessageResponse>('/api/message');
+    if (statusLabelEl) statusLabelEl.hidden = false;
     statusEl.textContent = data.message;
     if (timestampEl) timestampEl.textContent = `Timestamp: ${data.timestamp}`;
   } catch (err: unknown) {

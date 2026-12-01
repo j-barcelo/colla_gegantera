@@ -60,11 +60,16 @@ class InstallerServiceTest extends TestCase {
                 'admin_surname' => 'Gegant',
                 'admin_email' => 'carles@colla.cat',
                 'admin_password' => 'secret1234',
+                'colla_name' => 'Colla del Poble',
+                'primary_color' => '#2563eb',
             ], $tempEnv);
+
+            $updatedEnv = (string) file_get_contents($tempEnv);
 
             $this->assertSame('Carles', $admin->name);
             $this->assertSame('carles@colla.cat', $admin->email);
             $this->assertTrue($admin->isAdmin());
+            $this->assertStringContainsString('APP_NAME="Colla del Poble"', $updatedEnv);
         } finally {
             if (file_exists($tempEnv)) unlink($tempEnv);
         }
