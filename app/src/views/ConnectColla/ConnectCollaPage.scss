@@ -1,0 +1,142 @@
+@use '@shared/styles' as *;
+
+.c-connect-colla-page {
+  background-color: var(--cl-primary);
+}
+
+.c-connect-colla-content {
+  --background: var(--cl-primary);
+}
+
+.c-connect-colla {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background-color: var(--cl-primary);
+
+  &__topbar {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: to-rem(440);
+    padding-block-start: to-rem(16);
+    padding-inline: to-rem(20);
+    margin-inline: auto;
+  }
+
+  &__close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(40);
+    height: to-rem(40);
+    padding: 0;
+    color: var(--cl-light);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+
+    ion-icon {
+      width: to-rem(40);
+      height: to-rem(40);
+    }
+
+    &:hover {
+      opacity: 80%;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: to-rem(24);
+    padding-inline: to-rem(20);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding-block-end: to-rem(24);
+  }
+
+  &__brand {
+    display: flex;
+  }
+
+  &__logo {
+    max-width: to-rem(320);
+    height: auto;
+    max-height: to-rem(120);
+    object-fit: contain;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: to-rem(360);
+    margin-inline: auto;
+  }
+
+  &__title {
+    @include font('title-md');
+
+    margin-block-end: to-rem(8);
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+    text-align: center;
+  }
+
+  &__subtitle {
+    @include font('text-sm');
+
+    margin-block-end: to-rem(24);
+    color: var(--cl-light);
+    text-align: center;
+    opacity: 90%;
+  }
+
+  &__footer {
+    display: flex;
+    flex-shrink: 0;
+    width: 100%;
+    padding-block-start: to-rem(24);
+    margin-block-start: auto;
+  }
+
+  &__submit-full {
+    display: inline-flex;
+    gap: to-rem(8);
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: to-rem(48);
+    padding: to-rem(10) to-rem(16);
+
+    @include font('text-sm', 1.2);
+
+    color: var(--cl-primary);
+    cursor: pointer;
+    background-color: var(--cl-light);
+    border: none;
+    border-start-start-radius: to-rem(8);
+    border-start-end-radius: to-rem(8);
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 65%;
+    }
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(28);
+      height: to-rem(28);
+    }
+  }
+}

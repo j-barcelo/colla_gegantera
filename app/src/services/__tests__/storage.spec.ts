@@ -1,5 +1,12 @@
 import { Preferences } from '@capacitor/preferences';
-import { getApiBaseUrl, getStoredToken, setStoredApiBaseUrl, setStoredToken } from '@shared';
+import {
+  getApiBaseUrl,
+  getCachedBranding,
+  getStoredToken,
+  setCachedBranding,
+  setStoredApiBaseUrl,
+  setStoredToken,
+} from '@shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { initAppStorage } from '../storage';
 
@@ -21,6 +28,15 @@ describe('storage.ts service', () => {
     vi.mocked(Preferences.get).mockImplementation(async ({ key }) => {
       if (key === 'colla_auth_token') return { value: 'saved-token' };
       if (key === 'colla_api_url') return { value: 'https://saved-api.cat' };
+      if (key === 'colla_branding') {
+        return {
+          value: JSON.stringify({
+            colla_name: 'Gegants Offline',
+            primary_color: '#15803d',
+            logo_url: '/storage/branding/offline.png',
+          }),
+        };
+      }
       return { value: null };
     });
 
@@ -28,6 +44,14 @@ describe('storage.ts service', () => {
 
     expect(getStoredToken()).toBe('saved-token');
     expect(getApiBaseUrl()).toBe('https://saved-api.cat');
+    expect(getCachedBranding()).toEqual({
+      colla_name: 'Gegants Offline',
+      primary_color: '#15803d',
+      logo_url: '/storage/branding/offline.png',
+      tokens: {
+        '--cl-primary': '#15803d',
+      },
+    });
   });
 
   it('syncs token changes back to preferences', async () => {
@@ -54,6 +78,32 @@ describe('storage.ts service', () => {
     setStoredApiBaseUrl(null);
     expect(Preferences.remove).toHaveBeenCalledWith({
       key: 'colla_api_url',
+    });
+  });
+
+  it('syncs branding changes back to preferences and removes when cleared', async () => {
+    await initAppStorage();
+
+    setCachedBranding({
+      colla_name: 'Gegants Persisted',
+      primary_color: '#7E22CE',
+      logo_url: null,
+    });
+    expect(Preferences.set).toHaveBeenCalledWith({
+      key: 'colla_branding',
+      value: JSON.stringify({
+        colla_name: 'Gegants Persisted',
+        primary_color: '#7e22ce',
+        logo_url: null,
+        tokens: {
+          '--cl-primary': '#7e22ce',
+        },
+      }),
+    });
+
+    setCachedBranding(null);
+    expect(Preferences.remove).toHaveBeenCalledWith({
+      key: 'colla_branding',
     });
   });
 });

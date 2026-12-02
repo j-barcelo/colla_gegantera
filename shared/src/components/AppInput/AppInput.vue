@@ -6,7 +6,7 @@ interface Props {
   modelValue?: string;
   id: string;
   name?: string;
-  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'datetime-local' | 'textarea';
+  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'datetime-local' | 'textarea';
   variant?: 'filled' | 'outline';
   showLabel?: boolean;
   required?: boolean;
@@ -111,6 +111,7 @@ defineExpose({
       }}<span v-if="required && showLabel && label" class="c-input__required" aria-hidden="true">*</span>
     </label>
     <div class="c-input__row">
+      <slot name="prefix" />
       <textarea
         v-if="isTextarea"
         :id="id"
@@ -141,6 +142,7 @@ defineExpose({
         @blur="onBlur"
         @input="onInput"
       />
+      <slot name="suffix" />
       <button
         v-if="isPassword"
         type="button"

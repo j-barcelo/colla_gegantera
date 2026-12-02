@@ -3,8 +3,15 @@ import { ref } from 'vue';
 import router from '../index';
 
 const getStoredTokenMock = vi.fn();
+const getApiBaseUrlMock = vi.fn(() => '');
 vi.mock('@shared/utils/api', () => ({
   getStoredToken: () => getStoredTokenMock(),
+  getApiBaseUrl: () => getApiBaseUrlMock(),
+}));
+
+const isGenericCollaModeMock = vi.fn(() => false);
+vi.mock('@/services/collas', () => ({
+  isGenericCollaMode: () => isGenericCollaModeMock(),
 }));
 
 const userMock = ref<{ id: number; role?: string } | null>(null);
@@ -21,6 +28,8 @@ describe('Router navigation guards', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     userMock.value = null;
+    isGenericCollaModeMock.mockReturnValue(false);
+    getApiBaseUrlMock.mockReturnValue('');
   });
 
   it('redirects to Login when unauthenticated user accesses a protected route', async () => {
@@ -61,5 +70,14 @@ describe('Router navigation guards', () => {
 
     await router.push('/admin/users');
     expect(router.currentRoute.value.name).toBe('AdminUsers');
+  });
+
+  it('redirects to ConnectColla in generic mode when no colla URL is configured', async () => {
+    isGenericCollaModeMock.mockReturnValue(true);
+    getStoredTokenMock.mockReturnValue(null);
+    getApiBaseUrlMock.mockReturnValue('');
+
+    await router.push('/login');
+    expect(router.currentRoute.value.name).toBe('ConnectColla');
   });
 });
