@@ -67,9 +67,12 @@ describe('TabsPage.vue', () => {
     await flushPromises();
 
     expect(wrapper.findComponent({ name: 'UserAvatar' }).exists()).toBe(true);
+    expect(wrapper.find('.c-safe-area-strip--light').exists()).toBe(true);
 
     currentRoute.path = '/tabs/gallery';
     await flushPromises();
     expect(wrapper.find('button[data-tab="gallery"]').exists()).toBe(true);
+    expect(wrapper.find('nav').classes()).toContain('c-app-tab-bar--dark');
+    expect(wrapper.find('.c-safe-area-strip--dark').exists()).toBe(true);
   });
 });

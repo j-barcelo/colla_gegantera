@@ -69,4 +69,24 @@ describe('validators', () => {
     expect(validatePoster(invalidGif)).toBe('INVALID_TYPE');
     expect(validatePoster(oversizedPng)).toBe('MAX_POSTER_SIZE');
   });
+
+  it('validates 6-digit hex color format', () => {
+    const validateHex = validators.hexColor('EMPTY_COLOR', 'INVALID_COLOR');
+
+    expect(validateHex('')).toBe('EMPTY_COLOR');
+    expect(validateHex('#123')).toBe('INVALID_COLOR');
+    expect(validateHex('00aae3')).toBe('INVALID_COLOR');
+    expect(validateHex('#00AAE3')).toBe('');
+  });
+
+  it('allows up to 10 MB and empty MIME fallback with valid extension for gallery photos', () => {
+    const validateGallery = validators.galleryFile('INVALID_TYPE', 'MAX_GALLERY_SIZE');
+    const validEmptyMime = new File(['img-bytes'], 'IMG_20261201.JPG', { type: '' });
+    const invalidEmptyMime = new File(['heic-bytes'], 'IMG_20261201.HEIC', { type: '' });
+    const oversized = new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'huge.jpg', { type: 'image/jpeg' });
+
+    expect(validateGallery(validEmptyMime)).toBe('');
+    expect(validateGallery(invalidEmptyMime)).toBe('INVALID_TYPE');
+    expect(validateGallery(oversized)).toBe('MAX_GALLERY_SIZE');
+  });
 });

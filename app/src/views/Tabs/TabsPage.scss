@@ -1,15 +1,22 @@
 @use '@shared/styles' as *;
 
 .c-app-tab-bar {
+  --tab-bar-item-color: var(--cl-text-subtle);
   --background: var(--cl-light);
   --border: #{to-rem(1)} solid var(--cl-border-light);
 
   height: to-rem(54);
-  padding-block-end: var(--ion-safe-area-bottom, 0);
+  padding-block-end: 0;
   padding-inline: to-rem(8);
 
+  &--dark {
+    --tab-bar-item-color: var(--cl-light);
+    --background: var(--cl-dark);
+    --border: none;
+  }
+
   &__item {
-    --color: var(--cl-text-subtle);
+    --color: var(--tab-bar-item-color);
     --color-selected: var(--cl-primary);
 
     position: relative;

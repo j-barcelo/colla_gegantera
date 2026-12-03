@@ -1,5 +1,7 @@
 export const validation = {
   required: 'Aquest camp és obligatori',
+  collaNameRequired: "Has d'indicar el nom de la colla",
+  hexColorInvalid: 'Introdueix un color hexadecimal vàlid (ex: #00aae3)',
   nameRequired: "Has d'especificar el teu nom",
   surnameRequired: "Has d'especificar els teus cognoms",
   userRequired: 'No has especificat cap usuari',

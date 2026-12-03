@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
 import { IonIcon, IonPage, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/vue';
 import { iconHome, iconHomeFilled, iconPhotoLibrary, iconPhotoLibraryFilled } from '@shared';
@@ -36,7 +37,12 @@ const onTabChange = (event: { tab: string }) => {
     <ion-tabs @ion-tabs-did-change="onTabChange">
       <ion-router-outlet></ion-router-outlet>
 
-      <ion-tab-bar slot="bottom" class="c-app-tab-bar" :aria-label="t('navigation.tabsAriaLabel')">
+      <ion-tab-bar
+        slot="bottom"
+        class="c-app-tab-bar"
+        :class="{ 'c-app-tab-bar--dark': currentTab === 'gallery' }"
+        :aria-label="t('navigation.tabsAriaLabel')"
+      >
         <ion-tab-button tab="home" href="/tabs/home" class="c-app-tab-bar__item" :aria-label="t('navigation.home')">
           <ion-icon aria-hidden="true" :icon="currentTab === 'home' ? iconHomeFilled : iconHome" />
           <span class="c-app-tab-bar__indicator" aria-hidden="true"></span>
@@ -44,7 +50,7 @@ const onTabChange = (event: { tab: string }) => {
 
         <ion-tab-button
           tab="gallery"
-          href="/tabs/home"
+          href="/tabs/gallery"
           class="c-app-tab-bar__item"
           :aria-label="t('navigation.gallery')"
         >
@@ -67,6 +73,8 @@ const onTabChange = (event: { tab: string }) => {
           <span class="c-app-tab-bar__indicator" aria-hidden="true"></span>
         </ion-tab-button>
       </ion-tab-bar>
+
+      <SafeAreaStrip slot="bottom" position="bottom" :variant="currentTab === 'gallery' ? 'dark' : 'light'" />
     </ion-tabs>
   </ion-page>
 </template>

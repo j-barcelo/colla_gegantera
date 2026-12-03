@@ -27,4 +27,8 @@ export const feedback = {
   eventUpdateError: "No s'ha pogut actualitzar l'esdeveniment.",
   eventDeleteError: "No s'ha pogut eliminar l'esdeveniment.",
   eventAttendanceUpdateError: "Error a l'actualitzar l'assistència.",
+  galleryFetchError: 'Error al carregar la galeria.',
+  galleryUploadError: "No s'ha pogut pujar la imatge.",
+  galleryDeleteError: "No s'ha pogut eliminar la imatge.",
+  brandingUpdateError: "No s'ha pogut actualitzar l'aspecte de la colla.",
 } as const;
