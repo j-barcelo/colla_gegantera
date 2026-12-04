@@ -7,6 +7,7 @@ import { defineConfig } from 'vitest/config';
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const isCapacitor = mode === 'capacitor';
+  const nodeMajor = Number(process.versions.node.split('.')[0]);
 
   return {
     base: isCapacitor ? '/' : '/app/',
@@ -94,6 +95,7 @@ export default defineConfig(({ mode }) => {
     test: {
       globals: true,
       environment: 'jsdom',
+      execArgv: nodeMajor >= 25 ? ['--no-experimental-webstorage'] : [],
       setupFiles: [fileURLToPath(new URL('./tests/setup.ts', import.meta.url))],
       include: ['tests/unit/**/*.spec.ts', 'src/**/*.spec.ts', '../shared/src/**/*.spec.ts'],
       coverage: {
