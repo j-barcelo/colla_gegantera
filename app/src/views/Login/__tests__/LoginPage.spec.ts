@@ -1,3 +1,4 @@
+import { useBranding, useNotification } from '@shared';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LoginPage from '../LoginPage.vue';
@@ -13,6 +14,8 @@ describe('LoginPage.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    useBranding().resetBranding();
+    useNotification().clearNotifications();
   });
 
   const mountLoginPage = () =>
@@ -71,7 +74,7 @@ describe('LoginPage.vue', () => {
     expect(pushMock).toHaveBeenCalledWith('/tabs/home');
   });
 
-  it('shows error alert on invalid credentials', async () => {
+  it('shows danger toast on invalid credentials', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
       status: 401,
@@ -88,8 +91,26 @@ describe('LoginPage.vue', () => {
     await wrapper.find('form').trigger('submit.prevent');
     await flushPromises();
 
-    const alert = wrapper.findComponent({ name: 'AppAlert' });
-    expect(alert.exists()).toBe(true);
-    expect(alert.text()).toContain('Les credencials són incorrectes.');
+    const { notifications } = useNotification();
+    expect(wrapper.findComponent({ name: 'AppAlert' }).exists()).toBe(false);
+    expect(notifications.value).toHaveLength(1);
+    expect(notifications.value[0]).toMatchObject({
+      message: 'Les credencials són incorrectes.',
+      variant: 'danger',
+    });
+  });
+
+  it('renders custom colla name and logo from branding store', () => {
+    useBranding().setBranding({
+      colla_name: "Gegants d'Alcúdia",
+      primary_color: '#16a34a',
+      logo_url: '/storage/branding/alcudia.webp',
+    });
+
+    const wrapper = mountLoginPage();
+    const img = wrapper.find('.c-login__logo');
+
+    expect(img.attributes('src')).toBe('/storage/branding/alcudia.webp');
+    expect(img.attributes('alt')).toBe("Gegants d'Alcúdia");
   });
 });

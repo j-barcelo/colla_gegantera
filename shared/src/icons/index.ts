@@ -1,4 +1,6 @@
+import arrowCircleUpSvg from '@material-symbols/svg-300/rounded/arrow_circle_up.svg?raw';
 import calendarTodayFillSvg from '@material-symbols/svg-300/rounded/calendar_today-fill.svg?raw';
+import chevronRightSvg from '@material-symbols/svg-300/rounded/chevron_right.svg?raw';
 import addSvg from '@material-symbols/svg-400/rounded/add.svg?raw';
 import adminPanelSettingsSvg from '@material-symbols/svg-400/rounded/admin_panel_settings.svg?raw';
 import arrowBackSvg from '@material-symbols/svg-400/rounded/arrow_back.svg?raw';
@@ -76,6 +78,8 @@ export const iconVisibility = toIonIcon(visibilitySvg);
 export const iconVisibilityOff = toIonIcon(visibilityOffSvg);
 
 export const pathClose = extractPath(closeSvg);
+export const pathAdd = extractPath(addSvg);
+export const pathDelete = extractPath(deleteSvg);
 export const pathCheck = extractPath(checkSvg);
 export const pathRemove = extractPath(removeSvg);
 export const pathLocationOn = extractPath(locationOnSvg);
@@ -86,3 +90,5 @@ export const pathContentCopy = extractPath(contentCopySvg);
 export const pathVisibility = extractPath(visibilitySvg);
 export const pathVisibilityOff = extractPath(visibilityOffSvg);
 export const pathFilterList = extractPath(filterListSvg);
+export const pathChevronRight = extractPath(chevronRightSvg);
+export const pathArrowCircleUp = extractPath(arrowCircleUpSvg);

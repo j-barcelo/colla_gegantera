@@ -1,8 +1,12 @@
+import { useNotification } from '@shared';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import AvatarPreviewModal from '../AvatarPreviewModal.vue';
 
 describe('AvatarPreviewModal.vue', () => {
+  beforeEach(() => {
+    useNotification().clearNotifications();
+  });
   const mountModal = (props = {}) =>
     mount(AvatarPreviewModal, {
       props: {
@@ -48,10 +52,13 @@ describe('AvatarPreviewModal.vue', () => {
     expect(wrapper.find('[data-testid="confirm-save-btn"]').exists()).toBe(true);
   });
 
-  it('displays error message when provided', () => {
-    const wrapper = mountModal({ errorMessage: 'Error de càrrega' });
+  it('notifies danger toast when errorMessage prop updates', async () => {
+    const wrapper = mountModal();
+    await wrapper.setProps({ errorMessage: 'Error de càrrega' });
 
-    expect(wrapper.find('[role="alert"]').text()).toBe('Error de càrrega');
+    expect(useNotification().notifications.value).toContainEqual(
+      expect.objectContaining({ message: 'Error de càrrega', variant: 'danger' }),
+    );
   });
 
   it('emits change-file on clicking change image button', async () => {

@@ -119,12 +119,11 @@ describe('UserDetailModal.vue', () => {
     expect(wrapper.emitted('remove')?.[0]).toEqual([activeUser]);
   });
 
-  it('forwards select-avatar from editable UserAvatar and renders avatarError alert', async () => {
-    const wrapper = mountModal(activeUser, true, { avatarError: 'Format no vàlid' });
+  it('forwards select-avatar from editable UserAvatar', async () => {
+    const wrapper = mountModal(activeUser, true);
 
     const avatar = wrapper.findComponent({ name: 'UserAvatar' });
     expect(avatar.props('editable')).toBe(true);
-    expect(wrapper.find('[role="alert"]').text()).toBe('Format no vàlid');
 
     const file = new File(['img'], 'avatar.webp', { type: 'image/webp' });
     await avatar.vm.$emit('select-file', file);

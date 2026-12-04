@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { pickSingleImage } from '@/services/imagePicker';
 import { IonIcon } from '@ionic/vue';
-import { iconEdit, resolveStorageUrl } from '@shared';
+import { iconEdit, resolveStorageUrl, sharedCa, useNotification } from '@shared';
 import defaultAvatar from '@shared/assets/images/default-avatar.svg';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 }
 
 const { t } = useI18n();
+const { notify } = useNotification();
 
 const props = withDefaults(defineProps<Props>(), {
   src: null,
@@ -29,21 +31,20 @@ const emit = defineEmits<{
   selectFile: [file: File];
 }>();
 
-const fileInputRef = ref<HTMLInputElement | null>(null);
-
 const resolvedSrc = computed(() => resolveStorageUrl(props.src) || defaultAvatar);
 
-const openFilePicker = (): void => {
+const openFilePicker = async (): Promise<void> => {
   if (props.disabled) return;
-  fileInputRef.value?.click();
-};
 
-const onFileChange = (event: Event): void => {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = '';
-
-  if (file) emit('selectFile', file);
+  try {
+    const file = await pickSingleImage('avatar');
+    if (file) emit('selectFile', file);
+  } catch (err: unknown) {
+    notify({
+      variant: 'danger',
+      message: err instanceof Error ? err.message : sharedCa.feedback.imageLoadError,
+    });
+  }
 };
 
 defineExpose({
@@ -56,15 +57,6 @@ defineExpose({
     <img :src="resolvedSrc" :alt="resolvedAlt" class="c-user-avatar__img" />
 
     <template v-if="editable">
-      <input
-        ref="fileInputRef"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        class="u-visually-hidden"
-        :aria-label="t('profile.header.selectAvatarAriaLabel')"
-        :disabled="disabled"
-        @change="onFileChange"
-      />
       <button
         type="button"
         class="c-user-avatar__edit-badge"

@@ -2,11 +2,11 @@
 import EventItineraryField from '@/components/EventItineraryField/EventItineraryField.vue';
 import EventPosterField from '@/components/EventPosterField/EventPosterField.vue';
 import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
+import { useErrorToast } from '@/composables/useErrorToast';
 import { useModalSystemBars } from '@/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/vue';
 import {
-  AppAlert,
   AppInput,
   iconCheck,
   iconClose,
@@ -15,8 +15,8 @@ import {
   toDateTimeLocalInput,
   validators,
   type CreateEventPayload,
-  type EventItineraryItem,
   type EventItem,
+  type EventItineraryItem,
   type EventType,
   type UpdateEventPayload,
 } from '@shared';
@@ -45,11 +45,11 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-useModalSystemBars(() => props.isOpen, 'create-event-modal', SYSTEM_BAR_THEMES.darkBars);
+useModalSystemBars(() => props.isOpen, 'create-event-modal', SYSTEM_BAR_THEMES.profileBars);
+const { showErrorToast } = useErrorToast(() => props.errorMessage);
 
 const selectedType = ref<EventType>(props.initialType);
 
-const contentRef = ref<InstanceType<typeof IonContent> | null>(null);
 const title = ref('');
 const startDate = ref('');
 const endDate = ref('');
@@ -63,7 +63,7 @@ const itinerary = ref<EventItineraryItem[]>([]);
 const posterFile = ref<File | null>(null);
 const posterPreviewUrl = ref('');
 const removeExistingImage = ref(false);
-const localError = ref('');
+const itineraryFieldRef = ref<InstanceType<typeof EventItineraryField> | null>(null);
 
 const validatePosterFile = validators.posterFile();
 
@@ -94,7 +94,6 @@ const resetForm = (): void => {
   const targetEvent = props.event;
   clearPoster();
   removeExistingImage.value = false;
-  localError.value = '';
 
   if (targetEvent) {
     selectedType.value = targetEvent.type;
@@ -146,10 +145,9 @@ const handleClose = (): void => {
 };
 
 const handlePosterSelected = async (file: File): Promise<void> => {
-  localError.value = '';
   const validationError = validatePosterFile(file);
   if (validationError) {
-    localError.value = validationError;
+    showErrorToast(validationError);
     return;
   }
 
@@ -160,43 +158,36 @@ const handlePosterSelected = async (file: File): Promise<void> => {
     posterPreviewUrl.value = optimized.previewUrl;
     removeExistingImage.value = false;
   } catch (err: unknown) {
-    localError.value = err instanceof Error ? err.message : t('events.createModal.createError');
+    showErrorToast(err instanceof Error ? err.message : t('events.createModal.createError'));
   }
 };
 
-const scrollToTop = (): void => {
-  const el = (contentRef.value as unknown as { $el?: { scrollToTop?: (duration?: number) => Promise<void> } })?.$el;
-  void el?.scrollToTop?.(250);
-};
+const parseItineraryRow = (item: EventItineraryItem): EventItineraryItem | 'empty' | 'invalid' => {
+  const time = item.time.trim();
+  const itemTitle = item.title.trim();
+  const itemLocation = (item.location ?? '').trim();
 
-watch(
-  () => props.errorMessage,
-  (message) => {
-    if (message) scrollToTop();
-  },
-);
+  if (time && itemTitle) {
+    return { time, title: itemTitle, location: itemLocation || null };
+  }
 
-const showFormError = (message: string): void => {
-  localError.value = message;
-  scrollToTop();
+  return [time, itemTitle, itemLocation].some(Boolean) ? 'invalid' : 'empty';
 };
 
 const normalizeItinerary = (): EventItineraryItem[] | null => {
   const normalized: EventItineraryItem[] = [];
 
   for (const item of itinerary.value) {
-    const time = item.time.trim();
-    const itemTitle = item.title.trim();
-    const itemLocation = item.location?.trim() || '';
+    const parsed = parseItineraryRow(item);
+    if (parsed === 'empty') continue;
 
-    if (!time && !itemTitle && !itemLocation) continue;
-
-    if (!time || !itemTitle) {
-      showFormError(t('events.createModal.itineraryTimeTitleRequired'));
+    if (parsed === 'invalid') {
+      itineraryFieldRef.value?.validate();
+      showErrorToast(t('events.createModal.itineraryTimeTitleRequired'));
       return null;
     }
 
-    normalized.push({ time, title: itemTitle, location: itemLocation || null });
+    normalized.push(parsed);
   }
 
   return normalized;
@@ -218,33 +209,39 @@ const applyPosterPayload = (payload: UpdateEventPayload): void => {
   }
 };
 
-const handleSubmit = (): void => {
-  localError.value = '';
+const hasRequiredBaseFields = (): boolean => {
+  return [title.value, startDate.value, location.value].every((field) => field.trim().length > 0);
+};
 
-  if (!title.value.trim() || !startDate.value.trim() || !location.value.trim()) {
-    showFormError(t('events.createModal.requiredFieldsError'));
+const buildBasePayload = (): UpdateEventPayload => ({
+  type: selectedType.value,
+  title: title.value.trim(),
+  start_date: startDate.value,
+  location: location.value.trim(),
+  address: address.value.trim() || null,
+  description: description.value.trim() || null,
+});
+
+const applyTrobadaFields = (payload: UpdateEventPayload): boolean => {
+  const normalizedItinerary = normalizeItinerary();
+  if (!normalizedItinerary) return false;
+
+  payload.end_date = endDate.value || null;
+  payload.attendance_deadline = attendanceDeadline.value || null;
+  payload.map_url = mapUrl.value.trim() || null;
+  payload.itinerary = normalizedItinerary;
+  applyPosterPayload(payload);
+  return true;
+};
+
+const handleSubmit = (): void => {
+  if (!hasRequiredBaseFields()) {
+    showErrorToast(t('events.createModal.requiredFieldsError'));
     return;
   }
 
-  const payload: UpdateEventPayload = {
-    type: selectedType.value,
-    title: title.value.trim(),
-    start_date: startDate.value,
-    location: location.value.trim(),
-    address: address.value.trim() || null,
-    description: description.value.trim() || null,
-  };
-
-  if (isTrobada.value) {
-    const normalizedItinerary = normalizeItinerary();
-    if (!normalizedItinerary) return;
-
-    payload.end_date = endDate.value || null;
-    payload.attendance_deadline = attendanceDeadline.value || null;
-    payload.map_url = mapUrl.value.trim() || null;
-    payload.itinerary = normalizedItinerary;
-    applyPosterPayload(payload);
-  }
+  const payload = buildBasePayload();
+  if (isTrobada.value && !applyTrobadaFields(payload)) return;
 
   emit('submit', payload);
 };
@@ -252,6 +249,7 @@ const handleSubmit = (): void => {
 
 <template>
   <ion-modal :is-open="isOpen" :backdrop-dismiss="!isSaving" class="c-create-event-modal" @did-dismiss="handleClose">
+    <SafeAreaStrip position="top" variant="dark" />
     <header class="c-create-event-modal__topbar">
       <button
         type="button"
@@ -265,7 +263,7 @@ const handleSubmit = (): void => {
       </button>
     </header>
 
-    <ion-content ref="contentRef" class="c-create-event-modal__content">
+    <ion-content class="c-create-event-modal__content">
       <form class="c-create-event-modal__form-wrap" @submit.prevent="handleSubmit">
         <div class="c-create-event-modal__heading">
           <h2 class="c-create-event-modal__title">
@@ -277,11 +275,10 @@ const handleSubmit = (): void => {
           </h2>
         </div>
 
-        <section class="c-create-event-modal__section c-create-event-modal__section--primary">
-          <AppAlert v-if="localError || errorMessage" variant="danger">
-            {{ localError || errorMessage }}
-          </AppAlert>
-
+        <section
+          class="c-create-event-modal__section c-create-event-modal__section--primary"
+          :class="{ 'c-create-event-modal__section--flush-top': isTrobada && Boolean(posterPreviewUrl) }"
+        >
           <EventPosterField
             v-if="isTrobada"
             id="create-event-poster"
@@ -379,7 +376,12 @@ const handleSubmit = (): void => {
         </section>
 
         <section v-if="isTrobada" class="c-create-event-modal__section c-create-event-modal__section--light">
-          <EventItineraryField v-model="itinerary" id-prefix="create-event-itinerary" :disabled="isSaving" />
+          <EventItineraryField
+            ref="itineraryFieldRef"
+            v-model="itinerary"
+            id-prefix="create-event-itinerary"
+            :disabled="isSaving"
+          />
         </section>
 
         <section v-if="isTrobada" class="c-create-event-modal__section c-create-event-modal__section--primary">
@@ -418,7 +420,7 @@ const handleSubmit = (): void => {
       </form>
     </ion-content>
 
-    <SafeAreaStrip position="bottom" variant="primary" />
+    <SafeAreaStrip position="bottom" variant="light" />
   </ion-modal>
 </template>
 

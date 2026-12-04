@@ -116,7 +116,7 @@ describe('HomePage.vue', () => {
     const expectedDay = String(new Date().getDate()).padStart(2, '0');
 
     expect(wrapper.find('h1').text()).toBe(i18n.global.t('home.title'));
-    expect(wrapper.find('button[aria-haspopup="listbox"]').text()).toContain(i18n.global.t('home.filters.all'));
+    expect(wrapper.find('.c-filter-dropdown__trigger').text()).toContain(i18n.global.t('home.filters.all'));
     expect(wrapper.find('.c-home-page__cal-num').text()).toBe(expectedDay);
     expect(wrapper.findComponent({ name: 'EventsList' }).exists()).toBe(true);
     expect(wrapper.find(`button[aria-label="${i18n.global.t('home.adminPanelAriaLabel')}"]`).exists()).toBe(false);
@@ -137,7 +137,7 @@ describe('HomePage.vue', () => {
   it('toggles event type filter menu, updates label, and refetches events', async () => {
     const wrapper = mountHomePage();
 
-    const filterBtn = wrapper.find('button[aria-haspopup="listbox"]');
+    const filterBtn = wrapper.find('.c-filter-dropdown__trigger');
     await filterBtn.trigger('click');
 
     const rehearsalOption = wrapper.find('button[data-filter-id="assaig"]');
@@ -262,7 +262,7 @@ describe('HomePage.vue', () => {
       await wrapper.vm.$nextTick();
       expect(wrapper.find('.c-home-page__top').classes()).toContain('c-home-page__top--hidden');
 
-      await wrapper.find('button[aria-haspopup="listbox"]').trigger('click');
+      await wrapper.find('.c-filter-dropdown__trigger').trigger('click');
       await wrapper.find('button[data-filter-id="assaig"]').trigger('click');
 
       expect(wrapper.find('.c-home-page__top').classes()).not.toContain('c-home-page__top--hidden');

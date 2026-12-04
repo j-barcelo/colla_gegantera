@@ -1,23 +1,36 @@
 <script setup lang="ts">
-import { IonContent, IonIcon, IonPage } from '@ionic/vue';
+import CollaSelector from '@/components/CollaSelector/CollaSelector.vue';
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
+import { isGenericCollaMode, useSavedCollas } from '@/services/collas';
+import { IonContent, IonPage } from '@ionic/vue';
 import {
-  AppAlert,
   AppButton,
   AppInput,
   FORM_MESSAGES,
-  iconError,
+  resolveStorageUrl,
+  useBranding,
   useForm,
+  useNotification,
   VALIDATION_MESSAGES,
   validators,
 } from '@shared';
+import defaultLogoUrl from '@shared/assets/images/logo-colla.svg';
 import { useAuth } from '@shared/composables/useAuth';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
 const { t } = useI18n();
 const { login, isLoading } = useAuth();
+const { branding } = useBranding();
+const { notify } = useNotification();
+const { savedCollas } = useSavedCollas();
+
+const showCollaSelector = computed(() => isGenericCollaMode() && savedCollas.value.length > 0);
+
+const logoSrc = computed(() => resolveStorageUrl(branding.value.logo_url) || defaultLogoUrl);
+const brandLabel = computed(() => branding.value.colla_name || t('auth.login.logoAlt'));
 
 const email = ref('');
 const password = ref('');
@@ -43,37 +56,28 @@ const handleLogin = async (): Promise<void> => {
     await router.push('/tabs/home');
   } catch (err: unknown) {
     handleServerErrors(err);
+    if (generalError.value) {
+      notify({ message: generalError.value, variant: 'danger' });
+    }
   }
 };
 </script>
 
 <template>
-  <ion-page>
-    <ion-content :fullscreen="true" class="c-login-content">
+  <ion-page class="c-login-page">
+    <SafeAreaStrip position="top" variant="primary" />
+    <CollaSelector v-if="showCollaSelector" />
+    <ion-content class="c-login-content">
       <main class="c-login">
         <header class="c-login__header">
           <figure class="c-login__brand">
-            <img
-              src="@shared/assets/images/logo-colla.svg"
-              :alt="t('auth.login.logoAlt')"
-              class="c-login__logo"
-              width="300"
-              height="125"
-            />
-            <figcaption class="u-visually-hidden">{{ t('auth.login.logoCaption') }}</figcaption>
+            <img :src="logoSrc" :alt="brandLabel" class="c-login__logo" width="300" height="125" />
+            <figcaption class="u-visually-hidden">{{ brandLabel }}</figcaption>
           </figure>
         </header>
 
         <section class="c-login__body" aria-labelledby="login-heading">
           <h1 id="login-heading" class="u-visually-hidden">{{ t('auth.login.title') }}</h1>
-
-          <!-- Global alert if unexpected connection error -->
-          <AppAlert v-if="generalError" variant="danger">
-            <template #icon>
-              <ion-icon :icon="iconError" aria-hidden="true" />
-            </template>
-            {{ generalError }}
-          </AppAlert>
 
           <form class="c-login__form" @submit.prevent="handleLogin">
             <AppInput
@@ -121,6 +125,7 @@ const handleLogin = async (): Promise<void> => {
         </section>
       </main>
     </ion-content>
+    <SafeAreaStrip position="bottom" variant="primary" />
   </ion-page>
 </template>
 

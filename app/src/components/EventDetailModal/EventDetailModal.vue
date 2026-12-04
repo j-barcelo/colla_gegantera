@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useModalSystemBars } from '@/composables/useModalSystemBars';
 import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
+import { useModalSystemBars } from '@/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import {
@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<Props>(), {
   canManage: false,
 });
 
-useModalSystemBars(() => props.isOpen, 'event-detail-modal', SYSTEM_BAR_THEMES.darkBars);
+useModalSystemBars(() => props.isOpen, 'event-detail-modal', SYSTEM_BAR_THEMES.profileBars);
 
 const emit = defineEmits<{
   close: [];
@@ -73,6 +73,7 @@ watch(
 
 <template>
   <ion-modal :is-open="isOpen && !!event" class="c-event-detail-modal" @did-dismiss="handleClose">
+    <SafeAreaStrip position="top" variant="dark" />
     <header class="c-event-detail-modal__topbar">
       <div v-if="canManage && event" class="c-event-detail-modal__actions-wrap">
         <div
@@ -145,7 +146,7 @@ watch(
       />
     </ion-content>
 
-    <SafeAreaStrip position="bottom" variant="primary" />
+    <SafeAreaStrip position="bottom" variant="light" />
   </ion-modal>
 </template>
 

@@ -17,13 +17,13 @@ describe('AppFilterDropdown.vue', () => {
       },
     });
 
-    const trigger = wrapper.find('button[aria-haspopup="listbox"]');
+    const trigger = wrapper.find('.c-filter-dropdown__trigger');
     expect(trigger.text()).toBe('Veure tot');
-    expect(wrapper.find('[role="listbox"]').exists()).toBe(false);
+    expect(wrapper.find('.c-filter-dropdown__menu').exists()).toBe(false);
 
     await trigger.trigger('click');
-    expect(wrapper.find('[role="listbox"]').exists()).toBe(true);
-    expect(wrapper.findAll('[role="option"]')).toHaveLength(3);
+    expect(wrapper.find('.c-filter-dropdown__menu').exists()).toBe(true);
+    expect(wrapper.findAll('.c-filter-dropdown__option')).toHaveLength(3);
   });
 
   it('emits update:modelValue and closes menu when an option is selected', async () => {
@@ -34,10 +34,22 @@ describe('AppFilterDropdown.vue', () => {
       },
     });
 
-    await wrapper.find('button[aria-haspopup="listbox"]').trigger('click');
+    await wrapper.find('.c-filter-dropdown__trigger').trigger('click');
     await wrapper.find('button[data-filter-id="assaig"]').trigger('click');
 
     expect(wrapper.emitted('update:modelValue')).toEqual([['assaig']]);
-    expect(wrapper.find('[role="listbox"]').exists()).toBe(false);
+    expect(wrapper.find('.c-filter-dropdown__menu').exists()).toBe(false);
+  });
+
+  it('applies dark modifier class when variant="dark"', () => {
+    const wrapper = mount(AppFilterDropdown, {
+      props: {
+        modelValue: 'all',
+        options,
+        variant: 'dark',
+      },
+    });
+
+    expect(wrapper.find('.c-filter-dropdown').classes()).toContain('c-filter-dropdown--dark');
   });
 });

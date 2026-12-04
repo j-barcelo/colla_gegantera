@@ -38,8 +38,13 @@ describe('systemBars.ts service', () => {
     expect(resolveRouteSystemBarsTheme('/tabs/home')).toEqual(SYSTEM_BAR_THEMES.lightBars);
     expect(resolveRouteSystemBarsTheme('/admin/users')).toEqual(SYSTEM_BAR_THEMES.lightBars);
     expect(resolveRouteSystemBarsTheme('/tabs/profile')).toEqual(SYSTEM_BAR_THEMES.profileBars);
+    expect(resolveRouteSystemBarsTheme('/tabs/gallery')).toEqual(SYSTEM_BAR_THEMES.darkBars);
     expect(resolveRouteSystemBarsTheme('/login')).toEqual(SYSTEM_BAR_THEMES.darkBars);
     expect(resolveRouteSystemBarsTheme('/register')).toEqual(SYSTEM_BAR_THEMES.darkBars);
+    expect(SYSTEM_BAR_THEMES.lightTopDarkBottomBars).toEqual({
+      statusBar: SystemBarsStyle.Light,
+      navigationBar: SystemBarsStyle.Dark,
+    });
   });
 
   it('skips native SystemBars calls on web platforms', async () => {

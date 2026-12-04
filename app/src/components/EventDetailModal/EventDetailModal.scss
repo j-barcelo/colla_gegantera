@@ -12,7 +12,7 @@
     gap: to-rem(8);
     align-items: center;
     justify-content: flex-end;
-    padding-block: calc(#{to-rem(12)} + var(--ion-safe-area-top, 0px)) to-rem(12);
+    padding-block: to-rem(12);
     padding-inline: to-rem(16);
     background-color: var(--cl-dark);
   }
@@ -53,8 +53,8 @@
 
   &__more-btn {
     ion-icon {
-      width: to-rem(28);
-      height: to-rem(28);
+      width: to-rem(32);
+      height: to-rem(32);
     }
   }
 

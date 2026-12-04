@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import { IonContent, IonIcon, IonPage } from '@ionic/vue';
+import CollaSelector from '@/components/CollaSelector/CollaSelector.vue';
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
+import { isGenericCollaMode, useSavedCollas } from '@/services/collas';
+import { IonContent, IonPage } from '@ionic/vue';
 import {
   ApiError,
-  AppAlert,
   AppButton,
   AppInput,
   FORM_MESSAGES,
-  iconError,
+  resolveStorageUrl,
+  useBranding,
   useForm,
   useNotification,
   VALIDATION_MESSAGES,
   validators,
 } from '@shared';
+import defaultLogoUrl from '@shared/assets/images/logo-colla.svg';
 import { useAuth } from '@shared/composables/useAuth';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -21,6 +25,13 @@ const router = useRouter();
 const { t } = useI18n();
 const { register, isLoading } = useAuth();
 const { notify } = useNotification();
+const { branding } = useBranding();
+const { savedCollas } = useSavedCollas();
+
+const showCollaSelector = computed(() => isGenericCollaMode() && savedCollas.value.length > 0);
+
+const logoSrc = computed(() => resolveStorageUrl(branding.value.logo_url) || defaultLogoUrl);
+const brandLabel = computed(() => branding.value.colla_name || t('auth.register.logoAlt'));
 
 const name = ref('');
 const surname = ref('');
@@ -43,6 +54,31 @@ const onPasswordChange = (): void => {
   validateFieldIfTouched('password_confirmation');
 };
 
+const isUnauthorizedEmailError = (err: unknown): boolean => {
+  if (!(err instanceof ApiError)) return false;
+  const emailMsg = err.errors?.email?.[0] ?? '';
+  return emailMsg.toLowerCase().includes('autoritzat');
+};
+
+const notifyRegisterError = (err: unknown): void => {
+  handleServerErrors(err);
+
+  if (isUnauthorizedEmailError(err)) {
+    errors.email = t('auth.register.unauthorizedEmail');
+    notify({
+      title: t('auth.register.unauthorizedTitle'),
+      message: t('auth.register.unauthorizedMessage'),
+      variant: 'danger',
+      duration: 5000,
+    });
+    return;
+  }
+
+  if (generalError.value) {
+    notify({ message: generalError.value, variant: 'danger' });
+  }
+};
+
 const handleRegister = async (): Promise<void> => {
   if (!validate()) return;
 
@@ -58,51 +94,26 @@ const handleRegister = async (): Promise<void> => {
 
     await router.push('/tabs/home');
   } catch (err: unknown) {
-    handleServerErrors(err);
-
-    if (err instanceof ApiError && err.errors?.email) {
-      const emailMsg = err.errors.email[0] || '';
-      if (emailMsg.toLowerCase().includes('autoritzat')) {
-        errors.email = t('auth.register.unauthorizedEmail');
-        notify({
-          title: t('auth.register.unauthorizedTitle'),
-          message: t('auth.register.unauthorizedMessage'),
-          variant: 'danger',
-          duration: 5000,
-        });
-      }
-    }
+    notifyRegisterError(err);
   }
 };
 </script>
 
 <template>
-  <ion-page>
-    <ion-content :fullscreen="true" class="c-login-content">
+  <ion-page class="c-login-page">
+    <SafeAreaStrip position="top" variant="primary" />
+    <CollaSelector v-if="showCollaSelector" />
+    <ion-content class="c-login-content">
       <main class="c-login c-login--register">
         <header class="c-login__header">
           <figure class="c-login__brand">
-            <img
-              src="@shared/assets/images/logo-colla.svg"
-              :alt="t('auth.register.logoAlt')"
-              class="c-login__logo"
-              width="300"
-              height="125"
-            />
-            <figcaption class="u-visually-hidden">{{ t('auth.register.logoCaption') }}</figcaption>
+            <img :src="logoSrc" :alt="brandLabel" class="c-login__logo" width="300" height="125" />
+            <figcaption class="u-visually-hidden">{{ brandLabel }}</figcaption>
           </figure>
         </header>
 
         <section class="c-login__body" aria-labelledby="register-heading">
           <h1 id="register-heading" class="u-visually-hidden">{{ t('auth.register.title') }}</h1>
-
-          <!-- Global alert if registration failed -->
-          <AppAlert v-if="generalError" variant="danger">
-            <template #icon>
-              <ion-icon :icon="iconError" aria-hidden="true" />
-            </template>
-            {{ generalError }}
-          </AppAlert>
 
           <form class="c-login__form" @submit.prevent="handleRegister">
             <AppInput
@@ -187,6 +198,7 @@ const handleRegister = async (): Promise<void> => {
         </section>
       </main>
     </ion-content>
+    <SafeAreaStrip position="bottom" variant="primary" />
   </ion-page>
 </template>
 

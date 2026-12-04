@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import ModalActionFooter from '@/components/ModalActionFooter/ModalActionFooter.vue';
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
+import { useErrorToast } from '@/composables/useErrorToast';
 import { useModalSystemBars } from '@/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
-import { AppAlert, AppButton, iconClose } from '@shared';
+import { AppButton, iconClose } from '@shared';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -24,7 +27,8 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const resolvedAlt = computed(() => props.altText || t('profile.modals.defaultAvatarPreviewAlt'));
-useModalSystemBars(() => props.isOpen, 'avatar-preview-modal', SYSTEM_BAR_THEMES.darkBars);
+useModalSystemBars(() => props.isOpen, 'avatar-preview-modal', SYSTEM_BAR_THEMES.profileBars);
+useErrorToast(() => props.errorMessage);
 
 const emit = defineEmits<{
   'update:isOpen': [value: boolean];
@@ -59,46 +63,34 @@ const handleClose = (): void => {
         </header>
 
         <div class="c-avatar-preview-modal__body">
-          <AppAlert v-if="errorMessage" variant="danger">
-            {{ errorMessage }}
-          </AppAlert>
-
-          <div class="c-avatar-preview-modal__preview-wrap">
-            <UserAvatar :src="previewUrl" :alt="resolvedAlt" size="xl" />
-            <AppButton
-              type="button"
-              variant="outline-light"
-              data-testid="change-file-btn"
-              :disabled="isLoading"
-              @click="emit('change-file')"
-            >
-              {{ t('profile.modals.chooseAnotherImage') }}
-            </AppButton>
+          <div class="c-avatar-preview-modal__fields">
+            <div class="c-avatar-preview-modal__preview-wrap">
+              <UserAvatar :src="previewUrl" :alt="resolvedAlt" size="xl" />
+              <AppButton
+                type="button"
+                variant="outline-light"
+                data-testid="change-file-btn"
+                :disabled="isLoading"
+                @click="emit('change-file')"
+              >
+                {{ t('profile.modals.chooseAnotherImage') }}
+              </AppButton>
+            </div>
           </div>
 
-          <div class="c-avatar-preview-modal__actions">
-            <AppButton
-              type="button"
-              variant="outline-light"
-              data-testid="cancel-btn"
-              :disabled="isLoading"
-              @click="handleClose"
-            >
-              {{ t('common.cancel') }}
-            </AppButton>
-            <AppButton
-              type="button"
-              variant="outline-light"
-              data-testid="confirm-save-btn"
-              :disabled="isLoading"
-              @click="emit('confirm')"
-            >
-              {{ isLoading ? t('profile.modals.saving') : t('profile.modals.saveAvatar') }}
-            </AppButton>
-          </div>
+          <ModalActionFooter
+            :submit-label="isLoading ? t('profile.modals.saving') : t('profile.modals.saveAvatar')"
+            submit-type="button"
+            :is-loading="isLoading"
+            submit-test-id="confirm-save-btn"
+            @cancel="handleClose"
+            @submit="emit('confirm')"
+          />
         </div>
       </div>
     </ion-content>
+
+    <SafeAreaStrip position="bottom" variant="light" />
   </ion-modal>
 </template>
 

@@ -1,9 +1,13 @@
+import { useNotification } from '@shared';
 import type { User } from '@shared/types/auth';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import EditUserModal from '../EditUserModal.vue';
 
 describe('EditUserModal.vue', () => {
+  beforeEach(() => {
+    useNotification().clearNotifications();
+  });
   const mockUser: User = {
     id: 1,
     name: 'Antoni',
@@ -90,15 +94,16 @@ describe('EditUserModal.vue', () => {
     ]);
   });
 
-  it('shows error if required fields are missing on submit', async () => {
+  it('shows danger toast if required fields are missing on submit', async () => {
     const wrapper = mountModal({
       user: { id: 1, name: '', surname: '', email: '', role: 'member' },
     });
 
     await wrapper.find('form').trigger('submit.prevent');
-    const alert = wrapper.find('[role="alert"]');
-    expect(alert.exists()).toBe(true);
-    expect(alert.text().trim().length).toBeGreaterThan(0);
+    const { notifications } = useNotification();
+    expect(notifications.value).toHaveLength(1);
+    expect(notifications.value[0].variant).toBe('danger');
+    expect(notifications.value[0].message.trim().length).toBeGreaterThan(0);
     expect(wrapper.emitted('save')).toBeFalsy();
   });
 
@@ -112,10 +117,13 @@ describe('EditUserModal.vue', () => {
     expect(wrapper.emitted('update:isOpen')?.[0]).toEqual([false]);
   });
 
-  it('displays loading state and external error', () => {
-    const wrapper = mountModal({ isSaving: true, errorMessage: 'Error de servidor' });
+  it('displays loading state and danger toast on external error', async () => {
+    const wrapper = mountModal({ isSaving: true });
+    await wrapper.setProps({ errorMessage: 'Error de servidor' });
 
-    expect(wrapper.find('[role="alert"]').text()).toBe('Error de servidor');
+    expect(useNotification().notifications.value).toContainEqual(
+      expect.objectContaining({ message: 'Error de servidor', variant: 'danger' }),
+    );
     expect(wrapper.find<HTMLButtonElement>('[data-testid="save-btn"]').element.disabled).toBe(true);
   });
 });

@@ -1,3 +1,4 @@
+import { useBranding, useNotification } from '@shared';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import RegisterPage from '../RegisterPage.vue';
@@ -13,6 +14,8 @@ describe('RegisterPage.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    useBranding().resetBranding();
+    useNotification().clearNotifications();
   });
 
   const mountRegisterPage = () =>
@@ -103,7 +106,7 @@ describe('RegisterPage.vue', () => {
     expect(wrapper.text()).toContain('Correu no autoritzat.');
   });
 
-  it('displays general error alert on server failure', async () => {
+  it('displays danger toast on server failure', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
       status: 500,
@@ -123,8 +126,12 @@ describe('RegisterPage.vue', () => {
     await wrapper.find('form').trigger('submit.prevent');
     await flushPromises();
 
-    const alert = wrapper.findComponent({ name: 'AppAlert' });
-    expect(alert.exists()).toBe(true);
-    expect(alert.text()).toContain('Error intern del servidor');
+    const { notifications } = useNotification();
+    expect(wrapper.findComponent({ name: 'AppAlert' }).exists()).toBe(false);
+    expect(notifications.value).toHaveLength(1);
+    expect(notifications.value[0]).toMatchObject({
+      message: 'Error intern del servidor',
+      variant: 'danger',
+    });
   });
 });

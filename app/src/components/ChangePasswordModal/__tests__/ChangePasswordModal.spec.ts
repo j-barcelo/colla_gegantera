@@ -1,8 +1,12 @@
+import { useNotification } from '@shared';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import ChangePasswordModal from '../ChangePasswordModal.vue';
 
 describe('ChangePasswordModal.vue', () => {
+  beforeEach(() => {
+    useNotification().clearNotifications();
+  });
   const mountModal = (props = {}) =>
     mount(ChangePasswordModal, {
       props: {
@@ -59,13 +63,14 @@ describe('ChangePasswordModal.vue', () => {
     expect(wrapper.find('input[name="password_confirmation"]').exists()).toBe(true);
   });
 
-  it('shows error if submitted with empty fields', async () => {
+  it('shows danger toast if submitted with empty fields', async () => {
     const wrapper = mountModal();
 
     await wrapper.find('form').trigger('submit.prevent');
-    const alert = wrapper.find('[role="alert"]');
-    expect(alert.exists()).toBe(true);
-    expect(alert.text().trim().length).toBeGreaterThan(0);
+    const { notifications } = useNotification();
+    expect(notifications.value).toHaveLength(1);
+    expect(notifications.value[0].variant).toBe('danger');
+    expect(notifications.value[0].message.trim().length).toBeGreaterThan(0);
     expect(wrapper.emitted('save')).toBeFalsy();
   });
 
@@ -98,10 +103,13 @@ describe('ChangePasswordModal.vue', () => {
     expect(wrapper.emitted('update:isOpen')?.[0]).toEqual([false]);
   });
 
-  it('shows external errorMessage and loading state when saving', () => {
-    const wrapper = mountModal({ errorMessage: 'Contrasenya incorrecta', isSaving: true });
+  it('shows danger toast for external errorMessage and loading state when saving', async () => {
+    const wrapper = mountModal({ isSaving: true });
+    await wrapper.setProps({ errorMessage: 'Contrasenya incorrecta' });
 
-    expect(wrapper.find('[role="alert"]').text()).toBe('Contrasenya incorrecta');
+    expect(useNotification().notifications.value).toContainEqual(
+      expect.objectContaining({ message: 'Contrasenya incorrecta', variant: 'danger' }),
+    );
     expect(wrapper.find<HTMLButtonElement>('[data-testid="save-btn"]').element.disabled).toBe(true);
   });
 });

@@ -18,6 +18,10 @@ export const SYSTEM_BAR_THEMES = {
     statusBar: SystemBarsStyle.Dark,
     navigationBar: SystemBarsStyle.Light,
   },
+  lightTopDarkBottomBars: {
+    statusBar: SystemBarsStyle.Light,
+    navigationBar: SystemBarsStyle.Dark,
+  },
 } as const satisfies Record<string, SystemBarTheme>;
 
 let routeTheme: SystemBarTheme = SYSTEM_BAR_THEMES.lightBars;
@@ -28,8 +32,10 @@ const modalStack: Array<{ key: string; theme: SystemBarTheme }> = [];
  * Resolves the expected status/navigation bar contrast theme for an app route path.
  */
 export function resolveRouteSystemBarsTheme(path: string): SystemBarTheme {
-  if (path.startsWith('/login') || path.startsWith('/register')) return SYSTEM_BAR_THEMES.darkBars;
-  if (path.startsWith('/tabs/profile')) return SYSTEM_BAR_THEMES.profileBars;
+  if (path.startsWith('/login') || path.startsWith('/register') || path.startsWith('/tabs/gallery')) {
+    return SYSTEM_BAR_THEMES.darkBars;
+  }
+  if (path.startsWith('/tabs/profile') || path.startsWith('/connect')) return SYSTEM_BAR_THEMES.profileBars;
 
   return SYSTEM_BAR_THEMES.lightBars;
 }

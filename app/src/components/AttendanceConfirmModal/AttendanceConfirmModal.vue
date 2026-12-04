@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
 import { useModalSystemBars } from '@/composables/useModalSystemBars';
-import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/vue';
 import {
@@ -42,7 +42,7 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n();
 const { user } = useAuth();
-useModalSystemBars(() => props.isOpen, 'attendance-confirm-modal', SYSTEM_BAR_THEMES.lightBars);
+useModalSystemBars(() => props.isOpen, 'attendance-confirm-modal', SYSTEM_BAR_THEMES.lightTopDarkBottomBars);
 
 interface CompanionRow {
   id: number;
@@ -328,7 +328,7 @@ const copyAttendeesList = async (): Promise<void> => {
       </div>
     </ion-content>
 
-    <SafeAreaStrip position="bottom" variant="light" />
+    <SafeAreaStrip position="bottom" variant="primary" />
   </ion-modal>
 </template>
 

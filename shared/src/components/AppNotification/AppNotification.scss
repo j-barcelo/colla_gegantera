@@ -5,7 +5,7 @@
   box-sizing: border-box;
   display: block;
   width: 100%;
-  padding-block-start: env(safe-area-inset-top, 0);
+  padding-block-start: var(--ion-safe-area-top, env(safe-area-inset-top, 0));
   overflow: hidden;
   color: var(--cl-light);
   background-color: var(--cl-dark);
@@ -27,7 +27,7 @@
   &__body {
     display: flex;
     gap: to-rem(16);
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     padding-block: to-rem(16) to-rem(18);
     padding-inline: to-rem(20);
@@ -45,24 +45,25 @@
     font-weight: var(--fw-bold);
     color: var(--cl-light);
 
-    @include font('text-sm');
+    @include font('text-md');
   }
 
   &__message {
     margin: 0;
     color: rgb(255 255 255 / 92%);
 
-    @include font('base');
+    @include font('text-sm');
   }
 
   &__close {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: to-rem(28);
-    height: to-rem(28);
+    width: to-rem(40);
+    height: to-rem(40);
     padding: 0;
-    margin-inline-end: to-rem(-4);
+    margin-inline-end: to-rem(-8);
     color: var(--cl-light);
     cursor: pointer;
     background: transparent;
@@ -80,8 +81,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: to-rem(20);
-    height: to-rem(20);
+    width: to-rem(40);
+    height: to-rem(40);
     color: inherit;
     fill: currentcolor;
 

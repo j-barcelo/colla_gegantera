@@ -1,8 +1,13 @@
-import { optimizePosterToWebp, VALIDATION_MESSAGES, type EventItem, type EventType } from '@shared';
-import { mount } from '@vue/test-utils';
+import { pickSingleImage } from '@/services/imagePicker';
+import { optimizePosterToWebp, useNotification, VALIDATION_MESSAGES, type EventItem, type EventType } from '@shared';
+import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../i18n';
 import CreateEventModal from '../CreateEventModal.vue';
+
+vi.mock('@/services/imagePicker', () => ({
+  pickSingleImage: vi.fn(),
+}));
 
 vi.mock('@shared', async () => {
   const actual = await vi.importActual<typeof import('@shared')>('@shared');
@@ -18,6 +23,7 @@ vi.mock('@shared', async () => {
 describe('CreateEventModal.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useNotification().clearNotifications();
   });
 
   const mountModal = (
@@ -78,7 +84,12 @@ describe('CreateEventModal.vue', () => {
     const wrapper = mountModal({ initialType: 'assaig' });
 
     await wrapper.find('form').trigger('submit');
-    expect(wrapper.find('[role="alert"]').text()).toBe(i18n.global.t('events.createModal.requiredFieldsError'));
+    expect(useNotification().notifications.value).toContainEqual(
+      expect.objectContaining({
+        message: i18n.global.t('events.createModal.requiredFieldsError'),
+        variant: 'danger',
+      }),
+    );
     expect(wrapper.emitted('submit')).toBeUndefined();
 
     await wrapper.find('#create-event-title').setValue('Assaig setmanal');
@@ -119,7 +130,7 @@ describe('CreateEventModal.vue', () => {
     expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
       type: 'trobada',
       title: '24ª Trobada',
-      itinerary: [{ time: '09:30h', title: 'Plantada', location: 'Plaça Major' }],
+      itinerary: [{ time: '09:30', title: 'Plantada', location: 'Plaça Major' }],
     });
   });
 
@@ -167,8 +178,7 @@ describe('CreateEventModal.vue', () => {
     });
   });
 
-  it('disables close, cancel, and submit buttons while saving and scrolls to top on validation error', async () => {
-    const scrollToTopMock = vi.fn().mockResolvedValue(undefined);
+  it('disables close, cancel, and submit buttons while saving and shows danger toast on validation error', async () => {
     const wrapper = mount(CreateEventModal, {
       props: {
         isOpen: true,
@@ -182,13 +192,9 @@ describe('CreateEventModal.vue', () => {
             template: '<div v-if="isOpen"><slot /></div>',
           },
           'ion-content': {
-            template: '<div ref="el"><slot /></div>',
-            mounted() {
-              (this.$el as unknown as { scrollToTop?: typeof scrollToTopMock }).scrollToTop = scrollToTopMock;
-            },
+            template: '<div><slot /></div>',
           },
           'ion-icon': true,
-          AppAlert: { template: '<div role="alert"><slot /></div>' },
           AppButton: {
             props: ['type', 'disabled', 'variant'],
             template: '<button :type="type || \'button\'" :disabled="disabled"><slot /></button>',
@@ -204,18 +210,28 @@ describe('CreateEventModal.vue', () => {
     await wrapper.setProps({ isSaving: false });
     await wrapper.find('form').trigger('submit');
 
-    expect(scrollToTopMock).toHaveBeenCalledWith(250);
+    expect(useNotification().notifications.value).toContainEqual(
+      expect.objectContaining({
+        message: i18n.global.t('events.createModal.requiredFieldsError'),
+        variant: 'danger',
+      }),
+    );
   });
 
   it('rejects poster images over 5 MB client-side matching backend validation limit', async () => {
-    const wrapper = mountModal({ initialType: 'trobada' });
-    const fileInput = wrapper.find('[data-testid="create-event-poster-input"]');
     const oversizedPoster = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'huge.webp', { type: 'image/webp' });
+    vi.mocked(pickSingleImage).mockResolvedValueOnce(oversizedPoster);
 
-    Object.defineProperty(fileInput.element, 'files', { value: [oversizedPoster], configurable: true });
-    await fileInput.trigger('change');
+    const wrapper = mountModal({ initialType: 'trobada' });
+    await wrapper.find('[data-testid="upload-poster-btn"]').trigger('click');
+    await flushPromises();
 
     expect(optimizePosterToWebp).not.toHaveBeenCalled();
-    expect(wrapper.find('[role="alert"]').text()).toBe(VALIDATION_MESSAGES.posterMaxSize);
+    expect(useNotification().notifications.value).toContainEqual(
+      expect.objectContaining({
+        message: VALIDATION_MESSAGES.posterMaxSize,
+        variant: 'danger',
+      }),
+    );
   });
 });

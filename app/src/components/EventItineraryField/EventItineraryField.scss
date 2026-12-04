@@ -22,6 +22,20 @@
     background-color: var(--cl-light);
     border: to-rem(1) solid var(--cl-primary);
     border-radius: to-rem(8);
+
+    &--error {
+      border-color: var(--cl-danger);
+      border-left: to-rem(8) solid var(--cl-danger);
+    }
+  }
+
+  &__error {
+    display: block;
+
+    @include font('small');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-danger);
   }
 
   &__row {
@@ -33,10 +47,21 @@
   &__input-wrap {
     display: flex;
     flex: 1;
-    gap: to-rem(4);
+    gap: to-rem(6);
     align-items: center;
     min-width: 0;
     border-bottom: to-rem(1) solid var(--cl-border-light);
+
+    &--no-border {
+      border-bottom: none;
+    }
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: to-rem(18);
+    height: to-rem(18);
+    color: var(--cl-text-subtle);
   }
 
   &__input {

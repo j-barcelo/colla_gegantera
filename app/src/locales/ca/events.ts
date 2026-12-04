@@ -61,7 +61,8 @@ export const events = {
     removePoster: 'Eliminar cartell',
     posterAlt: 'Previsualització del cartell',
     addItineraryItem: "+ Afegir punt d'itinerari",
-    itineraryTimePlaceholder: 'Hora (ex: 09:30h)',
+    itineraryTimeLabel: 'Hora',
+    itineraryTimePlaceholder: '--:--',
     itineraryTitlePlaceholder: 'Activitat (ex: Plantada de gegants)',
     itineraryLocationPlaceholder: 'Lloc',
     removeItineraryAriaLabel: "Eliminar punt d'itinerari {index}",
@@ -73,6 +74,8 @@ export const events = {
     createError: "No s'ha pogut crear l'esdeveniment.",
     updateError: "No s'ha pogut actualitzar l'esdeveniment.",
     requiredFieldsError: 'Revisa els camps obligatoris abans de continuar.',
+    itineraryTimeRequired: "L'hora és obligatòria.",
+    itineraryTitleRequired: "L'activitat és obligatòria.",
     itineraryTimeTitleRequired: "Cada punt de l'itinerari ha de tenir hora i activitat.",
   },
   detailModal: {

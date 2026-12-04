@@ -10,7 +10,7 @@ import UserAvatar from '@/components/UserAvatar/UserAvatar.vue';
 import { useAvatarUpload } from '@/composables/useAvatarUpload';
 import { IonContent, IonIcon, IonPage, onIonViewWillEnter } from '@ionic/vue';
 import type { UpdatePasswordData, UpdateProfileData } from '@shared';
-import { ApiError, AppAlert, FORM_MESSAGES, iconError, iconLogout, useNotification } from '@shared';
+import { ApiError, FORM_MESSAGES, iconLogout, useNotification } from '@shared';
 import { useAuth } from '@shared/composables/useAuth';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -28,24 +28,17 @@ const avatarComponentRef = ref<InstanceType<typeof UserAvatar> | null>(null);
 const profileError = ref('');
 const passwordError = ref('');
 
-const {
-  showAvatarModal,
-  avatarPreviewUrl,
-  avatarError,
-  handleAvatarSelected,
-  cancelAvatarPreview,
-  confirmAvatarUpload,
-} = useAvatarUpload(async (file) => {
-  await updateAvatar(file);
-  notify({
-    title: t('profile.notifications.avatarTitle'),
-    message: FORM_MESSAGES.avatarUpdateSuccess,
-    variant: 'primary',
+const { showAvatarModal, avatarPreviewUrl, handleAvatarSelected, cancelAvatarPreview, confirmAvatarUpload } =
+  useAvatarUpload(async (file) => {
+    await updateAvatar(file);
+    notify({
+      title: t('profile.notifications.avatarTitle'),
+      message: FORM_MESSAGES.avatarUpdateSuccess,
+      variant: 'primary',
+    });
   });
-});
 
 const triggerAvatarSelection = (): void => {
-  avatarError.value = '';
   avatarComponentRef.value?.openFilePicker();
 };
 
@@ -183,16 +176,7 @@ const handleLogout = async (): Promise<void> => {
         </header>
 
         <!-- Personal Details Section (White Background) -->
-        <ProfileDetails :user="user" :editable="true" @edit="startEditing">
-          <template v-if="avatarError" #alerts>
-            <AppAlert variant="danger">
-              <template #icon>
-                <ion-icon :icon="iconError" aria-hidden="true" />
-              </template>
-              {{ avatarError }}
-            </AppAlert>
-          </template>
-        </ProfileDetails>
+        <ProfileDetails :user="user" :editable="true" @edit="startEditing" />
 
         <!-- Roles & Permissions Section (Full Cyan Background) -->
         <ProfileRoles :user="user" :editable="false" />
@@ -225,7 +209,6 @@ const handleLogout = async (): Promise<void> => {
           :preview-url="avatarPreviewUrl"
           :alt-text="t('profile.modals.avatarAlt', { name: user?.name || 'usuari' })"
           :is-loading="isLoading"
-          :error-message="avatarError"
           @close="cancelAvatarPreview"
           @change-file="triggerAvatarSelection"
           @confirm="confirmAvatarUpload"

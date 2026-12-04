@@ -109,38 +109,31 @@ const isSavingAvatar = ref<boolean>(false);
 const modalError = ref<string>('');
 const userDetailModalRef = ref<InstanceType<typeof UserDetailModal> | null>(null);
 
-const {
-  showAvatarModal,
-  avatarPreviewUrl,
-  avatarError,
-  handleAvatarSelected,
-  cancelAvatarPreview,
-  confirmAvatarUpload,
-} = useAvatarUpload(async (file) => {
-  if (!selectedUser.value) return;
+const { showAvatarModal, avatarPreviewUrl, handleAvatarSelected, cancelAvatarPreview, confirmAvatarUpload } =
+  useAvatarUpload(async (file) => {
+    if (!selectedUser.value) return;
 
-  isSavingAvatar.value = true;
-  try {
-    const updated = await updateUserAvatar(selectedUser.value.id, file);
-    selectedUser.value = { ...selectedUser.value, ...updated };
+    isSavingAvatar.value = true;
+    try {
+      const updated = await updateUserAvatar(selectedUser.value.id, file);
+      selectedUser.value = { ...selectedUser.value, ...updated };
 
-    if (String(selectedUser.value.id) === String(authUser.value?.id)) {
-      syncCurrentUser({ avatar: updated.avatar });
-      await refreshAuthUser().catch(() => {});
+      if (String(selectedUser.value.id) === String(authUser.value?.id)) {
+        syncCurrentUser({ avatar: updated.avatar });
+        await refreshAuthUser().catch(() => {});
+      }
+
+      notify({
+        title: t('profile.notifications.avatarTitle'),
+        message: FORM_MESSAGES.avatarUpdateSuccess,
+        variant: 'primary',
+      });
+    } finally {
+      isSavingAvatar.value = false;
     }
-
-    notify({
-      title: t('profile.notifications.avatarTitle'),
-      message: FORM_MESSAGES.avatarUpdateSuccess,
-      variant: 'primary',
-    });
-  } finally {
-    isSavingAvatar.value = false;
-  }
-});
+  });
 
 const triggerAvatarSelection = (): void => {
-  avatarError.value = '';
   userDetailModalRef.value?.openAvatarPicker();
 };
 
@@ -151,7 +144,6 @@ watch([showUserModal, showEditModal, showAvatarModal], () => {
 const openUserModal = (user: User): void => {
   selectedUser.value = user;
   modalError.value = '';
-  avatarError.value = '';
   showEditModal.value = false;
   cancelAvatarPreview();
   showUserModal.value = true;
@@ -176,6 +168,31 @@ const cancelEditing = (): void => {
   modalError.value = '';
 };
 
+const isSelfUser = (userId: User['id']): boolean => {
+  return String(userId) === String(authUser.value?.id);
+};
+
+const notifyRolesError = (err: unknown): void => {
+  const msg = err instanceof Error ? err.message : t('adminUsers.rolesErrorMessage');
+  notify({ title: t('adminUsers.rolesErrorTitle'), message: msg, variant: 'danger' });
+};
+
+const applyUpdatedUserRoles = async (updated: Partial<User>, newRoles: string[], isSelf: boolean): Promise<void> => {
+  if (!selectedUser.value) return;
+
+  const resolvedRoles = updated.roles ?? newRoles;
+  selectedUser.value = {
+    ...selectedUser.value,
+    ...updated,
+    roles: resolvedRoles,
+  };
+
+  if (isSelf) {
+    syncCurrentUser({ roles: resolvedRoles, role: updated.role });
+    await refreshAuthUser().catch(() => {});
+  }
+};
+
 const isAdminRoleName = (roleName: string): boolean => {
   return availableRoles.value.some((role) => role.name === roleName && role.is_admin) || roleName === 'admin';
 };
@@ -183,7 +200,7 @@ const isAdminRoleName = (roleName: string): boolean => {
 const handleRolesChange = async (newRoles: string[]): Promise<void> => {
   if (!selectedUser.value) return;
 
-  const isSelf = String(selectedUser.value.id) === String(authUser.value?.id);
+  const isSelf = isSelfUser(selectedUser.value.id);
   const hasAdmin = newRoles.some(isAdminRoleName);
 
   if (isSelf && !hasAdmin) {
@@ -199,16 +216,7 @@ const handleRolesChange = async (newRoles: string[]): Promise<void> => {
     const updated = await updateUser(selectedUser.value.id, {
       roles: newRoles,
     });
-    selectedUser.value = {
-      ...selectedUser.value,
-      ...updated,
-      roles: updated.roles ?? newRoles,
-    };
-
-    if (String(selectedUser.value.id) === String(authUser.value?.id)) {
-      syncCurrentUser({ roles: updated.roles ?? newRoles, role: updated.role });
-      await refreshAuthUser().catch(() => {});
-    }
+    await applyUpdatedUserRoles(updated, newRoles, isSelf);
 
     notify({
       title: t('adminUsers.rolesUpdatedTitle'),
@@ -216,8 +224,7 @@ const handleRolesChange = async (newRoles: string[]): Promise<void> => {
       variant: 'primary',
     });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : t('adminUsers.rolesErrorMessage');
-    notify({ title: t('adminUsers.rolesErrorTitle'), message: msg, variant: 'danger' });
+    notifyRolesError(err);
   }
 };
 
@@ -230,7 +237,7 @@ const handleEditRole = async (): Promise<void> => {
 
   const currentRoles = resolveUserRoles(selectedUser.value);
 
-  const isSelf = String(selectedUser.value.id) === String(authUser.value?.id);
+  const isSelf = isSelfUser(selectedUser.value.id);
 
   const alert = await alertController.create({
     header: t('adminUsers.editRolesHeader'),
@@ -333,10 +340,24 @@ const handleSaveUser = async (data: UpdateProfileData): Promise<void> => {
   }
 };
 
+const executeRemoveUser = async (user: User, isPending: boolean): Promise<void> => {
+  try {
+    await removeUserOrInvitation(user.id);
+    closeModal();
+    notify({
+      title: isPending ? t('adminUsers.cancelAuthSuccessTitle') : t('adminUsers.deleteSuccessTitle'),
+      message: isPending ? t('adminUsers.cancelAuthSuccessMessage') : t('adminUsers.deleteSuccessMessage'),
+      variant: 'primary',
+    });
+  } catch (err: unknown) {
+    notifyRolesError(err);
+  }
+};
+
 const handleRemoveUser = async (user: User): Promise<void> => {
   const isPending = Boolean(user.is_pending);
 
-  if (!isPending && String(user.id) === String(authUser.value?.id)) {
+  if (!isPending && isSelfUser(user.id)) {
     notify({
       title: t('adminUsers.notAllowedTitle'),
       message: t('adminUsers.cannotDeleteSelf'),
@@ -355,20 +376,7 @@ const handleRemoveUser = async (user: User): Promise<void> => {
       {
         text: t('common.delete'),
         role: 'destructive',
-        handler: async () => {
-          try {
-            await removeUserOrInvitation(user.id);
-            closeModal();
-            notify({
-              title: isPending ? t('adminUsers.cancelAuthSuccessTitle') : t('adminUsers.deleteSuccessTitle'),
-              message: isPending ? t('adminUsers.cancelAuthSuccessMessage') : t('adminUsers.deleteSuccessMessage'),
-              variant: 'primary',
-            });
-          } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : t('adminUsers.rolesErrorMessage');
-            notify({ title: t('adminUsers.rolesErrorTitle'), message: msg, variant: 'danger' });
-          }
-        },
+        handler: async () => executeRemoveUser(user, isPending),
       },
     ],
   });
@@ -486,7 +494,6 @@ onMounted(async () => {
       :is-open="showUserModal"
       :user="selectedUser"
       :is-saving-avatar="isSavingAvatar"
-      :avatar-error="avatarError"
       @close="closeModal"
       @edit-details="startEditing"
       @edit-roles="handleEditRole"
@@ -514,7 +521,6 @@ onMounted(async () => {
           : t('profile.modals.defaultAvatarPreviewAlt')
       "
       :is-loading="isSavingAvatar"
-      :error-message="avatarError"
       @close="cancelAvatarPreview"
       @change-file="triggerAvatarSelection"
       @confirm="confirmAvatarUpload"

@@ -2,9 +2,15 @@
 @use '../../../styles/2-tools/mixins' as *;
 
 .c-filter-dropdown {
+  --dropdown-trigger-color: var(--cl-dark);
+
   position: relative;
   display: inline-flex;
   align-items: center;
+
+  &--dark {
+    --dropdown-trigger-color: var(--cl-light);
+  }
 
   &__trigger {
     display: inline-flex;
@@ -15,7 +21,7 @@
     @include font('text-sm');
 
     font-weight: var(--fw-regular);
-    color: var(--cl-dark);
+    color: var(--dropdown-trigger-color);
     cursor: pointer;
     background-color: transparent;
     border: none;
@@ -28,7 +34,7 @@
   }
 
   &__label {
-    color: var(--cl-dark);
+    color: var(--dropdown-trigger-color);
   }
 
   &__menu {

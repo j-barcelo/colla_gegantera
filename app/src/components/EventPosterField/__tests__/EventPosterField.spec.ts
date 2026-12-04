@@ -1,9 +1,17 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { pickSingleImage } from '@/services/imagePicker';
+import { flushPromises, mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../i18n';
 import EventPosterField from '../EventPosterField.vue';
 
+vi.mock('@/services/imagePicker', () => ({
+  pickSingleImage: vi.fn(),
+}));
+
 describe('EventPosterField.vue', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   const mountField = (props: { id?: string; label?: string; previewUrl?: string; disabled?: boolean } = {}) =>
     mount(EventPosterField, {
       props: {
@@ -21,19 +29,18 @@ describe('EventPosterField.vue', () => {
       },
     });
 
-  it('associates label with file input id and emits select-file on change', async () => {
-    const wrapper = mountField({ id: 'poster-upload' });
-    const label = wrapper.find('label');
-    const input = wrapper.find('[data-testid="create-event-poster-input"]');
-
-    expect(label.attributes('for')).toBe('poster-upload');
-    expect(input.attributes('id')).toBe('poster-upload');
-    expect(wrapper.find('[data-testid="upload-poster-btn"]').exists()).toBe(true);
-
+  it('renders upload button and emits select-file via imagePicker', async () => {
     const file = new File(['img'], 'poster.webp', { type: 'image/webp' });
-    Object.defineProperty(input.element, 'files', { value: [file], configurable: true });
-    await input.trigger('change');
+    vi.mocked(pickSingleImage).mockResolvedValueOnce(file);
 
+    const wrapper = mountField({ id: 'poster-upload' });
+    const uploadButton = wrapper.find('[data-testid="upload-poster-btn"]');
+    expect(uploadButton.exists()).toBe(true);
+
+    await uploadButton.trigger('click');
+    await flushPromises();
+
+    expect(pickSingleImage).toHaveBeenCalledWith('poster');
     expect(wrapper.emitted('select-file')).toEqual([[file]]);
   });
 

@@ -42,8 +42,6 @@ const lastName = computed(() => {
   <section class="c-profile-details" aria-labelledby="profile-data-heading">
     <h2 id="profile-data-heading" class="u-visually-hidden">{{ t('profile.details.contactHeading') }}</h2>
 
-    <slot name="alerts" />
-
     <div class="c-profile-details__info">
       <p class="c-profile-details__name">
         <strong class="c-profile-details__first-name">{{ firstName }}</strong> {{ lastName }}

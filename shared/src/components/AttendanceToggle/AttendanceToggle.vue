@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useOverlayClose } from '../../composables/useOverlayClose';
 import { pathCheck, pathClose, pathRemove } from '../../icons';
 import { sharedCa } from '../../locales/ca';
 import type { AttendanceStatus } from '../../types/events';
@@ -70,32 +71,7 @@ const handleOptionSelect = (status: 'confirmed' | 'declined'): void => {
   emit('select-status', status);
 };
 
-const handleDocumentClick = (event: Event): void => {
-  if (!isChoosing.value || !rootRef.value) return;
-
-  const target = event.target as Node | null;
-  if (target && !rootRef.value.contains(target)) {
-    setChoosing(false);
-  }
-};
-
-const handleDocumentKeydown = (event: KeyboardEvent): void => {
-  if (isChoosing.value && event.key === 'Escape') {
-    setChoosing(false);
-  }
-};
-
-onMounted(() => {
-  if (typeof document === 'undefined') return;
-  document.addEventListener('click', handleDocumentClick, { capture: true });
-  document.addEventListener('keydown', handleDocumentKeydown);
-});
-
-onUnmounted(() => {
-  if (typeof document === 'undefined') return;
-  document.removeEventListener('click', handleDocumentClick, { capture: true });
-  document.removeEventListener('keydown', handleDocumentKeydown);
-});
+useOverlayClose(rootRef, isChoosing, () => setChoosing(false), { capture: true });
 </script>
 
 <template>

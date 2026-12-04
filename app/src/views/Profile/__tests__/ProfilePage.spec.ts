@@ -216,9 +216,12 @@ describe('ProfilePage.vue', () => {
     await flushPromises();
 
     expect(optimizeAvatarMock).not.toHaveBeenCalled();
-    const alert = wrapper.find('[role="alert"]');
-    expect(alert.exists()).toBe(true);
-    expect(alert.text().trim().length).toBeGreaterThan(0);
+    expect(notifyMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variant: 'danger',
+        message: expect.any(String),
+      }),
+    );
   });
 
   it('handles profile update errors properly', async () => {
@@ -300,7 +303,10 @@ describe('ProfilePage.vue', () => {
     await avatarModal.vm.$emit('confirm');
     await flushPromises();
 
-    expect(avatarModal.props('errorMessage')).toBe('La mida de la imatge és massa gran');
+    expect(notifyMock).toHaveBeenCalledWith({
+      message: 'La mida de la imatge és massa gran',
+      variant: 'danger',
+    });
 
     // Cancel avatar preview
     await avatarModal.vm.$emit('close');

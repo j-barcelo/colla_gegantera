@@ -7,25 +7,20 @@
   min-width: 0;
   max-width: 100%;
 
-  &__label {
-    @include font('base');
-
-    font-weight: var(--fw-semibold);
-    color: inherit;
-  }
-
   &__preview {
     display: flex;
     flex-direction: column;
-    gap: to-rem(10);
+    gap: to-rem(12);
   }
 
   &__img {
-    width: 100%;
-    max-height: to-rem(220);
+    width: calc(100% + #{to-rem(40)});
+    max-width: none;
+    max-height: to-rem(240);
+    margin-inline: to-rem(-20);
     object-fit: cover;
-    border: to-rem(1) solid var(--cl-light);
-    border-radius: to-rem(8);
+    border: none;
+    border-radius: 0;
   }
 
   &__actions {

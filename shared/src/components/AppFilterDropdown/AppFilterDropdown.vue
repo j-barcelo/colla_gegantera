@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, ref } from 'vue';
+import { useOverlayClose } from '../../composables/useOverlayClose';
 import { pathFilterList } from '../../icons';
 import type { FilterDropdownOption } from '../../types/common';
 
@@ -8,11 +9,13 @@ interface Props {
   options: FilterDropdownOption[];
   fallbackLabel?: string;
   ariaLabel?: string;
+  variant?: 'light' | 'dark';
 }
 
 const props = withDefaults(defineProps<Props>(), {
   fallbackLabel: '',
   ariaLabel: '',
+  variant: 'light',
 });
 
 const emit = defineEmits<{
@@ -39,42 +42,16 @@ const selectOption = (id: string): void => {
   closeMenu();
 };
 
-const handleDocumentClick = (event: Event): void => {
-  if (!isOpen.value || !rootRef.value) return;
-
-  const target = event.target as Node | null;
-  if (target && !rootRef.value.contains(target)) {
-    closeMenu();
-  }
-};
-
-const handleDocumentKeydown = (event: KeyboardEvent): void => {
-  if (isOpen.value && event.key === 'Escape') {
-    closeMenu();
-  }
-};
-
-onMounted(() => {
-  if (typeof document === 'undefined') return;
-  document.addEventListener('click', handleDocumentClick);
-  document.addEventListener('keydown', handleDocumentKeydown);
-});
-
-onUnmounted(() => {
-  if (typeof document === 'undefined') return;
-  document.removeEventListener('click', handleDocumentClick);
-  document.removeEventListener('keydown', handleDocumentKeydown);
-});
+useOverlayClose(rootRef, isOpen, closeMenu);
 </script>
 
 <template>
-  <div ref="rootRef" class="c-filter-dropdown">
+  <div ref="rootRef" class="c-filter-dropdown" :class="`c-filter-dropdown--${variant}`">
     <button
       type="button"
       class="c-filter-dropdown__trigger"
       :aria-expanded="isOpen"
       :aria-label="ariaLabel || undefined"
-      aria-haspopup="listbox"
       @click="toggleMenu"
     >
       <svg class="c-filter-dropdown__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
@@ -83,19 +60,18 @@ onUnmounted(() => {
       <span class="c-filter-dropdown__label">{{ activeLabel }}</span>
     </button>
 
-    <ul v-if="isOpen" class="c-filter-dropdown__menu" role="listbox">
+    <ul v-if="isOpen" class="c-filter-dropdown__menu">
       <li
         v-for="option in options"
         :key="option.id"
         class="c-filter-dropdown__item"
         :class="{ 'c-filter-dropdown__item--active': modelValue === option.id }"
-        role="option"
-        :aria-selected="modelValue === option.id"
       >
         <button
           type="button"
           class="c-filter-dropdown__option"
           :data-filter-id="option.id"
+          :aria-current="modelValue === option.id ? 'true' : undefined"
           @click="selectOption(option.id)"
         >
           {{ option.label }}

@@ -309,7 +309,7 @@ describe('AdminUsersSection.vue', () => {
     ];
 
     const wrapper = mountSection();
-    const filterTrigger = wrapper.find('button[aria-haspopup="listbox"]');
+    const filterTrigger = wrapper.find('.c-filter-dropdown__trigger');
 
     expect(filterTrigger.text()).toBe(i18n.global.t('adminUsers.filterAll'));
     expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(3);

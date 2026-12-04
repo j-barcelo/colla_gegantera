@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { pickSingleImage } from '@/services/imagePicker';
 import { IonIcon } from '@ionic/vue';
-import { AppButton, iconPhotoCamera } from '@shared';
-import { ref } from 'vue';
+import { AppButton, iconPhotoCamera, sharedCa, useNotification } from '@shared';
 import { useI18n } from 'vue-i18n';
 
 interface Props {
@@ -23,34 +23,23 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const inputRef = ref<HTMLInputElement | null>(null);
+const { notify } = useNotification();
 
-const triggerPicker = (): void => {
-  inputRef.value?.click();
-};
-
-const onFileChange = (event: Event): void => {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = '';
-  if (file) emit('select-file', file);
+const triggerPicker = async (): Promise<void> => {
+  try {
+    const file = await pickSingleImage('poster');
+    if (file) emit('select-file', file);
+  } catch (err: unknown) {
+    notify({
+      variant: 'danger',
+      message: err instanceof Error ? err.message : sharedCa.feedback.imageLoadError,
+    });
+  }
 };
 </script>
 
 <template>
   <div class="c-event-poster-field">
-    <label :for="id" class="c-event-poster-field__label">{{ label }}</label>
-    <input
-      :id="id"
-      ref="inputRef"
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-      class="u-visually-hidden"
-      data-testid="create-event-poster-input"
-      :disabled="disabled"
-      @change="onFileChange"
-    />
-
     <div v-if="previewUrl" class="c-event-poster-field__preview">
       <img :src="previewUrl" :alt="t('events.createModal.posterAlt')" class="c-event-poster-field__img" />
       <div class="c-event-poster-field__actions">

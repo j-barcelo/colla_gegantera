@@ -7,7 +7,7 @@ import { useModalSystemBars } from '@/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import type { User } from '@shared';
-import { AppAlert, AppButton, iconClose, iconError } from '@shared';
+import { AppButton, iconClose } from '@shared';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -15,14 +15,12 @@ interface Props {
   isOpen: boolean;
   user: User | null;
   isSavingAvatar?: boolean;
-  avatarError?: string;
 }
 
 const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   isSavingAvatar: false,
-  avatarError: '',
 });
 
 useModalSystemBars(() => props.isOpen, 'user-detail-modal', SYSTEM_BAR_THEMES.darkBars);
@@ -92,16 +90,7 @@ const userHandle = computed(() => {
         </header>
 
         <!-- Components reutilitzats exactament iguals per a registrats i pendents -->
-        <ProfileDetails :user="user" :editable="true" @edit="emit('edit-details')">
-          <template v-if="avatarError" #alerts>
-            <AppAlert variant="danger">
-              <template #icon>
-                <ion-icon :icon="iconError" aria-hidden="true" />
-              </template>
-              {{ avatarError }}
-            </AppAlert>
-          </template>
-        </ProfileDetails>
+        <ProfileDetails :user="user" :editable="true" @edit="emit('edit-details')" />
 
         <ProfileRoles :user="user" :editable="true" @edit="emit('edit-roles')" />
 

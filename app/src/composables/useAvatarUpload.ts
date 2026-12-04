@@ -1,15 +1,31 @@
-import { ApiError, FORM_MESSAGES, optimizeAvatarToWebp, validators } from '@shared';
+import { ApiError, FORM_MESSAGES, optimizeAvatarToWebp, useNotification, validators } from '@shared';
 import { onUnmounted, ref } from 'vue';
+
+function resolveAvatarErrorMessage(err: unknown): string {
+  if (err instanceof ApiError && err.errors?.avatar?.[0]) {
+    return err.errors.avatar[0];
+  }
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return FORM_MESSAGES.avatarUpdateFallback;
+}
 
 /**
  * Manage client-side avatar validation, WebP optimization, preview modal state, and upload errors.
  */
 export function useAvatarUpload(onUpload: (file: File) => Promise<void>) {
+  const { notify } = useNotification();
   const showAvatarModal = ref(false);
   const pendingAvatarFile = ref<File | null>(null);
   const avatarPreviewUrl = ref('');
   const avatarError = ref('');
   const validateAvatarFile = validators.avatarFile();
+
+  const reportAvatarError = (message: string): void => {
+    avatarError.value = message;
+    notify({ message, variant: 'danger' });
+  };
 
   const clearAvatarPreview = (): void => {
     if (avatarPreviewUrl.value) {
@@ -24,7 +40,7 @@ export function useAvatarUpload(onUpload: (file: File) => Promise<void>) {
 
     const validationError = validateAvatarFile(file);
     if (validationError) {
-      avatarError.value = validationError;
+      reportAvatarError(validationError);
       return;
     }
 
@@ -35,7 +51,7 @@ export function useAvatarUpload(onUpload: (file: File) => Promise<void>) {
       avatarPreviewUrl.value = optimized.previewUrl;
       showAvatarModal.value = true;
     } catch (err: unknown) {
-      avatarError.value = err instanceof Error ? err.message : FORM_MESSAGES.avatarUpdateFallback;
+      reportAvatarError(resolveAvatarErrorMessage(err));
     }
   };
 
@@ -56,13 +72,7 @@ export function useAvatarUpload(onUpload: (file: File) => Promise<void>) {
       showAvatarModal.value = false;
       return true;
     } catch (err: unknown) {
-      if (err instanceof ApiError && err.errors?.avatar?.[0]) {
-        avatarError.value = err.errors.avatar[0];
-      } else if (err instanceof Error && err.message) {
-        avatarError.value = err.message;
-      } else {
-        avatarError.value = FORM_MESSAGES.avatarUpdateFallback;
-      }
+      reportAvatarError(resolveAvatarErrorMessage(err));
       return false;
     }
   };
