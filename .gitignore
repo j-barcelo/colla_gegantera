@@ -79,3 +79,5 @@ app/.capacitor/
 web/dist/
 web/dist-ssr/
 web/.vite-temp/
+
+.scannerwork/
