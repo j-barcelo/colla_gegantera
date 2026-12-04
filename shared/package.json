@@ -23,6 +23,6 @@
     "@material-symbols/svg-300": "^0.48.3",
     "@material-symbols/svg-400": "^0.48.3",
     "sass": "^1.85.0",
-    "typescript": "^5.7.0"
+    "typescript": "~6.0.0"
   }
 }
