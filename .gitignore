@@ -81,3 +81,5 @@ web/dist-ssr/
 web/.vite-temp/
 
 .scannerwork/
+.stryker-tmp/
+reports/
