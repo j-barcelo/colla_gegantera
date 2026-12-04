@@ -16,6 +16,8 @@ export default [
   },
   {
     ignores: [
+      '**/.stryker-tmp/**',
+      '**/reports/**',
       '**/node_modules/**',
       '**/vendor/**',
       '**/dist/**',

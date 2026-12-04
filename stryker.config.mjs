@@ -27,7 +27,7 @@ export default {
     '.agents/**',
     'docs/**',
   ],
-  coverageAnalysis: 'all',
+  coverageAnalysis: 'perTest',
   ignoreStatic: true,
   reporters: ['progress', 'clear-text', 'html'],
   htmlReporter: {

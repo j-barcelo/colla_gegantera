@@ -1,16 +1,16 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, ref } from 'vue';
-import { useOverlayClose } from '../useOverlayClose';
+import { useOverlayClose, type UseOverlayCloseOptions } from '../useOverlayClose';
 
-function mountHarness(initialOpen = true, capture = false) {
+function mountHarness(initialOpen = true, options?: UseOverlayCloseOptions) {
   const onClose = vi.fn();
 
   const TestComponent = defineComponent({
     setup() {
       const rootRef = ref<HTMLElement | null>(null);
       const isOpen = ref(initialOpen);
-      useOverlayClose(rootRef, isOpen, onClose, { capture });
+      useOverlayClose(rootRef, isOpen, onClose, options);
       return { rootRef, isOpen };
     },
     template: `
@@ -25,6 +25,10 @@ function mountHarness(initialOpen = true, capture = false) {
 }
 
 describe('useOverlayClose', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('calls onClose when clicking outside while open', () => {
     const { wrapper, onClose } = mountHarness(true);
     const outside = document.createElement('div');
@@ -68,12 +72,47 @@ describe('useOverlayClose', () => {
     wrapper.unmount();
   });
 
-  it('removes listeners on unmount', () => {
-    const { wrapper, onClose } = mountHarness(true, true);
+  it('registers and removes document listeners with default capture=false', () => {
+    const addSpy = vi.spyOn(document, 'addEventListener');
+    const removeSpy = vi.spyOn(document, 'removeEventListener');
+
+    const { wrapper } = mountHarness(true);
+
+    const clickCall = addSpy.mock.calls.find(([type]) => type === 'click');
+    const keydownCall = addSpy.mock.calls.find(([type]) => type === 'keydown');
+    expect(clickCall?.[2]).toEqual({ capture: false });
+    expect(keydownCall).toBeDefined();
+
     wrapper.unmount();
+
+    expect(removeSpy).toHaveBeenCalledWith('click', clickCall?.[1], { capture: false });
+    expect(removeSpy).toHaveBeenCalledWith('keydown', keydownCall?.[1]);
+  });
+
+  it('registers and removes click listener with capture=true when requested', () => {
+    const addSpy = vi.spyOn(document, 'addEventListener');
+    const removeSpy = vi.spyOn(document, 'removeEventListener');
+
+    const { wrapper, onClose } = mountHarness(true, { capture: true });
+
+    const clickCall = addSpy.mock.calls.find(([type]) => type === 'click');
+    expect(clickCall?.[2]).toEqual({ capture: true });
+
+    const outside = document.createElement('div');
+    outside.addEventListener('click', (event) => event.stopPropagation());
+    document.body.appendChild(outside);
+
+    outside.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    wrapper.unmount();
+
+    expect(removeSpy).toHaveBeenCalledWith('click', clickCall?.[1], { capture: true });
 
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    outside.remove();
   });
 });
