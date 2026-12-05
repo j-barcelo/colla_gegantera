@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import ModalActionFooter from '@/components/ModalActionFooter/ModalActionFooter.vue';
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
+import { useErrorToast } from '@/composables/useErrorToast';
+import { useModalSystemBars } from '@/composables/useModalSystemBars';
+import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
-import { AppAlert, AppButton, AppInput, iconClose } from '@shared';
+import { AppInput, iconClose } from '@shared';
 import type { UpdateProfileData, User } from '@shared/types/auth';
 import { validators } from '@shared/utils/validators';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -13,12 +19,18 @@ interface Props {
   title?: string;
 }
 
+const { t } = useI18n();
+
 const props = withDefaults(defineProps<Props>(), {
   user: null,
   isSaving: false,
   errorMessage: '',
-  title: 'Editar dades personals',
+  title: '',
 });
+
+const modalTitle = computed(() => props.title || t('profile.modals.editTitle'));
+useModalSystemBars(() => props.isOpen, 'edit-user-modal', SYSTEM_BAR_THEMES.profileBars);
+const { showErrorToast } = useErrorToast(() => props.errorMessage);
 
 const emit = defineEmits<{
   'update:isOpen': [value: boolean];
@@ -42,15 +54,13 @@ const formData = ref<FormFields>({
   address: '',
 });
 
-const localError = ref('');
-
-const validateName = validators.required('El nom és obligatori.');
-const validateSurname = validators.required('Els cognoms són obligatoris.');
-const validateEmail = validators.email();
-const validatePhone = validators.phone();
+const validateName = (value: string) => validators.required(t('validation.nameRequired'))(value);
+const validateSurname = (value: string) => validators.required(t('validation.surnameRequired'))(value);
+const validateEmail = (value: string) =>
+  validators.email(t('validation.emailRequired'), t('validation.emailInvalid'))(value);
+const validatePhone = (value: string) => validators.phone(t('validation.phoneInvalid'))(value);
 
 const initFormData = (): void => {
-  localError.value = '';
   if (!props.user) {
     formData.value = { name: '', surname: '', email: '', phone: '', address: '' };
     return;
@@ -85,17 +95,26 @@ const handleClose = (): void => {
   emit('close');
 };
 
-const handleSubmit = (): void => {
-  localError.value = '';
+const validateOptionalText = (value: string, isOptional: boolean, validator: (val: string) => string): string | null => {
+  if (isOptional && !value.trim()) return null;
+  return validator(value) || null;
+};
 
+const getFirstValidationError = (): string | null => {
   const isPending = Boolean(props.user?.is_pending);
-  const nameErr = isPending && !formData.value.name.trim() ? null : validateName(formData.value.name);
-  const surnameErr = isPending && !formData.value.surname.trim() ? null : validateSurname(formData.value.surname);
-  const emailErr = validateEmail(formData.value.email);
-  const phoneErr = formData.value.phone ? validatePhone(formData.value.phone) : null;
+  const errors = [
+    validateOptionalText(formData.value.name, isPending, validateName),
+    validateOptionalText(formData.value.surname, isPending, validateSurname),
+    validateEmail(formData.value.email),
+    formData.value.phone ? validatePhone(formData.value.phone) : null,
+  ];
+  return errors.find(Boolean) ?? null;
+};
 
-  if (nameErr || surnameErr || emailErr || phoneErr) {
-    localError.value = nameErr || surnameErr || emailErr || phoneErr || 'Revisa les dades del formulari.';
+const handleSubmit = (): void => {
+  const validationError = getFirstValidationError();
+  if (validationError) {
+    showErrorToast(validationError);
     return;
   }
 
@@ -114,84 +133,87 @@ const handleSubmit = (): void => {
     <ion-content class="c-edit-user-modal__content">
       <div class="c-edit-user-modal__inner">
         <header class="c-edit-user-modal__header">
-          <h2 id="edit-user-title" class="c-edit-user-modal__title">{{ title }}</h2>
-          <button type="button" class="c-edit-user-modal__close" aria-label="Tancar" @click="handleClose">
+          <h2 id="edit-user-title" class="c-edit-user-modal__title">{{ modalTitle }}</h2>
+          <button
+            type="button"
+            class="c-edit-user-modal__close"
+            data-testid="close-modal-btn"
+            :aria-label="t('common.close')"
+            @click="handleClose"
+          >
             <ion-icon :icon="iconClose" aria-hidden="true" />
           </button>
         </header>
 
         <form class="c-edit-user-modal__form" @submit.prevent="handleSubmit">
-          <AppAlert v-if="localError || errorMessage" variant="danger">
-            {{ localError || errorMessage }}
-          </AppAlert>
+          <div class="c-edit-user-modal__fields">
+            <AppInput
+              id="edit-user-name"
+              v-model="formData.name"
+              type="text"
+              name="name"
+              :label="t('profile.details.name')"
+              :placeholder="t('profile.details.name')"
+              :disabled="isSaving"
+              :validator="validateName"
+            />
 
-          <AppInput
-            id="edit-user-name"
-            v-model="formData.name"
-            type="text"
-            name="name"
-            label="Nom"
-            placeholder="Nom"
-            :disabled="isSaving"
-            :validator="validateName"
-          />
+            <AppInput
+              id="edit-user-surname"
+              v-model="formData.surname"
+              type="text"
+              name="surname"
+              :label="t('profile.details.surname')"
+              :placeholder="t('profile.details.surname')"
+              :disabled="isSaving"
+              :validator="validateSurname"
+            />
 
-          <AppInput
-            id="edit-user-surname"
-            v-model="formData.surname"
-            type="text"
-            name="surname"
-            label="Cognoms"
-            placeholder="Cognoms"
-            :disabled="isSaving"
-            :validator="validateSurname"
-          />
+            <AppInput
+              id="edit-user-email"
+              v-model="formData.email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              :label="t('profile.details.email')"
+              :placeholder="t('profile.details.email')"
+              :disabled="isSaving"
+              :validator="validateEmail"
+            />
 
-          <AppInput
-            id="edit-user-email"
-            v-model="formData.email"
-            type="email"
-            name="email"
-            autocomplete="email"
-            label="Correu electrònic"
-            placeholder="Correu electrònic"
-            :disabled="isSaving"
-            :validator="validateEmail"
-          />
+            <AppInput
+              id="edit-user-phone"
+              v-model="formData.phone"
+              type="tel"
+              name="phone"
+              autocomplete="tel"
+              :label="t('profile.details.phone')"
+              :placeholder="t('profile.details.phone')"
+              :disabled="isSaving"
+              :validator="validatePhone"
+            />
 
-          <AppInput
-            id="edit-user-phone"
-            v-model="formData.phone"
-            type="tel"
-            name="phone"
-            autocomplete="tel"
-            label="Telèfon"
-            placeholder="Telèfon"
-            :disabled="isSaving"
-            :validator="validatePhone"
-          />
-
-          <AppInput
-            id="edit-user-address"
-            v-model="formData.address"
-            type="text"
-            name="address"
-            label="Adreça"
-            placeholder="Adreça"
-            :disabled="isSaving"
-          />
-
-          <div class="c-edit-user-modal__actions">
-            <AppButton type="button" variant="outline-light" :disabled="isSaving" @click="handleClose">
-              Cancel·lar
-            </AppButton>
-            <AppButton type="submit" variant="outline-light" :disabled="isSaving">
-              {{ isSaving ? 'Desant...' : 'Desar canvis' }}
-            </AppButton>
+            <AppInput
+              id="edit-user-address"
+              v-model="formData.address"
+              type="text"
+              name="address"
+              :label="t('profile.details.address')"
+              :placeholder="t('profile.details.address')"
+              :disabled="isSaving"
+            />
           </div>
+
+          <ModalActionFooter
+            :submit-label="isSaving ? t('profile.modals.saving') : t('profile.modals.saveChanges')"
+            :is-loading="isSaving"
+            @cancel="handleClose"
+          />
         </form>
       </div>
     </ion-content>
+
+    <SafeAreaStrip position="bottom" variant="light" />
   </ion-modal>
 </template>
 

@@ -1,16 +1,28 @@
 export * from './composables/useAdminUsers';
 export * from './composables/useAuth';
+export * from './composables/useBranding';
+export * from './composables/useEvents';
 export * from './composables/useForm';
+export * from './composables/useGallery';
 export * from './composables/useNotification';
+export * from './composables/useOverlayClose';
 export * from './constants/messages';
+export * from './locales';
 export * from './icons';
 export * from './types';
 export * from './utils/api';
+export * from './utils/branding';
+export * from './utils/date';
+export * from './utils/events';
 export * from './utils/image';
 export * from './utils/validators';
 
 export { default as AppAlert } from './components/AppAlert/AppAlert.vue';
 export { default as AppButton } from './components/AppButton/AppButton.vue';
+export { default as AppFileInput } from './components/AppFileInput/AppFileInput.vue';
+export { default as AppFilterDropdown } from './components/AppFilterDropdown/AppFilterDropdown.vue';
 export { default as AppInput } from './components/AppInput/AppInput.vue';
 export { default as AppNotification } from './components/AppNotification/AppNotification.vue';
 export { default as AppNotificationHost } from './components/AppNotification/AppNotificationHost.vue';
+export { default as AttendanceToggle } from './components/AttendanceToggle/AttendanceToggle.vue';
+export { default as EventDetailView } from './components/EventDetailView/EventDetailView.vue';

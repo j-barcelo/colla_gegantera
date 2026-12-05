@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import ModalActionFooter from '@/components/ModalActionFooter/ModalActionFooter.vue';
+import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
+import { useErrorToast } from '@/composables/useErrorToast';
+import { useModalSystemBars } from '@/composables/useModalSystemBars';
+import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
-import { AppAlert, AppButton, AppInput, iconClose } from '@shared';
+import { AppInput, iconClose } from '@shared';
 import type { UpdatePasswordData } from '@shared/types/auth';
 import { validators } from '@shared/utils/validators';
 import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -11,10 +17,15 @@ interface Props {
   errorMessage?: string;
 }
 
+const { t } = useI18n();
+
 const props = withDefaults(defineProps<Props>(), {
   isSaving: false,
   errorMessage: '',
 });
+
+useModalSystemBars(() => props.isOpen, 'change-password-modal', SYSTEM_BAR_THEMES.profileBars);
+const { showErrorToast } = useErrorToast(() => props.errorMessage);
 
 const emit = defineEmits<{
   'update:isOpen': [value: boolean];
@@ -25,20 +36,22 @@ const emit = defineEmits<{
 const oldPassword = ref('');
 const newPassword = ref('');
 const confirmPassword = ref('');
-const localError = ref('');
 
-const validateOldPassword = validators.required('La contrasenya actual és obligatòria.');
-const validateNewPassword = validators.password();
-const validateConfirmPassword = validators.passwordConfirmation(
-  () => newPassword.value,
-  'La confirmació de la contrasenya no coincideix.',
-);
+const validateOldPassword = (value: string) => validators.required(t('validation.currentPasswordRequired'))(value);
+const validateNewPassword = (value: string) =>
+  validators.required(t('validation.passwordRequired'))(value) ||
+  validators.password(t('validation.passwordMinLength'))(value);
+const validateConfirmPassword = (value: string) =>
+  validators.passwordConfirmation(
+    () => newPassword.value,
+    t('validation.passwordConfirmRequired'),
+    t('validation.passwordMismatch'),
+  )(value);
 
 const resetForm = (): void => {
   oldPassword.value = '';
   newPassword.value = '';
   confirmPassword.value = '';
-  localError.value = '';
 };
 
 watch(
@@ -56,14 +69,12 @@ const handleClose = (): void => {
 };
 
 const handleSubmit = (): void => {
-  localError.value = '';
-
   const oldErr = validateOldPassword(oldPassword.value);
   const newErr = validateNewPassword(newPassword.value);
   const confirmErr = validateConfirmPassword(confirmPassword.value);
 
   if (oldErr || newErr || confirmErr) {
-    localError.value = oldErr || newErr || confirmErr || 'Revisa les dades de la contrasenya.';
+    showErrorToast(oldErr || newErr || confirmErr || t('validation.reviewPasswordData'));
     return;
   }
 
@@ -77,67 +88,72 @@ const handleSubmit = (): void => {
 
 <template>
   <ion-modal :is-open="isOpen" class="c-change-password-modal" @did-dismiss="handleClose">
+    <SafeAreaStrip position="top" variant="dark" />
     <ion-content class="c-change-password-modal__content">
       <div class="c-change-password-modal__inner">
         <header class="c-change-password-modal__header">
-          <h2 id="password-modal-title" class="c-change-password-modal__title">Modificar contrasenya</h2>
-          <button type="button" class="c-change-password-modal__close" aria-label="Tancar" @click="handleClose">
+          <h2 id="password-modal-title" class="c-change-password-modal__title">{{ t('profile.modals.passwordTitle') }}</h2>
+          <button
+            type="button"
+            class="c-change-password-modal__close"
+            data-testid="close-modal-btn"
+            :aria-label="t('common.close')"
+            @click="handleClose"
+          >
             <ion-icon :icon="iconClose" aria-hidden="true" />
           </button>
         </header>
 
         <form class="c-change-password-modal__form" @submit.prevent="handleSubmit">
-          <AppAlert v-if="localError || errorMessage" variant="danger">
-            {{ localError || errorMessage }}
-          </AppAlert>
+          <div class="c-change-password-modal__fields">
+            <AppInput
+              id="modal-old-pass"
+              v-model="oldPassword"
+              type="password"
+              name="current_password"
+              autocomplete="current-password"
+              :label="t('profile.passwordForm.currentPasswordLabel')"
+              :placeholder="t('profile.passwordForm.currentPasswordPlaceholder')"
+              :disabled="isSaving"
+              :validator="validateOldPassword"
+            />
 
-          <AppInput
-            id="modal-old-pass"
-            v-model="oldPassword"
-            type="password"
-            name="current_password"
-            autocomplete="current-password"
-            label="Contrasenya actual"
-            placeholder="Contrasenya actual"
-            :disabled="isSaving"
-            :validator="validateOldPassword"
-          />
+            <AppInput
+              id="modal-new-pass"
+              v-model="newPassword"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              :label="t('profile.passwordForm.newPasswordLabel')"
+              :placeholder="t('profile.passwordForm.newPasswordPlaceholder')"
+              :disabled="isSaving"
+              :validator="validateNewPassword"
+            />
 
-          <AppInput
-            id="modal-new-pass"
-            v-model="newPassword"
-            type="password"
-            name="password"
-            autocomplete="new-password"
-            label="Nova contrasenya (mínim 8 caràcters)"
-            placeholder="Nova contrasenya (mínim 8 caràcters)"
-            :disabled="isSaving"
-            :validator="validateNewPassword"
-          />
-
-          <AppInput
-            id="modal-confirm-pass"
-            v-model="confirmPassword"
-            type="password"
-            name="password_confirmation"
-            autocomplete="new-password"
-            label="Confirma la nova contrasenya"
-            placeholder="Confirma la nova contrasenya"
-            :disabled="isSaving"
-            :validator="validateConfirmPassword"
-          />
-
-          <div class="c-change-password-modal__actions">
-            <AppButton type="button" variant="outline-light" :disabled="isSaving" @click="handleClose">
-              Cancel·lar
-            </AppButton>
-            <AppButton type="submit" variant="outline-primary" :disabled="isSaving">
-              {{ isSaving ? 'Desant...' : 'Desar contrasenya' }}
-            </AppButton>
+            <AppInput
+              id="modal-confirm-pass"
+              v-model="confirmPassword"
+              type="password"
+              name="password_confirmation"
+              autocomplete="new-password"
+              :label="t('profile.passwordForm.confirmPasswordLabel')"
+              :placeholder="t('profile.passwordForm.confirmPasswordPlaceholder')"
+              :disabled="isSaving"
+              :validator="validateConfirmPassword"
+            />
           </div>
+
+          <ModalActionFooter
+            :submit-label="isSaving ? t('profile.modals.saving') : t('profile.modals.savePassword')"
+            :is-loading="isSaving"
+            variant="dark"
+            @cancel="handleClose"
+          />
         </form>
       </div>
     </ion-content>
+
+    <SafeAreaStrip position="bottom" variant="light" />
   </ion-modal>
 </template>
 

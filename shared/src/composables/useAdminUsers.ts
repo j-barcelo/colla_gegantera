@@ -1,10 +1,18 @@
 import { computed, ref } from 'vue';
-import type { User, UserRole } from '../types/auth';
+import { sharedCa } from '../locales/ca';
+import type { RoleOption, User, UserRole } from '../types/auth';
 import { apiFetch } from '../utils/api';
 
 const adminUsers = ref<User[]>([]);
+const availableRoles = ref<RoleOption[]>([]);
 const isLoadingUsers = ref<boolean>(false);
 const usersError = ref<string | null>(null);
+
+async function fetchRoles(): Promise<RoleOption[]> {
+  const response = await apiFetch<{ data: RoleOption[] }>('/api/admin/roles');
+  availableRoles.value = response.data;
+  return response.data;
+}
 
 async function fetchAdminUsers(): Promise<User[]> {
   isLoadingUsers.value = true;
@@ -15,7 +23,7 @@ async function fetchAdminUsers(): Promise<User[]> {
     adminUsers.value = response.data;
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Error al carregar els usuaris.';
+    const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersFetchError;
     usersError.value = message;
     throw err;
   } finally {
@@ -36,7 +44,7 @@ async function addAllowedEmail(email: string): Promise<User> {
     adminUsers.value = [...adminUsers.value, response.data];
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Error a l'afegir el correu.";
+    const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersInviteError;
     usersError.value = message;
     throw err;
   } finally {
@@ -54,10 +62,10 @@ async function updateUser(userId: number | string, data: Partial<User>): Promise
       body: JSON.stringify(data),
     });
 
-    adminUsers.value = adminUsers.value.map((u) => (u.id === userId ? { ...u, ...response.data } : u));
+    adminUsers.value = adminUsers.value.map((u) => (String(u.id) === String(userId) ? { ...u, ...response.data } : u));
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Error a l'actualitzar l'usuari.";
+    const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersUpdateError;
     usersError.value = message;
     throw err;
   } finally {
@@ -69,6 +77,30 @@ async function updateUserRole(userId: number | string, role: UserRole): Promise<
   return updateUser(userId, { role });
 }
 
+async function updateUserAvatar(userId: number | string, file: File): Promise<User> {
+  isLoadingUsers.value = true;
+  usersError.value = null;
+
+  try {
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    const response = await apiFetch<{ message: string; data: User }>(`/api/admin/users/${userId}/avatar`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    adminUsers.value = adminUsers.value.map((u) => (String(u.id) === String(userId) ? { ...u, ...response.data } : u));
+    return response.data;
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : sharedCa.feedback.avatarUpdateErrorFallback;
+    usersError.value = message;
+    throw err;
+  } finally {
+    isLoadingUsers.value = false;
+  }
+}
+
 async function removeUserOrInvitation(userId: number | string): Promise<void> {
   isLoadingUsers.value = true;
   usersError.value = null;
@@ -76,9 +108,9 @@ async function removeUserOrInvitation(userId: number | string): Promise<void> {
   try {
     await apiFetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
 
-    adminUsers.value = adminUsers.value.filter((u) => u.id !== userId);
+    adminUsers.value = adminUsers.value.filter((u) => String(u.id) !== String(userId));
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Error a l'eliminar.";
+    const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersDeleteError;
     usersError.value = message;
     throw err;
   } finally {
@@ -89,13 +121,16 @@ async function removeUserOrInvitation(userId: number | string): Promise<void> {
 export function useAdminUsers() {
   return {
     users: computed(() => adminUsers.value),
+    roles: computed(() => availableRoles.value),
     totalUsers: computed(() => adminUsers.value.length),
     isLoading: computed(() => isLoadingUsers.value),
     error: computed(() => usersError.value),
     fetchUsers: fetchAdminUsers,
+    fetchRoles,
     addAllowedEmail,
     updateUser,
     updateUserRole,
+    updateUserAvatar,
     removeUserOrInvitation,
   };
 }

@@ -25,8 +25,8 @@ class UserFactory extends Factory {
      */
     public function definition(): array {
         return [
-            'name' => fake()->name(),
-            'surname' => fake()->lastName(),
+            'name' => fake()->firstName(),
+            'surname' => fake()->lastName() . ' ' . fake()->lastName(),
             'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
             'phone' => fake()->phoneNumber(),
@@ -43,12 +43,17 @@ class UserFactory extends Factory {
      * Indicate that the model has administrator privileges.
      */
     public function admin(): static {
-        return $this->afterCreating(function (User $user) {
-            $adminRole = Role::firstOrCreate(
-                ['slug' => Role::ADMIN_SLUG],
-                ['name' => Role::ADMIN_NAME, 'type' => 'system'],
-            );
-            $user->roles()->syncWithoutDetaching([$adminRole->id]);
+        return $this->withRole(Role::ADMIN_NAME, 'system');
+    }
+
+    /**
+     * Assign a specific role to the created user.
+     */
+    public function withRole(string $roleName, string $type = 'colla'): static {
+        return $this->afterCreating(function (User $user) use ($roleName, $type) {
+            $slug = Role::isAdminIdentifier($roleName) ? Role::ADMIN_SLUG : Str::slug($roleName);
+            $role = Role::firstOrCreate(['slug' => $slug], ['name' => $roleName, 'type' => $type]);
+            $user->roles()->syncWithoutDetaching([$role->id]);
         });
     }
 

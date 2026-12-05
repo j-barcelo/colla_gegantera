@@ -1,0 +1,19 @@
+{
+  "$schema": "vendor/infection/infection/resources/schema.json",
+  "source": {
+    "directories": [
+      "app/Services",
+      "app/Policies",
+      "app/Support"
+    ]
+  },
+  "logs": {
+    "text": "storage/logs/infection.log",
+    "summary": "storage/logs/infection-summary.log",
+    "html": "storage/logs/infection.html"
+  },
+  "mutators": {
+    "@default": true
+  },
+  "testFramework": "phpunit"
+}

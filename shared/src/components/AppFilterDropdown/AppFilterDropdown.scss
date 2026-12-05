@@ -1,0 +1,88 @@
+@use '../../../styles/2-tools/functions' as *;
+@use '../../../styles/2-tools/mixins' as *;
+
+.c-filter-dropdown {
+  --dropdown-trigger-color: var(--cl-dark);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+
+  &--dark {
+    --dropdown-trigger-color: var(--cl-light);
+  }
+
+  &__trigger {
+    display: inline-flex;
+    gap: to-rem(10);
+    align-items: center;
+    padding: 0;
+
+    @include font('text-sm');
+
+    font-weight: var(--fw-regular);
+    color: var(--dropdown-trigger-color);
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: to-rem(24);
+    height: to-rem(24);
+  }
+
+  &__label {
+    color: var(--dropdown-trigger-color);
+  }
+
+  &__menu {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: 20;
+    box-sizing: border-box;
+    min-width: to-rem(210);
+    padding-block: to-rem(10);
+    padding-inline: 0;
+    margin-block-start: to-rem(8);
+    overflow: hidden;
+    list-style: none;
+    background-color: var(--cl-light);
+    border: to-rem(1) solid var(--cl-border-light);
+    border-radius: to-rem(12);
+    box-shadow: 0 to-rem(10) to-rem(20) rgb(0 0 0 / 10%);
+  }
+
+  &__item {
+    padding: 0;
+
+    &--active .c-filter-dropdown__option {
+      font-weight: var(--fw-bold);
+      color: var(--cl-primary);
+    }
+  }
+
+  &__option {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding-block: to-rem(12);
+    padding-inline: to-rem(24);
+
+    @include font('text-sm');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-dark);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+
+    &:hover {
+      background-color: var(--cl-surface-muted);
+    }
+  }
+}

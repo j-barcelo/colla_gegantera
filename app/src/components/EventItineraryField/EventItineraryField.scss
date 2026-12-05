@@ -1,0 +1,123 @@
+@use '@shared/styles' as *;
+
+.c-event-itinerary-field {
+  display: flex;
+  flex-direction: column;
+  gap: to-rem(16);
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(10);
+  }
+
+  &__card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(8);
+    min-width: 0;
+    max-width: 100%;
+    padding: to-rem(12);
+    background-color: var(--cl-light);
+    border: to-rem(1) solid var(--cl-primary);
+    border-radius: to-rem(8);
+
+    &--error {
+      border-color: var(--cl-danger);
+      border-left: to-rem(8) solid var(--cl-danger);
+    }
+  }
+
+  &__error {
+    display: block;
+
+    @include font('small');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-danger);
+  }
+
+  &__row {
+    display: flex;
+    gap: to-rem(8);
+    align-items: center;
+  }
+
+  &__input-wrap {
+    display: flex;
+    flex: 1;
+    gap: to-rem(6);
+    align-items: center;
+    min-width: 0;
+    border-bottom: to-rem(1) solid var(--cl-border-light);
+
+    &--no-border {
+      border-bottom: none;
+    }
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: to-rem(18);
+    height: to-rem(18);
+    color: var(--cl-text-subtle);
+  }
+
+  &__input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: to-rem(6) 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-primary);
+    outline: none;
+    background: transparent;
+    border: none;
+
+    &::placeholder {
+      color: var(--cl-text-subtle);
+    }
+  }
+
+  &__required {
+    flex-shrink: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-text-subtle);
+  }
+
+  &__remove-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(28);
+    height: to-rem(28);
+    padding: 0;
+    color: var(--cl-primary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+
+    ion-icon {
+      width: to-rem(26);
+      height: to-rem(26);
+    }
+  }
+
+  &__add-btn {
+    align-self: flex-start;
+    padding: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-primary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+  }
+}

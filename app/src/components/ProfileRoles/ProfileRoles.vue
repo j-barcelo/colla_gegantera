@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { materialPaths } from '@shared';
+import { IonIcon } from '@ionic/vue';
+import { iconEdit } from '@shared';
 import type { User, UserRole } from '@shared/types/auth';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   user?: User | null;
   editable?: boolean;
 }
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   user: null,
@@ -34,18 +38,17 @@ const assignedRoles = computed<string[]>(() => {
 <template>
   <section class="c-profile-roles" aria-labelledby="roles-heading">
     <div class="c-profile-roles__header">
-      <h2 id="roles-heading" class="c-profile-roles__title">Rols i permisos</h2>
+      <h2 id="roles-heading" class="c-profile-roles__title">{{ t('profile.roles.title') }}</h2>
 
       <button
         v-if="editable"
         type="button"
         class="c-profile-roles__edit-btn"
-        aria-label="Modificar rols"
+        data-testid="edit-roles-btn"
+        :aria-label="t('profile.roles.editAriaLabel')"
         @click="emit('edit')"
       >
-        <svg class="c-profile-roles__edit-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="materialPaths.edit" />
-        </svg>
+        <ion-icon class="c-profile-roles__edit-icon" :icon="iconEdit" aria-hidden="true" />
       </button>
     </div>
 
@@ -54,7 +57,7 @@ const assignedRoles = computed<string[]>(() => {
         {{ role }}
       </li>
     </ul>
-    <p v-else class="c-profile-roles__empty">Sense rols assignats</p>
+    <p v-else class="c-profile-roles__empty">{{ t('profile.roles.noRoles') }}</p>
   </section>
 </template>
 

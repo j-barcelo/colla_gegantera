@@ -32,12 +32,22 @@ import '@ionic/vue/css/text-transformation.css';
 import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
+import { getApiBaseUrl, useBranding } from '@shared';
 import '@shared/styles/index.scss';
+import { i18n } from './i18n';
+import { isGenericCollaMode } from './services/collas';
 import { initAppStorage } from './services/storage';
+import { syncRouteSystemBars } from './services/systemBars';
 import './theme/variables.css';
 
-const app = createApp(App).use(IonicVue).use(router);
+const app = createApp(App).use(IonicVue).use(router).use(i18n);
 
 await initAppStorage();
+const { hydrateBranding, fetchBranding } = useBranding();
+hydrateBranding();
+if (!isGenericCollaMode() || Boolean(getApiBaseUrl())) {
+  void fetchBranding();
+}
 await router.isReady();
+void syncRouteSystemBars(router.currentRoute.value.path);
 app.mount('#app');

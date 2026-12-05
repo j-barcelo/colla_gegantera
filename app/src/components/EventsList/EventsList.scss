@@ -3,8 +3,26 @@
 .c-events-list {
   display: flex;
   flex-direction: column;
-  gap: to-rem(36);
-  padding: to-rem(24) to-rem(20) to-rem(48);
+  gap: to-rem(46);
+  padding: to-rem(30) to-rem(20) to-rem(96);
   color: var(--cl-light);
   background-color: var(--cl-primary);
+
+  &__status {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(16);
+    align-items: center;
+    padding-block: to-rem(32);
+    margin: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-light);
+    text-align: center;
+  }
+
+  &__message {
+    margin: 0;
+  }
 }

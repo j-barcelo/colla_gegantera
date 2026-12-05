@@ -1,5 +1,11 @@
 export type UserRole = 'admin' | 'member';
 
+export interface RoleOption {
+  name: string;
+  slug: string;
+  is_admin: boolean;
+}
+
 export interface User {
   id: number | string;
   name: string;

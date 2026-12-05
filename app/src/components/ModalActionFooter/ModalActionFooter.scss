@@ -1,0 +1,64 @@
+@use '@shared/styles' as *;
+
+.c-modal-action-footer {
+  --footer-bg: var(--cl-primary);
+
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  width: 100%;
+  padding-block-start: to-rem(24);
+  margin-block-start: auto;
+  background-color: var(--footer-bg);
+
+  &--dark {
+    --footer-bg: var(--cl-dark);
+  }
+
+  &__cancel-btn {
+    flex: 1;
+    min-height: to-rem(48);
+    padding: to-rem(10) to-rem(16);
+
+    @include font('text-sm', 1.2);
+
+    color: var(--cl-light);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 65%;
+    }
+  }
+
+  &__submit-btn {
+    display: inline-flex;
+    flex: 1;
+    gap: to-rem(8);
+    align-items: center;
+    justify-content: center;
+    min-height: to-rem(48);
+    padding: to-rem(10) to-rem(16);
+
+    @include font('text-sm', 1.2);
+
+    color: var(--footer-bg);
+    cursor: pointer;
+    background-color: var(--cl-light);
+    border: none;
+    border-start-start-radius: to-rem(8);
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 65%;
+    }
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(32);
+      height: to-rem(32);
+    }
+  }
+}

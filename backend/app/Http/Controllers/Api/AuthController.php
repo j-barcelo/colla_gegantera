@@ -12,11 +12,10 @@ use App\Http\Requests\Api\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AvatarService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller {
@@ -26,9 +25,7 @@ class AuthController extends Controller {
     public function register(RegisterRequest $request): JsonResponse {
         $validated = $request->validated();
 
-        $user = User::where('email', $validated['email'])
-            ->where('status', UserStatus::Pending)
-            ->firstOrFail();
+        $user = User::where('email', $validated['email'])->where('status', UserStatus::Pending)->firstOrFail();
 
         $user->update([
             'name' => $validated['name'],
@@ -85,7 +82,7 @@ class AuthController extends Controller {
     public function logout(Request $request): JsonResponse {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Logged out successfully']);
+        return response()->json(['message' => __('auth.logged_out')]);
     }
 
     /**
@@ -111,22 +108,15 @@ class AuthController extends Controller {
     public function updatePassword(UpdatePasswordRequest $request): JsonResponse {
         $request->user()->update(['password' => $request->validated()['password']]);
 
-        return response()->json(['message' => 'Password updated successfully']);
+        return response()->json(['message' => __('auth.password_updated')]);
     }
 
     /**
      * Update the authenticated user avatar image.
      */
-    public function updateAvatar(UpdateAvatarRequest $request): JsonResponse {
-        $user = $request->user();
+    public function updateAvatar(UpdateAvatarRequest $request, AvatarService $avatarService): JsonResponse {
+        $updated = $avatarService->replaceAvatar($request->user(), $request->file('avatar'));
 
-        if ($user->avatar && str_starts_with($user->avatar, '/storage/avatars/')) {
-            Storage::disk('public')->delete(Str::after($user->avatar, '/storage/'));
-        }
-
-        $path = $request->file('avatar')->store('avatars', 'public');
-        $user->update(['avatar' => '/storage/' . $path]);
-
-        return response()->json(['user' => new UserResource($user->fresh())]);
+        return response()->json(['user' => new UserResource($updated)]);
     }
 }

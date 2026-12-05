@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { materialPaths, resolveStorageUrl } from '@shared';
+import { pickSingleImage } from '@/services/imagePicker';
+import { IonIcon } from '@ionic/vue';
+import { iconEdit, resolveStorageUrl, sharedCa, useNotification } from '@shared';
 import defaultAvatar from '@shared/assets/images/default-avatar.svg';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   src?: string | null;
@@ -11,33 +14,37 @@ interface Props {
   disabled?: boolean;
 }
 
+const { t } = useI18n();
+const { notify } = useNotification();
+
 const props = withDefaults(defineProps<Props>(), {
   src: null,
-  alt: 'Fotografia de perfil',
+  alt: '',
   size: 'xl',
   editable: false,
   disabled: false,
 });
 
+const resolvedAlt = computed(() => props.alt || t('profile.header.defaultAvatarAlt'));
+
 const emit = defineEmits<{
   selectFile: [file: File];
 }>();
 
-const fileInputRef = ref<HTMLInputElement | null>(null);
-
 const resolvedSrc = computed(() => resolveStorageUrl(props.src) || defaultAvatar);
 
-const openFilePicker = (): void => {
+const openFilePicker = async (): Promise<void> => {
   if (props.disabled) return;
-  fileInputRef.value?.click();
-};
 
-const onFileChange = (event: Event): void => {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = '';
-
-  if (file) emit('selectFile', file);
+  try {
+    const file = await pickSingleImage('avatar');
+    if (file) emit('selectFile', file);
+  } catch (err: unknown) {
+    notify({
+      variant: 'danger',
+      message: err instanceof Error ? err.message : sharedCa.feedback.imageLoadError,
+    });
+  }
 };
 
 defineExpose({
@@ -47,28 +54,18 @@ defineExpose({
 
 <template>
   <div class="c-user-avatar" :class="`c-user-avatar--${size}`">
-    <img :src="resolvedSrc" :alt="alt" class="c-user-avatar__img" />
+    <img :src="resolvedSrc" :alt="resolvedAlt" class="c-user-avatar__img" />
 
     <template v-if="editable">
-      <input
-        ref="fileInputRef"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        class="u-visually-hidden"
-        aria-label="Seleccionar fotografia de perfil"
-        :disabled="disabled"
-        @change="onFileChange"
-      />
       <button
         type="button"
         class="c-user-avatar__edit-badge"
-        aria-label="Canviar la fotografia de perfil"
+        data-testid="edit-avatar-badge"
+        :aria-label="t('profile.header.changeAvatarAriaLabel')"
         :disabled="disabled"
         @click="openFilePicker"
       >
-        <svg class="c-user-avatar__edit-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="materialPaths.edit" />
-        </svg>
+        <ion-icon class="c-user-avatar__edit-icon" :icon="iconEdit" aria-hidden="true" />
       </button>
     </template>
   </div>

@@ -1,14 +1,48 @@
 <script setup lang="ts">
+import AttendanceConfirmModal from '@/components/AttendanceConfirmModal/AttendanceConfirmModal.vue';
+import CreateEventModal from '@/components/CreateEventModal/CreateEventModal.vue';
+import EventDetailModal from '@/components/EventDetailModal/EventDetailModal.vue';
 import EventsList from '@/components/EventsList/EventsList.vue';
 import { slideFromLeftTransition } from '@/utils/pageTransitions';
-import { createGesture, IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/vue';
-import { iconCalendar, iconFilterList, iconNotifications, iconVerifiedUser } from '@shared';
-import { useAuth } from '@shared/composables/useAuth';
+import {
+  alertController,
+  createGesture,
+  IonContent,
+  IonIcon,
+  IonPage,
+  onIonViewWillEnter,
+  useIonRouter,
+} from '@ionic/vue';
+import {
+  ApiError,
+  AppFilterDropdown,
+  applyOptimisticAttendance,
+  iconAdd,
+  iconAdminPanelSettings,
+  iconCalendar,
+  iconClose,
+  iconNotifications,
+  useAuth,
+  useEvents,
+  useNotification,
+  type AttendanceStatus,
+  type CreateEventPayload,
+  type EventItem,
+  type EventType,
+  type EventTypeFilter,
+  type UpdateEventPayload,
+} from '@shared';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const ionRouter = useIonRouter();
 const { isAdmin } = useAuth();
+const { events, isLoading, error, fetchEvents, fetchEvent, createEvent, updateEvent, deleteEvent, updateAttendance } =
+  useEvents();
+const { notify } = useNotification();
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
+const contentRef = ref<InstanceType<typeof IonContent> | null>(null);
 
 let swipeGesture: ReturnType<typeof createGesture> | null = null;
 
@@ -18,25 +52,285 @@ const goToAdmin = () => {
   }
 };
 
-const activeFilter = ref<'all' | 'confirmed' | 'pending'>('all');
-const showFilterMenu = ref(false);
+const activeFilter = ref<EventTypeFilter>('all');
+const isTopHeaderHidden = ref(false);
+const selectedEvent = ref<EventItem | null>(null);
+const isDetailOpen = ref(false);
+const confirmingEvent = ref<EventItem | null>(null);
+const confirmStep = ref<'confirm' | 'success'>('confirm');
+const isConfirmModalOpen = ref(false);
+const isSubmittingConfirm = ref(false);
+const CREATE_EVENT_TYPES: readonly EventType[] = ['assaig', 'trobada', 'reunio'];
 
-const filterOptions = [
-  { id: 'all' as const, label: 'Veure tot' },
-  { id: 'confirmed' as const, label: 'Només confirmats' },
-  { id: 'pending' as const, label: 'Pendents de confirmació' },
-];
+const isCreateMenuOpen = ref(false);
+const selectedCreateType = ref<EventType>('trobada');
+const editingEvent = ref<EventItem | null>(null);
+const isCreateModalOpen = ref(false);
+const isSavingEvent = ref(false);
+const createEventError = ref('');
 
-const activeFilterLabel = computed(() => {
-  return filterOptions.find((f) => f.id === activeFilter.value)?.label ?? 'Veure tot';
-});
-
-const selectFilter = (id: 'all' | 'confirmed' | 'pending') => {
-  activeFilter.value = id;
-  showFilterMenu.value = false;
+const toggleCreateMenu = (): void => {
+  isCreateMenuOpen.value = !isCreateMenuOpen.value;
 };
 
+const closeCreateMenu = (): void => {
+  isCreateMenuOpen.value = false;
+};
+
+const selectCreateType = (type: EventType): void => {
+  editingEvent.value = null;
+  selectedCreateType.value = type;
+  isCreateMenuOpen.value = false;
+  createEventError.value = '';
+  isCreateModalOpen.value = true;
+};
+
+const closeCreateModal = (): void => {
+  isCreateModalOpen.value = false;
+  editingEvent.value = null;
+  createEventError.value = '';
+};
+
+const handleEditEvent = async (event: EventItem): Promise<void> => {
+  editingEvent.value = event;
+  selectedCreateType.value = event.type;
+  createEventError.value = '';
+  isCreateModalOpen.value = true;
+  await nextTick();
+  isDetailOpen.value = false;
+};
+
+const handleDeleteEvent = async (event: EventItem): Promise<void> => {
+  const alert = await alertController.create({
+    header: t('events.detailModal.deleteConfirmHeader'),
+    message: t('events.detailModal.deleteConfirmMessage', { title: event.title }),
+    buttons: [
+      { text: t('common.cancel'), role: 'cancel' },
+      {
+        text: t('common.delete'),
+        role: 'destructive',
+        handler: async () => {
+          try {
+            await deleteEvent(event.id);
+            closeEventDetail();
+            notify({
+              variant: 'primary',
+              message: t('events.detailModal.deleteSuccess'),
+            });
+          } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : t('events.detailModal.deleteError');
+            notify({
+              variant: 'danger',
+              message,
+            });
+          }
+        },
+      },
+    ],
+  });
+
+  await alert.present();
+};
+
+const handleSaveEvent = async (payload: CreateEventPayload | UpdateEventPayload): Promise<void> => {
+  isSavingEvent.value = true;
+  createEventError.value = '';
+  const targetEvent = editingEvent.value;
+  const fallbackErrorKey = targetEvent ? 'events.createModal.updateError' : 'events.createModal.createError';
+
+  try {
+    if (targetEvent) {
+      const updated = await updateEvent(targetEvent.id, payload as UpdateEventPayload);
+      if (selectedEvent.value?.id === updated.id) {
+        selectedEvent.value = updated;
+      }
+      isCreateModalOpen.value = false;
+      editingEvent.value = null;
+      notify({
+        variant: 'primary',
+        message: t('events.createModal.updateSuccess'),
+      });
+    } else {
+      await createEvent(payload);
+      isCreateModalOpen.value = false;
+      notify({
+        variant: 'primary',
+        message: t('events.createModal.createSuccess'),
+      });
+    }
+  } catch (err: unknown) {
+    if (err instanceof ApiError && err.errors) {
+      const firstError = Object.values(err.errors)[0]?.[0];
+      createEventError.value = firstError || err.message || t(fallbackErrorKey);
+    } else {
+      createEventError.value = err instanceof Error ? err.message : t(fallbackErrorKey);
+    }
+  } finally {
+    isSavingEvent.value = false;
+  }
+};
+
+const SCROLL_HIDE_THRESHOLD = 24;
+const SCROLL_DELTA_THRESHOLD = 6;
+const SCROLL_TOGGLE_COOLDOWN_MS = 320;
+let lastScrollTop = 0;
+let lastHeaderToggleAt = 0;
+
+const handleContentScroll = (event: CustomEvent<{ scrollTop?: number; deltaY?: number }>): void => {
+  const scrollTop = event.detail?.scrollTop ?? 0;
+  const deltaY = event.detail?.deltaY ?? scrollTop - lastScrollTop;
+  lastScrollTop = scrollTop;
+
+  if (scrollTop <= 8) {
+    isTopHeaderHidden.value = false;
+    return;
+  }
+
+  const now = Date.now();
+  if (now - lastHeaderToggleAt < SCROLL_TOGGLE_COOLDOWN_MS) return;
+
+  if (deltaY > SCROLL_DELTA_THRESHOLD && scrollTop > SCROLL_HIDE_THRESHOLD && !isTopHeaderHidden.value) {
+    isTopHeaderHidden.value = true;
+    lastHeaderToggleAt = now;
+    return;
+  }
+
+  if (deltaY < -SCROLL_DELTA_THRESHOLD && isTopHeaderHidden.value) {
+    isTopHeaderHidden.value = false;
+    lastHeaderToggleAt = now;
+  }
+};
+
+const currentDayNumber = computed(() => String(new Date().getDate()).padStart(2, '0'));
+
+const filterOptions = computed(() => [
+  { id: 'assaig' as const, label: t('home.filters.assaig') },
+  { id: 'trobada' as const, label: t('home.filters.trobada') },
+  { id: 'reunio' as const, label: t('home.filters.reunio') },
+  { id: 'all' as const, label: t('home.filters.all') },
+]);
+
+const loadEvents = async (): Promise<void> => {
+  try {
+    const typeFilter = activeFilter.value === 'all' ? undefined : activeFilter.value;
+    await fetchEvents('all', typeFilter);
+  } catch {
+    // Error state is handled reactively by useEvents
+  }
+};
+
+const resetScrollHeader = (): void => {
+  isTopHeaderHidden.value = false;
+  lastScrollTop = 0;
+  lastHeaderToggleAt = 0;
+};
+
+const handleFilterChange = async (): Promise<void> => {
+  resetScrollHeader();
+  const el = (contentRef.value as unknown as { $el?: { scrollToTop?: (duration?: number) => Promise<void> } })?.$el;
+  void el?.scrollToTop?.(0);
+  await loadEvents();
+};
+
+const openEventDetail = async (event: EventItem): Promise<void> => {
+  selectedEvent.value = event;
+  isDetailOpen.value = true;
+
+  try {
+    const detailed = await fetchEvent(event.id);
+    if (selectedEvent.value?.id === event.id) {
+      selectedEvent.value = detailed;
+    }
+  } catch {
+    // Keep summary event visible if background detail refresh fails
+  }
+};
+
+const closeEventDetail = (): void => {
+  isDetailOpen.value = false;
+  selectedEvent.value = null;
+};
+
+const closeConfirmModal = (): void => {
+  isConfirmModalOpen.value = false;
+  confirmingEvent.value = null;
+  confirmStep.value = 'confirm';
+  isSubmittingConfirm.value = false;
+};
+
+const handleConfirmAttendance = async (event: EventItem, companionsCount: number): Promise<void> => {
+  isSubmittingConfirm.value = true;
+
+  try {
+    const updated = await updateAttendance(event.id, {
+      status: 'confirmed',
+      companions_count: companionsCount,
+    });
+
+    if (selectedEvent.value?.id === updated.id) {
+      selectedEvent.value = updated;
+    }
+
+    confirmingEvent.value = updated;
+    confirmStep.value = 'success';
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : t('events.attendanceUpdateError');
+    notify({
+      variant: 'danger',
+      message,
+    });
+  } finally {
+    isSubmittingConfirm.value = false;
+  }
+};
+
+const handleUpdateStatus = async (event: EventItem, status: AttendanceStatus): Promise<void> => {
+  if (status === 'confirmed') {
+    confirmingEvent.value = event;
+    confirmStep.value = 'confirm';
+    isConfirmModalOpen.value = true;
+    return;
+  }
+
+  const previousSelected = selectedEvent.value?.id === event.id ? selectedEvent.value : null;
+
+  if (selectedEvent.value?.id === event.id) {
+    selectedEvent.value = applyOptimisticAttendance(selectedEvent.value, status);
+  }
+
+  try {
+    const updated = await updateAttendance(event.id, { status });
+
+    if (selectedEvent.value?.id === updated.id) {
+      selectedEvent.value = updated;
+    }
+  } catch (err: unknown) {
+    if (previousSelected && selectedEvent.value?.id === event.id) {
+      selectedEvent.value = previousSelected;
+    }
+
+    const message = err instanceof Error ? err.message : t('events.attendanceUpdateError');
+    notify({
+      variant: 'danger',
+      message,
+    });
+  }
+};
+
+const handleCopyAttendees = (): void => {
+  notify({
+    variant: 'primary',
+    message: t('events.attendeesCopied'),
+  });
+};
+
+onIonViewWillEnter(async () => {
+  resetScrollHeader();
+  await loadEvents();
+});
+
 onMounted(async () => {
+  await loadEvents();
   await nextTick();
   const pageEl = (pageRef.value as unknown as { $el?: HTMLElement })?.$el ?? (pageRef.value as unknown as HTMLElement);
   if (pageEl) {
@@ -64,63 +358,146 @@ onUnmounted(() => {
 
 <template>
   <ion-page ref="pageRef" class="c-home-page">
-    <header class="c-home-page__header">
-      <div class="c-home-page__main">
-        <h1 class="c-home-page__title">Confirmar assistència</h1>
+    <header class="c-home-page__header" :class="{ 'c-home-page__header--compact': isTopHeaderHidden }">
+      <div class="c-home-page__top" :class="{ 'c-home-page__top--hidden': isTopHeaderHidden }">
+        <div class="c-home-page__top-inner" :class="{ 'c-home-page__top-inner--hidden': isTopHeaderHidden }">
+          <div class="c-home-page__actions">
+            <button
+              v-if="isAdmin"
+              type="button"
+              class="c-home-page__admin-btn"
+              :aria-label="t('home.adminPanelAriaLabel')"
+              @click="goToAdmin"
+            >
+              <ion-icon :icon="iconAdminPanelSettings" aria-hidden="true" />
+            </button>
 
-        <div class="c-home-page__actions">
-          <button
-            v-if="isAdmin"
-            type="button"
-            class="c-home-page__admin-btn"
-            aria-label="Panell d'administració"
-            @click="goToAdmin"
-          >
-            <ion-icon :icon="iconVerifiedUser" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              class="c-home-page__bell-btn"
+              :aria-label="t('home.notificationsAriaLabel', { count: 1 })"
+            >
+              <ion-icon :icon="iconNotifications" aria-hidden="true" />
+              <span class="c-home-page__bell-badge" aria-hidden="true">1</span>
+            </button>
+          </div>
 
-          <button type="button" class="c-home-page__bell-btn" aria-label="Veure avisos i comunicats (1 nou)">
-            <ion-icon :icon="iconNotifications" aria-hidden="true" />
-            <span class="c-home-page__bell-badge" aria-hidden="true">1</span>
-          </button>
+          <h1 class="c-home-page__title">{{ t('home.title') }}</h1>
         </div>
       </div>
 
       <div class="c-home-page__sub-bar">
-        <button
-          type="button"
-          class="c-home-page__filter-btn"
-          :aria-expanded="showFilterMenu"
-          aria-haspopup="listbox"
-          @click="showFilterMenu = !showFilterMenu"
-        >
-          <ion-icon :icon="iconFilterList" aria-hidden="true" />
-          <span>{{ activeFilterLabel }}</span>
-        </button>
+        <AppFilterDropdown
+          v-model="activeFilter"
+          :options="filterOptions"
+          :fallback-label="t('home.filters.all')"
+          @update:model-value="handleFilterChange"
+        />
 
-        <button type="button" class="c-home-page__toggle-btn" aria-label="Vista de calendari">
+        <button type="button" class="c-home-page__toggle-btn" :aria-label="t('home.calendarViewAriaLabel')">
           <ion-icon :icon="iconCalendar" aria-hidden="true" />
-          <span class="c-home-page__cal-num" aria-hidden="true">04</span>
+          <span class="c-home-page__cal-num" aria-hidden="true">{{ currentDayNumber }}</span>
         </button>
-
-        <ul v-if="showFilterMenu" class="c-home-page__menu">
-          <li
-            v-for="f in filterOptions"
-            :key="f.id"
-            class="c-home-page__menu-item"
-            :class="{ 'c-home-page__menu-item--active': activeFilter === f.id }"
-          >
-            <button type="button" class="c-home-page__menu-btn" @click="selectFilter(f.id)">
-              {{ f.label }}
-            </button>
-          </li>
-        </ul>
       </div>
     </header>
 
-    <ion-content :fullscreen="true" class="c-home-page__content">
-      <EventsList />
+    <ion-content
+      ref="contentRef"
+      :fullscreen="true"
+      :scroll-events="true"
+      class="c-home-page__content"
+      @ion-scroll="handleContentScroll"
+    >
+      <EventsList
+        :items="events"
+        :is-loading="isLoading"
+        :error="error"
+        @retry="loadEvents"
+        @select-event="openEventDetail"
+        @details-event="openEventDetail"
+        @update-status="handleUpdateStatus"
+      />
+
+      <div
+        v-if="isAdmin && isCreateMenuOpen"
+        slot="fixed"
+        class="c-home-page__fab-backdrop"
+        data-testid="create-event-backdrop"
+        @click="closeCreateMenu"
+      />
+
+      <div v-if="isAdmin" slot="fixed" class="c-home-page__fab-container">
+        <Transition
+          enter-active-class="c-home-page__fab-menu--animating"
+          leave-active-class="c-home-page__fab-menu--animating"
+          enter-from-class="c-home-page__fab-menu--hidden"
+          leave-to-class="c-home-page__fab-menu--hidden"
+        >
+          <div
+            v-if="isCreateMenuOpen"
+            class="c-home-page__fab-menu"
+            role="menu"
+            data-testid="create-event-menu"
+            :aria-label="t('home.createEventMenuAriaLabel')"
+          >
+            <button
+              v-for="eventType in CREATE_EVENT_TYPES"
+              :key="eventType"
+              type="button"
+              role="menuitem"
+              class="c-home-page__fab-option"
+              :data-testid="`create-event-option-${eventType}`"
+              @click="selectCreateType(eventType)"
+            >
+              <ion-icon :icon="iconAdd" aria-hidden="true" />
+              <span>{{ t(`events.createModal.types.${eventType}.title`) }}</span>
+            </button>
+          </div>
+        </Transition>
+
+        <button
+          type="button"
+          class="c-home-page__fab"
+          data-testid="create-event-fab"
+          :aria-expanded="isCreateMenuOpen"
+          :aria-label="t('home.createEventAriaLabel')"
+          @click="toggleCreateMenu"
+        >
+          <ion-icon :icon="isCreateMenuOpen ? iconClose : iconAdd" aria-hidden="true" />
+        </button>
+      </div>
     </ion-content>
+
+    <EventDetailModal
+      :is-open="isDetailOpen"
+      :event="selectedEvent"
+      :can-manage="isAdmin"
+      @close="closeEventDetail"
+      @edit="handleEditEvent"
+      @delete="handleDeleteEvent"
+      @update-status="handleUpdateStatus"
+      @copy-attendees="handleCopyAttendees"
+    />
+
+    <AttendanceConfirmModal
+      :is-open="isConfirmModalOpen"
+      :event="confirmingEvent"
+      :step="confirmStep"
+      :is-submitting="isSubmittingConfirm"
+      @close="closeConfirmModal"
+      @confirm="handleConfirmAttendance"
+      @copy-attendees="handleCopyAttendees"
+    />
+
+    <CreateEventModal
+      :is-open="isCreateModalOpen"
+      :initial-type="selectedCreateType"
+      :event="editingEvent"
+      :is-saving="isSavingEvent"
+      :error-message="createEventError"
+      @close="closeCreateModal"
+      @submit="handleSaveEvent"
+    />
   </ion-page>
 </template>
 

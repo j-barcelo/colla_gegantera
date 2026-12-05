@@ -10,8 +10,8 @@
   border-radius: 50%;
 
   &--sm {
-    width: to-rem(26);
-    height: to-rem(26);
+    width: to-rem(30);
+    height: to-rem(30);
   }
 
   &--md {
@@ -39,8 +39,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: to-rem(44);
-    height: to-rem(44);
+    width: to-rem(40);
+    height: to-rem(40);
     padding: 0;
     color: var(--cl-light);
     cursor: pointer;

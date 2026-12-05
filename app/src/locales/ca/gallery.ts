@@ -1,0 +1,22 @@
+export const gallery = {
+  title: 'Galeria',
+  uploadAriaLabel: 'Pujar imatges a la galeria',
+  uploadSuccess: 'Imatge pujada correctament.',
+  uploadMultipleSuccess: '{count} imatges pujades correctament.',
+  uploadError: "No s'ha pogut pujar la imatge.",
+  loadError: 'Error al carregar la galeria.',
+  filterAriaLabel: 'Filtrar imatges per any',
+  counterSuffix: 'imatges',
+  emptyState: 'Encara no hi ha imatges a la galeria.',
+  emptyFilterState: 'No hi ha imatges per a aquest any.',
+  mediaAlt: 'Imatge de la colla ({date})',
+  previewCloseAriaLabel: 'Tancar visualització',
+  previewActionsAriaLabel: 'Accions de la imatge',
+  deleteConfirmHeader: 'Eliminar imatge',
+  deleteConfirmMessage: 'Segur que vols eliminar aquesta imatge? Aquesta acció no es pot desfer.',
+  deleteSuccess: 'Imatge eliminada correctament.',
+  deleteError: "No s'ha pogut eliminar la imatge.",
+  filters: {
+    all: 'Veure tot',
+  },
+} as const;

@@ -34,6 +34,9 @@ class InstallRequest extends FormRequest {
             'admin_surname' => ['nullable', 'string', 'max:255'],
             'admin_email' => ['required', 'string', 'email', 'max:255'],
             'admin_password' => ['required', 'string', 'min:8', 'confirmed'],
+            'colla_name' => ['required', 'string', 'max:120'],
+            'primary_color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'colla_logo' => ['nullable', 'image', 'mimes:webp,jpg,jpeg,png', 'max:5120'],
         ];
     }
 }

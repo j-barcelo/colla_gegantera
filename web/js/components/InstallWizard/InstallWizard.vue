@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { AppAlert, AppButton, AppInput, useForm, VALIDATION_MESSAGES, validators } from '@shared';
+import {
+  AppAlert,
+  AppButton,
+  AppFileInput,
+  AppInput,
+  BRANDING_COLOR_PRESETS,
+  DEFAULT_BRANDING,
+  isValidHexColor,
+  useForm,
+  VALIDATION_MESSAGES,
+  validators,
+} from '@shared';
 import logoCollaUrl from '@shared/assets/images/logo-colla.svg';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 interface Props {
   action: string;
@@ -15,9 +26,20 @@ const props = withDefaults(defineProps<Props>(), {
   initialErrors: () => ({}),
 });
 
-const step = ref<1 | 2>(1);
+const DEFAULT_COLLA_NAME = DEFAULT_BRANDING.colla_name;
+const DEFAULT_PRIMARY_COLOR = DEFAULT_BRANDING.primary_color;
+const PRIMARY_COLOR_PRESETS = BRANDING_COLOR_PRESETS;
+
+const STEP_LABELS: Record<1 | 2 | 3, string> = {
+  1: 'Base de dades',
+  2: 'Compte administrador',
+  3: 'Personalització de la colla',
+};
+
+const step = ref<1 | 2 | 3>(1);
 const isSubmitting = ref(false);
 const formRef = ref<HTMLFormElement | null>(null);
+const logoInputRef = ref<InstanceType<typeof AppFileInput> | null>(null);
 
 const dbConnection = ref(props.initialOld.db_connection || 'sqlite');
 const dbHost = ref(props.initialOld.db_host || '127.0.0.1');
@@ -32,7 +54,16 @@ const adminEmail = ref(props.initialOld.admin_email || '');
 const adminPassword = ref('');
 const adminPasswordConfirmation = ref('');
 
+const collaName = ref(props.initialOld.colla_name || DEFAULT_COLLA_NAME);
+const primaryColor = ref(props.initialOld.primary_color || DEFAULT_PRIMARY_COLOR);
+const logoPreviewUrl = ref('');
+const selectedLogoName = ref('');
+const logoError = ref('');
+
 const requiresServer = computed(() => dbConnection.value === 'mysql' || dbConnection.value === 'pgsql');
+const normalizedPickerColor = computed(() =>
+  isValidHexColor(primaryColor.value) ? primaryColor.value.trim().toLowerCase() : DEFAULT_PRIMARY_COLOR,
+);
 
 const {
   errors: step1Errors,
@@ -49,13 +80,78 @@ const {
   validateFieldIfTouched: validateStep2FieldIfTouched,
 } = useForm(['admin_name', 'admin_surname', 'admin_email', 'admin_password', 'admin_password_confirmation'] as const);
 
-const activeGeneralError = computed(() => step1GeneralError.value || step2GeneralError.value);
+const {
+  errors: step3Errors,
+  generalError: step3GeneralError,
+  registerInput: registerStep3Input,
+  validate: validateStep3,
+} = useForm(['colla_name', 'primary_color'] as const);
+
+const activeGeneralError = computed(
+  () => step1GeneralError.value || step2GeneralError.value || step3GeneralError.value,
+);
 
 const validateRequired = validators.required();
 const validateName = validators.required(VALIDATION_MESSAGES.nameRequired);
 const validateEmail = validators.email(VALIDATION_MESSAGES.emailRequired);
 const validatePassword = validators.password();
 const validateConfirmation = validators.passwordConfirmation(() => adminPassword.value);
+const validateCollaName = validators.required(VALIDATION_MESSAGES.collaNameRequired);
+const validatePrimaryColor = validators.hexColor(VALIDATION_MESSAGES.required, VALIDATION_MESSAGES.hexColorInvalid);
+const validateLogoFile = validators.posterFile();
+
+const applyPrimaryColorPreview = (colorValue: string): void => {
+  if (typeof document === 'undefined') return;
+  const trimmed = colorValue.trim().toLowerCase();
+  if (isValidHexColor(trimmed)) {
+    document.documentElement.style.setProperty('--cl-primary', trimmed);
+  }
+};
+
+watch(
+  primaryColor,
+  (nextColor) => {
+    applyPrimaryColorPreview(nextColor);
+  },
+  { immediate: true },
+);
+
+const selectColorPreset = (hex: string): void => {
+  primaryColor.value = hex;
+  step3Errors.primary_color = '';
+};
+
+const onColorPickerInput = (event: Event): void => {
+  const target = event.target as HTMLInputElement;
+  primaryColor.value = target.value.toLowerCase();
+  step3Errors.primary_color = '';
+};
+
+const clearLogoPreview = (): void => {
+  if (logoPreviewUrl.value) {
+    URL.revokeObjectURL(logoPreviewUrl.value);
+    logoPreviewUrl.value = '';
+  }
+  selectedLogoName.value = '';
+  logoError.value = '';
+  logoInputRef.value?.clear();
+};
+
+const onLogoFileChange = (files: File[]): void => {
+  const file = files[0];
+  if (!file) return;
+
+  const validationError = validateLogoFile(file);
+  if (validationError) {
+    clearLogoPreview();
+    logoError.value = validationError;
+    return;
+  }
+
+  clearLogoPreview();
+  selectedLogoName.value = file.name;
+  logoPreviewUrl.value = URL.createObjectURL(file);
+};
 
 const onConnectionChange = (event: Event): void => {
   const target = event.target as HTMLSelectElement;
@@ -75,49 +171,69 @@ const goToStep2 = (): void => {
   step.value = 2;
 };
 
-const handleSubmit = (): void => {
+const goToStep3 = (): void => {
   if (!validateStep2()) return;
+  step.value = 3;
+};
+
+const handleSubmit = (): void => {
+  if (!validateStep3() || logoError.value) return;
   isSubmitting.value = true;
   formRef.value?.submit();
 };
+
+function mapFieldErrors<T extends string>(
+  keys: readonly T[],
+  target: Record<T, string>,
+  source: Record<string, string[]>,
+): boolean {
+  let hasError = false;
+  for (const key of keys) {
+    if (source[key]?.[0]) {
+      target[key] = source[key][0];
+      hasError = true;
+    }
+  }
+  return hasError;
+}
 
 onMounted(() => {
   const errEntries = Object.entries(props.initialErrors);
   if (errEntries.length === 0) return;
 
+  let hasStep1Error = Boolean(props.initialErrors.db_connection?.[0]);
   if (props.initialErrors.db_connection?.[0]) {
     step1GeneralError.value = props.initialErrors.db_connection[0];
   }
 
-  for (const key of ['db_host', 'db_port', 'db_database', 'db_username', 'db_password'] as const) {
-    if (props.initialErrors[key]?.[0]) {
-      step1Errors[key] = props.initialErrors[key][0];
-    }
-  }
+  hasStep1Error =
+    mapFieldErrors(
+      ['db_host', 'db_port', 'db_database', 'db_username', 'db_password'],
+      step1Errors,
+      props.initialErrors,
+    ) || hasStep1Error;
 
-  let hasStep2Error = false;
-  for (const key of [
-    'admin_name',
-    'admin_surname',
-    'admin_email',
-    'admin_password',
-    'admin_password_confirmation',
-  ] as const) {
-    if (props.initialErrors[key]?.[0]) {
-      step2Errors[key] = props.initialErrors[key][0];
-      hasStep2Error = true;
-    }
-  }
-
-  const hasStep1Error = Boolean(
-    props.initialErrors.db_connection ||
-      props.initialErrors.db_host ||
-      props.initialErrors.db_port ||
-      props.initialErrors.db_database ||
-      props.initialErrors.db_username,
+  const hasStep2Error = mapFieldErrors(
+    ['admin_name', 'admin_surname', 'admin_email', 'admin_password', 'admin_password_confirmation'],
+    step2Errors,
+    props.initialErrors,
   );
 
-  if (hasStep2Error && !hasStep1Error) step.value = 2;
+  let hasStep3Error = mapFieldErrors(['colla_name', 'primary_color'], step3Errors, props.initialErrors);
+  if (props.initialErrors.colla_logo?.[0]) {
+    logoError.value = props.initialErrors.colla_logo[0];
+    hasStep3Error = true;
+  }
+
+  if (!hasStep1Error && hasStep2Error) {
+    step.value = 2;
+  } else if (!hasStep1Error && !hasStep2Error && hasStep3Error) {
+    step.value = 3;
+  }
+});
+
+onUnmounted(() => {
+  if (logoPreviewUrl.value) URL.revokeObjectURL(logoPreviewUrl.value);
 });
 </script>
 
@@ -125,12 +241,16 @@ onMounted(() => {
   <section class="c-install__body" aria-labelledby="install-heading">
     <header class="c-install__header">
       <figure class="c-install__brand">
-        <img :src="logoCollaUrl" alt="Colla Gegantera" class="c-install__logo" width="300" height="125" />
-        <figcaption class="u-visually-hidden">Colla Gegantera</figcaption>
+        <img
+          :src="logoPreviewUrl || logoCollaUrl"
+          :alt="collaName || DEFAULT_COLLA_NAME"
+          :class="['c-install__logo', { 'c-install__logo--default': !logoPreviewUrl }]"
+          width="300"
+          height="125"
+        />
+        <figcaption class="u-visually-hidden">{{ collaName || DEFAULT_COLLA_NAME }}</figcaption>
       </figure>
-      <p class="c-install__step-indicator">
-        Pas {{ step }} de 2 — {{ step === 1 ? 'Base de dades' : 'Compte administrador' }}
-      </p>
+      <p class="c-install__step-indicator">Pas {{ step }} de 3 — {{ STEP_LABELS[step] }}</p>
     </header>
 
     <AppAlert v-if="activeGeneralError" variant="danger">
@@ -142,6 +262,7 @@ onMounted(() => {
       class="c-install__form"
       method="POST"
       :action="action"
+      enctype="multipart/form-data"
       novalidate
       @submit.prevent="handleSubmit"
     >
@@ -302,6 +423,104 @@ onMounted(() => {
 
         <div class="c-install__actions">
           <AppButton type="button" variant="outline-light" :disabled="isSubmitting" @click="step = 1">
+            ENRERE
+          </AppButton>
+
+          <AppButton type="button" variant="outline-light" :disabled="isSubmitting" @click="goToStep3">
+            SEGÜENT
+          </AppButton>
+        </div>
+      </div>
+
+      <div v-show="step === 3" class="c-install__step">
+        <div class="c-install__logo-field">
+          <div class="c-install__logo-controls">
+            <AppFileInput
+              id="colla-logo"
+              ref="logoInputRef"
+              name="colla_logo"
+              label="Logotip de la colla"
+              button-label="CANVIAR LOGOTIP"
+              accept="image/png,image/jpeg,image/webp"
+              :disabled="isSubmitting"
+              @change="onLogoFileChange"
+            />
+            <button
+              v-if="logoPreviewUrl"
+              type="button"
+              class="c-install__logo-reset"
+              :disabled="isSubmitting"
+              @click="clearLogoPreview"
+            >
+              Restablir
+            </button>
+          </div>
+          <p v-if="selectedLogoName" class="c-install__logo-meta">{{ selectedLogoName }}</p>
+          <p v-if="logoError" class="c-install__field-error" role="alert">{{ logoError }}</p>
+        </div>
+
+        <AppInput
+          id="colla-name"
+          :ref="registerStep3Input('colla_name')"
+          v-model="collaName"
+          v-model:error="step3Errors.colla_name"
+          type="text"
+          name="colla_name"
+          label="Nom de la colla"
+          placeholder="Nom de la colla (ex: Gegants del Poble)"
+          :required="true"
+          :disabled="isSubmitting"
+          :validator="validateCollaName"
+        />
+
+        <div class="c-install__color-field">
+          <fieldset class="c-install__color-presets">
+            <legend class="u-visually-hidden">Colors predefinits recomanats</legend>
+            <button
+              v-for="preset in PRIMARY_COLOR_PRESETS"
+              :key="preset.hex"
+              type="button"
+              :class="[
+                'c-install__color-preset',
+                { 'c-install__color-preset--active': normalizedPickerColor === preset.hex },
+              ]"
+              :style="{ backgroundColor: preset.hex }"
+              :title="`${preset.label} (${preset.hex})`"
+              :aria-label="`${preset.label} (${preset.hex})`"
+              :aria-pressed="normalizedPickerColor === preset.hex"
+              :disabled="isSubmitting"
+              @click="selectColorPreset(preset.hex)"
+            ></button>
+          </fieldset>
+          <AppInput
+            id="primary-color"
+            :ref="registerStep3Input('primary_color')"
+            v-model="primaryColor"
+            v-model:error="step3Errors.primary_color"
+            type="text"
+            name="primary_color"
+            label="Codi hexadecimal del color primari"
+            :placeholder="DEFAULT_PRIMARY_COLOR"
+            :required="true"
+            :disabled="isSubmitting"
+            :validator="validatePrimaryColor"
+          >
+            <template #prefix>
+              <input
+                id="primary-color-picker"
+                type="color"
+                class="c-install__color-picker"
+                :value="normalizedPickerColor"
+                :disabled="isSubmitting"
+                aria-label="Selector visual de color primari"
+                @input="onColorPickerInput"
+              />
+            </template>
+          </AppInput>
+        </div>
+
+        <div class="c-install__actions">
+          <AppButton type="button" variant="outline-light" :disabled="isSubmitting" @click="step = 2">
             ENRERE
           </AppButton>
 

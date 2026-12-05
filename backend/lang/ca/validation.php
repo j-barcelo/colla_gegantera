@@ -13,6 +13,7 @@ return [
     'min' => [
         'string' => 'El camp :attribute ha de tenir com a mínim :min caràcters.',
     ],
+    'regex' => 'El format del camp :attribute no és vàlid.',
     'required' => 'El camp :attribute és obligatori.',
     'unique' => 'Aquest :attribute ja està registrat.',
     'attributes' => [
@@ -22,6 +23,10 @@ return [
         'phone' => 'telèfon',
         'address' => 'adreça',
         'avatar' => 'imatge de perfil',
+        'image' => 'imatge',
+        'colla_name' => 'nom de la colla',
+        'primary_color' => 'color primari',
+        'colla_logo' => 'logotip de la colla',
         'current_password' => 'contrasenya actual',
         'password' => 'contrasenya',
         'password_confirmation' => 'confirmació de la contrasenya',

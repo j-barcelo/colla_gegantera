@@ -1,29 +1,35 @@
 @use '@shared/styles' as *;
 
 .c-app-tab-bar {
+  --tab-bar-item-color: var(--cl-text-subtle);
   --background: var(--cl-light);
   --border: #{to-rem(1)} solid var(--cl-border-light);
 
-  height: to-rem(80);
+  height: to-rem(54);
+  padding-block-end: 0;
   padding-inline: to-rem(8);
 
+  &--dark {
+    --tab-bar-item-color: var(--cl-light);
+    --background: var(--cl-dark);
+    --border: none;
+  }
+
   &__item {
-    --color: var(--cl-text-subtle);
+    --color: var(--tab-bar-item-color);
     --color-selected: var(--cl-primary);
 
     position: relative;
-    padding-block-end: to-rem(6);
+    padding-block: to-rem(6) to-rem(10);
 
     @include font('small');
 
     font-weight: var(--fw-regular);
 
     ion-icon {
-      width: to-rem(22);
-      height: to-rem(22);
-      margin-block-end: to-rem(4);
-
-      @include font('text-md');
+      width: to-rem(28);
+      height: to-rem(28);
+      margin-block-end: 0;
     }
 
     &.tab-selected {
@@ -31,10 +37,6 @@
 
       ion-icon {
         color: var(--cl-primary);
-      }
-
-      ion-label {
-        color: var(--cl-dark);
       }
 
       .c-app-tab-bar__avatar {
@@ -49,13 +51,13 @@
 
   &__avatar {
     box-sizing: border-box;
-    margin-block-end: to-rem(4);
+    margin-block-end: 0;
     border: to-rem(2) solid transparent;
   }
 
   &__indicator {
     position: absolute;
-    inset-block-end: to-rem(8);
+    inset-block-end: to-rem(4);
     display: none;
     width: to-rem(10);
     height: to-rem(4);

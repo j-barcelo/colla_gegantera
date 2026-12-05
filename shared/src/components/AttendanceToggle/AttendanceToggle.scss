@@ -1,0 +1,45 @@
+@use '../../../styles/2-tools/functions' as *;
+
+.c-attendance-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+
+  &__options {
+    display: flex;
+    gap: to-rem(14);
+    align-items: center;
+  }
+
+  &__btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(60);
+    height: to-rem(60);
+    padding: 0;
+    color: var(--cl-primary);
+    cursor: pointer;
+    border: none;
+    border-radius: to-rem(10);
+
+    &--confirmed {
+      background-color: var(--cl-success);
+    }
+
+    &--pending,
+    &--option {
+      background-color: var(--cl-light);
+    }
+
+    &--declined {
+      background-color: var(--cl-danger);
+    }
+  }
+
+  &__icon {
+    width: to-rem(60);
+    height: to-rem(60);
+  }
+}

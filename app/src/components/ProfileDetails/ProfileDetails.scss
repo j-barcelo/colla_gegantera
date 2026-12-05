@@ -47,6 +47,7 @@
   }
 
   &__edit-icon {
+    flex-shrink: 0;
     width: to-rem(20);
     height: to-rem(20);
     fill: currentcolor;

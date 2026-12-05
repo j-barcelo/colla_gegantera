@@ -1,6 +1,8 @@
+import { isGenericCollaMode } from '@/services/collas';
+import { syncRouteSystemBars } from '@/services/systemBars';
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { useAuth } from '@shared/composables/useAuth';
-import { getStoredToken } from '@shared/utils/api';
+import { getApiBaseUrl, getStoredToken } from '@shared/utils/api';
 import type { NavigationGuardNext, RouteLocationNormalized, RouteRecordRaw } from 'vue-router';
 import TabsPage from '../views/Tabs/TabsPage.vue';
 
@@ -8,6 +10,12 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     redirect: '/tabs/home',
+  },
+  {
+    path: '/connect',
+    name: 'ConnectColla',
+    component: () => import('@/views/ConnectColla/ConnectCollaPage.vue'),
+    meta: { guestOnly: true },
   },
   {
     path: '/login',
@@ -28,6 +36,7 @@ const routes: Array<RouteRecordRaw> = [
       { path: '', redirect: '/tabs/home' },
       { path: 'home', component: () => import('@/views/Home/HomePage.vue') },
       { path: 'tab1', redirect: '/tabs/home' },
+      { path: 'gallery', component: () => import('@/views/Gallery/GalleryPage.vue') },
       { path: 'profile', component: () => import('@/views/Profile/ProfilePage.vue') },
     ],
   },
@@ -47,6 +56,11 @@ const router = createRouter({
 router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormalized, next: NavigationGuardNext) => {
   const token = getStoredToken();
   const isPublicRoute = Boolean(to.meta.guestOnly);
+
+  // En APK genèrica sense colla configurada, redirigeix a la pantalla de connexió
+  if (isGenericCollaMode() && !token && !getApiBaseUrl() && to.name !== 'ConnectColla') {
+    return next({ name: 'ConnectColla' });
+  }
 
   // Si no té token i intenta accedir a qualsevol ruta privada
   if (!token && !isPublicRoute) return next({ name: 'Login' });
@@ -69,6 +83,10 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
   }
 
   next();
+});
+
+router.afterEach((to: RouteLocationNormalized) => {
+  void syncRouteSystemBars(to.path);
 });
 
 export default router;

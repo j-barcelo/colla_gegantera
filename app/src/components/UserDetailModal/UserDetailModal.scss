@@ -24,6 +24,31 @@
   &__action-btn {
     min-width: to-rem(260);
   }
+
+  &__close-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(40);
+    height: to-rem(40);
+    padding: 0;
+    color: var(--cl-light);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+
+    @include font('title-md');
+
+    ion-icon {
+      width: to-rem(40);
+      height: to-rem(40);
+    }
+
+    &:hover {
+      opacity: 80%;
+    }
+  }
 }
 
 .c-profile-header {
@@ -86,9 +111,8 @@
 
   &__avatar-wrapper {
     position: absolute;
-    inset-block-end: to-rem(-58);
+    inset-block-end: to-rem(-66);
     inset-inline-end: to-rem(30);
     z-index: 2;
   }
 }
-

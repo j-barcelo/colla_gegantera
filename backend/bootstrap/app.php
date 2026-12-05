@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\SetLocaleFromHeader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,7 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prependToGroup('web', EnsureApplicationIsInstalled::class);
         $middleware->prependToGroup('api', EnsureApplicationIsInstalled::class);
+        $middleware->appendToGroup('api', SetLocaleFromHeader::class);
+        $middleware->appendToGroup('web', SetLocaleFromHeader::class);
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

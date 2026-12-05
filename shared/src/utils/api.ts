@@ -1,3 +1,4 @@
+import { sharedCa } from '../locales/ca';
 import type { ApiErrorResponse } from '../types/http';
 
 const TOKEN_KEY = 'colla_auth_token';
@@ -9,6 +10,15 @@ export interface StorageSyncAdapter {
 }
 
 let syncAdapter: StorageSyncAdapter | null = null;
+let currentApiLocale = 'ca';
+
+export function setApiLocale(locale: string): void {
+  currentApiLocale = locale;
+}
+
+export function getApiLocale(): string {
+  return currentApiLocale;
+}
 
 export function registerStorageSyncAdapter(adapter: StorageSyncAdapter): void {
   syncAdapter = adapter;
@@ -95,6 +105,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   const token = getStoredToken();
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    'Accept-Language': currentApiLocale,
     ...(options.headers as Record<string, string>),
   };
 
@@ -114,7 +125,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
       // Ignorar si no és JSON
     }
 
-    const message = errorData?.message || `Error en la petició (HTTP ${response.status})`;
+    const message = errorData?.message || sharedCa.feedback.httpError.replace('{status}', String(response.status));
     throw new ApiError(message, response.status, errorData?.errors);
   }
 

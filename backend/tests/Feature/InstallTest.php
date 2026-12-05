@@ -2,10 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\BrandingService;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
+use Web\Services\InstallerService;
 
 class InstallTest extends TestCase {
     use RefreshDatabase;
@@ -16,6 +23,8 @@ class InstallTest extends TestCase {
     private const string ADMIN_SURNAME = 'Geganter';
     private const string ADMIN_EMAIL = 'admin@geganters.cat';
     private const string ADMIN_PASSWORD = 'password1234';
+    private const string COLLA_NAME = 'Gegants de Prova';
+    private const string PRIMARY_COLOR = '#1d4ed8';
 
     public function test_home_redirects_to_install_when_application_is_not_installed(): void {
         $response = $this->get(self::HOME_URL);
@@ -36,6 +45,11 @@ class InstallTest extends TestCase {
     }
 
     public function test_can_complete_installation_with_sqlite_and_create_admin_user(): void {
+        Storage::fake('public');
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+        $logo = UploadedFile::fake()->image('logo.png', 300, 150);
+
         $response = $this->post(self::INSTALL_URL, [
             'db_connection' => 'sqlite',
             'admin_name' => self::ADMIN_NAME,
@@ -43,6 +57,9 @@ class InstallTest extends TestCase {
             'admin_email' => self::ADMIN_EMAIL,
             'admin_password' => self::ADMIN_PASSWORD,
             'admin_password_confirmation' => self::ADMIN_PASSWORD,
+            'colla_name' => self::COLLA_NAME,
+            'primary_color' => self::PRIMARY_COLOR,
+            'colla_logo' => $logo,
         ]);
 
         $response->assertRedirect(self::HOME_URL);
@@ -54,6 +71,19 @@ class InstallTest extends TestCase {
         $this->assertSame(self::ADMIN_SURNAME, $admin->surname);
         $this->assertTrue($admin->isAdmin());
         $this->assertTrue(Hash::check(self::ADMIN_PASSWORD, $admin->password));
+
+        $logoUrl = Setting::query()->where('key', BrandingService::KEY_LOGO_PATH)->value('value');
+        $this->assertSame(self::COLLA_NAME, Setting::query()->where('key', BrandingService::KEY_COLLA_NAME)->value('value'));
+        $this->assertSame(self::PRIMARY_COLOR, Setting::query()->where('key', BrandingService::KEY_PRIMARY_COLOR)->value('value'));
+        $this->assertIsString($logoUrl);
+        $this->assertStringStartsWith('/storage/branding/', $logoUrl);
+        $disk->assertExists(Str::after($logoUrl, '/storage/'));
+
+        $this->get(self::HOME_URL)
+            ->assertOk()
+            ->assertSee(self::COLLA_NAME)
+            ->assertSee('--cl-primary: ' . self::PRIMARY_COLOR, false)
+            ->assertSee($logoUrl, false);
     }
 
     public function test_install_routes_redirect_to_home_when_application_is_already_installed(): void {
@@ -67,6 +97,8 @@ class InstallTest extends TestCase {
             'admin_email' => 'another@geganters.cat',
             'admin_password' => self::ADMIN_PASSWORD,
             'admin_password_confirmation' => self::ADMIN_PASSWORD,
+            'colla_name' => self::COLLA_NAME,
+            'primary_color' => self::PRIMARY_COLOR,
         ])->assertRedirect(self::HOME_URL);
 
         $this->assertDatabaseCount('users', 1);
@@ -79,9 +111,18 @@ class InstallTest extends TestCase {
             'admin_email' => 'not-an-email',
             'admin_password' => 'short',
             'admin_password_confirmation' => 'mismatch',
+            'colla_name' => '',
+            'primary_color' => 'invalid-hex',
         ]);
 
-        $response->assertRedirect(self::INSTALL_URL)->assertSessionHasErrors(['db_connection', 'admin_name', 'admin_email', 'admin_password']);
+        $response->assertRedirect(self::INSTALL_URL)->assertSessionHasErrors([
+            'db_connection',
+            'admin_name',
+            'admin_email',
+            'admin_password',
+            'colla_name',
+            'primary_color',
+        ]);
     }
 
     public function test_install_requires_server_credentials_when_mysql_or_pgsql_is_selected(): void {
@@ -95,8 +136,29 @@ class InstallTest extends TestCase {
             'admin_email' => self::ADMIN_EMAIL,
             'admin_password' => self::ADMIN_PASSWORD,
             'admin_password_confirmation' => self::ADMIN_PASSWORD,
+            'colla_name' => self::COLLA_NAME,
+            'primary_color' => self::PRIMARY_COLOR,
         ]);
 
         $response->assertRedirect(self::INSTALL_URL)->assertSessionHasErrors(['db_host', 'db_port', 'db_database', 'db_username']);
+    }
+
+    public function test_install_handles_installer_service_exceptions(): void {
+        $mockInstaller = $this->createMock(InstallerService::class);
+        $mockInstaller->method('install')->willThrowException(new \RuntimeException('Connexió fallida'));
+        $this->app->instance(InstallerService::class, $mockInstaller);
+
+        $response = $this->from(self::INSTALL_URL)->post(self::INSTALL_URL, [
+            'db_connection' => 'sqlite',
+            'admin_name' => self::ADMIN_NAME,
+            'admin_email' => self::ADMIN_EMAIL,
+            'admin_password' => self::ADMIN_PASSWORD,
+            'admin_password_confirmation' => self::ADMIN_PASSWORD,
+            'colla_name' => self::COLLA_NAME,
+            'primary_color' => self::PRIMARY_COLOR,
+        ]);
+
+        $response->assertRedirect(self::INSTALL_URL)
+            ->assertSessionHasErrors('db_connection');
     }
 }
