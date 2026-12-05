@@ -5,6 +5,11 @@
 
     RewriteEngine On
 
+    # Redirect direct /public/ URLs to the parent base URL only when /public is a physical subdirectory
+    RewriteCond %{THE_REQUEST} \s/+((?:[^/\s]+/)*)public(?:/([^\s?]*))?[\s?] [NC]
+    RewriteCond %{DOCUMENT_ROOT}/%1public -d
+    RewriteRule ^ /%1%2 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
