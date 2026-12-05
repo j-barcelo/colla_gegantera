@@ -1,5 +1,7 @@
 export const validation = {
   required: 'Aquest camp és obligatori',
+  urlRequired: "Has d'indicar la URL pública del lloc",
+  urlInvalid: 'Introdueix una URL vàlida (ex: https://colla.cat)',
   collaNameRequired: "Has d'indicar el nom de la colla",
   hexColorInvalid: 'Introdueix un color hexadecimal vàlid (ex: #00aae3)',
   nameRequired: "Has d'especificar el teu nom",
@@ -15,6 +17,7 @@ export const validation = {
   newPasswordConfirmRequired: 'Confirma la nova contrasenya',
   passwordMismatch: 'Les contrasenyes no coincideixen',
   avatarInvalidType: 'Selecciona una imatge en format JPG, PNG o WebP',
+  logoInvalidType: 'Selecciona una imatge en format JPG, PNG, WebP o SVG',
   avatarMaxSize: 'La imatge seleccionada no pot superar els 10 MB',
   posterMaxSize: 'La imatge seleccionada no pot superar els 5 MB',
   reviewPasswordData: 'Revisa les dades de la contrasenya.',

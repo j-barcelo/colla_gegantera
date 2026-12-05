@@ -21,6 +21,7 @@ const installMountEl = document.getElementById('install-app');
 if (installMountEl) {
   const action = installMountEl.dataset.action ?? '/install';
   const csrfToken = installMountEl.dataset.csrf ?? '';
+  const initialAppUrl = installMountEl.dataset.appUrl ?? window.location.origin;
   const initialOld = installMountEl.dataset.old
     ? (JSON.parse(installMountEl.dataset.old) as Record<string, string>)
     : {};
@@ -31,6 +32,7 @@ if (installMountEl) {
   createApp(InstallWizard, {
     action,
     csrfToken,
+    initialAppUrl,
     initialOld,
     initialErrors,
   }).mount(installMountEl);

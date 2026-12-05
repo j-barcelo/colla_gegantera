@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\Admin;
 
+use App\Services\BrandingService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -32,7 +33,7 @@ class UpdateBrandingRequest extends FormRequest {
         return [
             'colla_name' => ['required', 'string', 'max:120'],
             'primary_color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'colla_logo' => ['nullable', 'image', 'mimes:webp,jpg,jpeg,png', 'max:5120'],
+            'colla_logo' => BrandingService::logoValidationRules(),
             'remove_logo' => ['nullable', 'boolean'],
         ];
     }

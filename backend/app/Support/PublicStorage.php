@@ -17,6 +17,19 @@ class PublicStorage {
     }
 
     /**
+     * Store raw string content on the public disk with a generated filename and return its public URL path.
+     */
+    public static function storeContent(string $content, string $directory, string $extension): string {
+        $cleanDirectory = trim($directory, '/');
+        $cleanExtension = ltrim(strtolower($extension), '.');
+        $relativePath = "{$cleanDirectory}/" . Str::random(40) . ".{$cleanExtension}";
+
+        Storage::disk('public')->put($relativePath, $content);
+
+        return self::PREFIX . $relativePath;
+    }
+
+    /**
      * Delete a file from the public disk when the given path belongs to public storage.
      */
     public static function delete(?string $path): void {

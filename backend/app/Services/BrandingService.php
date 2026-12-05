@@ -4,9 +4,12 @@ namespace App\Services;
 
 use App\Models\Setting;
 use App\Support\PublicStorage;
+use App\Support\SvgSanitizer;
+use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Throwable;
 
 class BrandingService {
@@ -21,6 +24,26 @@ class BrandingService {
     private const string HEX_COLOR_PATTERN = '/^#[0-9a-fA-F]{6}$/';
     private const string CSS_VAR_NAME_PATTERN = '/^--[a-z0-9-]+$/';
     private const string UNSAFE_CSS_VALUE_PATTERN = '/[;{}<>\r\n]|url\s*\(|expression\s*\(/i';
+
+    /**
+     * Return shared Laravel validation rules for uploaded colla logos (JPG, PNG, WebP, or sanitized SVG).
+     *
+     * @return list<mixed>
+     */
+    public static function logoValidationRules(): array {
+        return [
+            'nullable',
+            'file',
+            'extensions:webp,jpg,jpeg,png,svg',
+            'mimes:webp,jpg,jpeg,png,svg',
+            'max:5120',
+            static function (string $attribute, mixed $value, Closure $fail): void {
+                if ($value instanceof UploadedFile && self::isSvgFile($value) && SvgSanitizer::sanitize((string) $value->get()) === null) {
+                    $fail(__('validation.mimes', ['attribute' => $attribute, 'values' => 'webp, jpg, jpeg, png, svg']));
+                }
+            },
+        ];
+    }
 
     /**
      * Return the current branding settings with safe defaults when uninstalled or unset.
@@ -92,7 +115,7 @@ class BrandingService {
             $previousLogo = Setting::query()->where('key', self::KEY_LOGO_PATH)->value('value');
             PublicStorage::delete(is_string($previousLogo) ? $previousLogo : null);
 
-            $entries[self::KEY_LOGO_PATH] = $logo !== null ? PublicStorage::store($logo, 'branding') : null;
+            $entries[self::KEY_LOGO_PATH] = $logo !== null ? $this->storeLogo($logo) : null;
         }
 
         foreach ($entries as $key => $value) {
@@ -100,6 +123,29 @@ class BrandingService {
         }
 
         return $this->getBranding();
+    }
+
+    private function storeLogo(UploadedFile $logo): string {
+        if (self::isSvgFile($logo)) {
+            $sanitized = SvgSanitizer::sanitize((string) $logo->get());
+            if ($sanitized === null) {
+                throw new InvalidArgumentException(__('validation.mimes', [
+                    'attribute' => 'colla_logo',
+                    'values' => 'webp, jpg, jpeg, png, svg',
+                ]));
+            }
+
+            return PublicStorage::storeContent($sanitized, 'branding', 'svg');
+        }
+
+        return PublicStorage::store($logo, 'branding');
+    }
+
+    public static function isSvgFile(UploadedFile $file): bool {
+        $extension = strtolower($file->getClientOriginalExtension());
+        $mimeType = strtolower((string) $file->getMimeType());
+
+        return $extension === 'svg' || str_contains($mimeType, 'svg');
     }
 
     private function normalizeHexColor(string $value): ?string {

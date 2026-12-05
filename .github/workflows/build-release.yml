@@ -29,7 +29,9 @@ jobs:
 
       - name: Install Composer dependencies (production)
         working-directory: backend
-        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+        run: |
+          rm -rf database/factories database/seeders
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -49,10 +51,16 @@ jobs:
           cp -r backend dist/amp/backend
           mkdir -p dist/amp/web
           cp -r web/views dist/amp/web/views
+          cp -r web/src dist/amp/web/src
+          cp web/routes.php dist/amp/web/routes.php
           cp -r public dist/amp/public
 
           rm -rf dist/amp/backend/tests \
                  dist/amp/backend/.env \
+                 dist/amp/backend/composer.lock \
+                 dist/amp/backend/infection.json5 \
+                 dist/amp/backend/phpunit.xml \
+                 dist/amp/backend/pint.json \
                  dist/amp/backend/database/*.sqlite \
                  dist/amp/backend/storage/logs/*.log \
                  dist/amp/public/storage \

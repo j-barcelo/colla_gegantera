@@ -33,7 +33,7 @@ describe('EditBrandingModal.vue', () => {
       },
     });
 
-  it('preloads branding fields and lets user pick a preset color and reset logo', async () => {
+  it('preloads branding fields and lets user pick a preset color', async () => {
     const wrapper = mountModal();
 
     const nameInput = wrapper.find('#admin-colla-name');
@@ -43,9 +43,8 @@ describe('EditBrandingModal.vue', () => {
     expect((colorInput.element as HTMLInputElement).value).toBe('#00aae3');
 
     await nameInput.setValue('Gegants del Nord');
-    const greenPreset = wrapper.findAll('.c-edit-branding-modal__color-preset')[2];
+    const greenPreset = wrapper.findAll('.c-branding-form__color-preset')[2];
     await greenPreset.trigger('click');
-    await wrapper.find('[data-testid="reset-branding-logo-btn"]').trigger('click');
     expect(wrapper.find('[data-testid="cancel-branding-btn"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="save-branding-btn"]').exists()).toBe(true);
     await wrapper.find('form').trigger('submit.prevent');
@@ -56,7 +55,7 @@ describe('EditBrandingModal.vue', () => {
           colla_name: 'Gegants del Nord',
           primary_color: '#008574',
           colla_logo: null,
-          remove_logo: true,
+          remove_logo: false,
         },
       ],
     ]);
@@ -70,5 +69,40 @@ describe('EditBrandingModal.vue', () => {
 
     expect(wrapper.emitted('save')).toBeUndefined();
     expect(wrapper.find('#admin-primary-color').attributes('aria-invalid')).toBe('true');
+  });
+
+  it('accepts an SVG logo file and emits it on save', async () => {
+    const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:svg-preview');
+    const revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+    try {
+      const wrapper = mountModal();
+      const svgFile = new File(['<svg xmlns="http://www.w3.org/2000/svg"></svg>'], 'logo.svg', {
+        type: 'image/svg+xml',
+      });
+      const fileInput = wrapper.find('#admin-colla-logo');
+
+      Object.defineProperty(fileInput.element, 'files', {
+        value: [svgFile],
+        configurable: true,
+      });
+
+      await fileInput.trigger('change');
+      await wrapper.find('form').trigger('submit.prevent');
+
+      expect(wrapper.emitted('save')).toEqual([
+        [
+          {
+            colla_name: 'Colla Gegantera',
+            primary_color: '#00aae3',
+            colla_logo: svgFile,
+            remove_logo: false,
+          },
+        ],
+      ]);
+    } finally {
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+    }
   });
 });

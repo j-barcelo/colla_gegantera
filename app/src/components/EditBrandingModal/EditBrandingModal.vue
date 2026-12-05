@@ -3,26 +3,17 @@ import ModalActionFooter from '@/components/ModalActionFooter/ModalActionFooter.
 import SafeAreaStrip from '@/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { useErrorToast } from '@/composables/useErrorToast';
 import { useModalSystemBars } from '@/composables/useModalSystemBars';
-import { pickSingleImage } from '@/services/imagePicker';
 import { SYSTEM_BAR_THEMES } from '@/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import {
-  AppButton,
-  AppInput,
-  BRANDING_COLOR_PRESETS,
+  BrandingForm,
   DEFAULT_BRANDING,
   iconClose,
   isValidHexColor,
-  resolveStorageUrl,
-  sharedCa,
-  useForm,
-  VALIDATION_MESSAGES,
-  validators,
   type BrandingConfig,
   type UpdateBrandingPayload,
 } from '@shared';
-import defaultLogoUrl from '@shared/assets/images/logo-colla.svg';
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 interface Props {
@@ -47,53 +38,26 @@ const { t } = useI18n();
 useModalSystemBars(() => props.isOpen, 'edit-branding-modal', SYSTEM_BAR_THEMES.profileBars);
 const { showErrorToast } = useErrorToast(() => props.errorMessage);
 
+const brandingFormRef = ref<InstanceType<typeof BrandingForm> | null>(null);
 const collaName = ref(DEFAULT_BRANDING.colla_name);
 const primaryColor = ref(DEFAULT_BRANDING.primary_color);
+const collaNameError = ref('');
+const primaryColorError = ref('');
 const pendingLogoFile = ref<File | null>(null);
-const logoPreviewUrl = ref('');
-const removeLogo = ref(false);
 const logoError = ref('');
-
-const { errors, generalError, registerInput, resetErrors, validate } = useForm(
-  ['colla_name', 'primary_color'] as const,
-);
-
-const validateCollaName = validators.required(VALIDATION_MESSAGES.collaNameRequired);
-const validatePrimaryColor = validators.hexColor(VALIDATION_MESSAGES.required, VALIDATION_MESSAGES.hexColorInvalid);
-const validateLogoFile = validators.posterFile();
 
 const normalizedPreviewColor = computed(() =>
   isValidHexColor(primaryColor.value) ? primaryColor.value.trim().toLowerCase() : DEFAULT_BRANDING.primary_color,
 );
 
-const currentLogoSrc = computed(() => {
-  if (logoPreviewUrl.value) return logoPreviewUrl.value;
-  if (removeLogo.value) return defaultLogoUrl;
-  return resolveStorageUrl(props.branding.logo_url) || defaultLogoUrl;
-});
-
-const isDefaultLogoActive = computed(() => {
-  if (logoPreviewUrl.value) return false;
-  return removeLogo.value || !props.branding.logo_url;
-});
-
-const hasCustomOrSavedLogo = computed(() => Boolean(logoPreviewUrl.value || (!removeLogo.value && props.branding.logo_url)));
-
-const clearObjectPreview = (): void => {
-  if (logoPreviewUrl.value) {
-    URL.revokeObjectURL(logoPreviewUrl.value);
-    logoPreviewUrl.value = '';
-  }
-  pendingLogoFile.value = null;
-};
-
 const initForm = (): void => {
-  clearObjectPreview();
-  resetErrors();
+  brandingFormRef.value?.clearLogoState();
+  collaNameError.value = '';
+  primaryColorError.value = '';
   logoError.value = '';
+  pendingLogoFile.value = null;
   collaName.value = props.branding.colla_name || DEFAULT_BRANDING.colla_name;
   primaryColor.value = props.branding.primary_color || DEFAULT_BRANDING.primary_color;
-  removeLogo.value = false;
 };
 
 watch(
@@ -104,62 +68,20 @@ watch(
   { immediate: true },
 );
 
-watch(
-  () => props.errorMessage,
-  (message) => {
-    generalError.value = message;
-  },
-);
-
-const triggerLogoSelection = async (): Promise<void> => {
-  try {
-    const file = await pickSingleImage('colla-logo');
-    if (!file) return;
-
-    const validationError = validateLogoFile(file);
-    if (validationError) {
-      clearObjectPreview();
-      logoError.value = validationError;
-      return;
-    }
-
-    clearObjectPreview();
-    logoError.value = '';
-    removeLogo.value = false;
-    pendingLogoFile.value = file;
-    logoPreviewUrl.value = URL.createObjectURL(file);
-  } catch (err: unknown) {
-    logoError.value = err instanceof Error ? err.message : sharedCa.feedback.imageLoadError;
-  }
-};
-
-const handleResetLogo = (): void => {
-  clearObjectPreview();
-  logoError.value = '';
-  removeLogo.value = true;
-};
-
-const selectColorPreset = (hex: string): void => {
-  primaryColor.value = hex;
-  errors.primary_color = '';
-};
-
-const onColorPickerInput = (event: Event): void => {
-  const target = event.target as HTMLInputElement;
-  primaryColor.value = target.value.toLowerCase();
-  errors.primary_color = '';
+const onLogoChange = (file: File | null): void => {
+  pendingLogoFile.value = file;
 };
 
 const handleClose = (): void => {
-  clearObjectPreview();
+  brandingFormRef.value?.clearLogoState();
   emit('update:isOpen', false);
   emit('close');
 };
 
 const handleSubmit = (): void => {
-  if (!validate() || logoError.value) {
-    if (generalError.value || logoError.value) {
-      showErrorToast(generalError.value || logoError.value);
+  if (!brandingFormRef.value?.validate()) {
+    if (props.errorMessage || logoError.value) {
+      showErrorToast(props.errorMessage || logoError.value);
     }
     return;
   }
@@ -168,13 +90,9 @@ const handleSubmit = (): void => {
     colla_name: collaName.value.trim(),
     primary_color: normalizedPreviewColor.value,
     colla_logo: pendingLogoFile.value,
-    remove_logo: removeLogo.value && !pendingLogoFile.value,
+    remove_logo: false,
   });
 };
-
-onUnmounted(() => {
-  clearObjectPreview();
-});
 </script>
 
 <template>
@@ -194,99 +112,27 @@ onUnmounted(() => {
           </button>
         </header>
 
-        <div class="c-edit-branding-modal__preview">
-          <img
-            :src="currentLogoSrc"
-            :alt="collaName || DEFAULT_BRANDING.colla_name"
-            :class="[
-              'c-edit-branding-modal__preview-logo',
-              { 'c-edit-branding-modal__preview-logo--default': isDefaultLogoActive },
-            ]"
-            width="240"
-            height="100"
-          />
-          <p class="c-edit-branding-modal__preview-name">{{ collaName || DEFAULT_BRANDING.colla_name }}</p>
-        </div>
-
         <form class="c-edit-branding-modal__form" novalidate @submit.prevent="handleSubmit">
           <div class="c-edit-branding-modal__fields">
-            <div class="c-edit-branding-modal__logo-field">
-            <div class="c-edit-branding-modal__logo-controls">
-              <AppButton type="button" variant="outline-light" :disabled="isSaving" @click="triggerLogoSelection">
-                {{ t('adminUsers.branding.changeLogo') }}
-              </AppButton>
-              <button
-                v-if="hasCustomOrSavedLogo"
-                type="button"
-                class="c-edit-branding-modal__logo-reset"
-                data-testid="reset-branding-logo-btn"
-                :disabled="isSaving"
-                @click="handleResetLogo"
-              >
-                {{ t('adminUsers.branding.resetLogo') }}
-              </button>
-            </div>
-            <p v-if="pendingLogoFile" class="c-edit-branding-modal__logo-meta">{{ pendingLogoFile.name }}</p>
-            <p v-if="logoError" class="c-edit-branding-modal__field-error" role="alert">{{ logoError }}</p>
-          </div>
-
-          <AppInput
-            id="admin-colla-name"
-            :ref="registerInput('colla_name')"
-            v-model="collaName"
-            v-model:error="errors.colla_name"
-            type="text"
-            :label="t('adminUsers.branding.collaNameLabel')"
-            :placeholder="t('adminUsers.branding.collaNamePlaceholder')"
-            :required="true"
-            :disabled="isSaving"
-            :validator="validateCollaName"
-          />
-
-          <div class="c-edit-branding-modal__color-field">
-            <fieldset class="c-edit-branding-modal__color-presets">
-              <legend class="u-visually-hidden">{{ t('adminUsers.branding.presetsAriaLabel') }}</legend>
-              <button
-                v-for="preset in BRANDING_COLOR_PRESETS"
-                :key="preset.hex"
-                type="button"
-                :class="[
-                  'c-edit-branding-modal__color-preset',
-                  { 'c-edit-branding-modal__color-preset--active': normalizedPreviewColor === preset.hex },
-                ]"
-                :style="{ backgroundColor: preset.hex }"
-                :title="`${preset.label} (${preset.hex})`"
-                :aria-label="`${preset.label} (${preset.hex})`"
-                :aria-pressed="normalizedPreviewColor === preset.hex"
-                :disabled="isSaving"
-                @click="selectColorPreset(preset.hex)"
-              ></button>
-            </fieldset>
-            <AppInput
-              id="admin-primary-color"
-              :ref="registerInput('primary_color')"
-              v-model="primaryColor"
-              v-model:error="errors.primary_color"
-              type="text"
-              :label="t('adminUsers.branding.hexInputLabel')"
-              placeholder="#00aae3"
-              :required="true"
+            <BrandingForm
+              ref="brandingFormRef"
+              v-model:colla-name="collaName"
+              v-model:primary-color="primaryColor"
+              v-model:colla-name-error="collaNameError"
+              v-model:primary-color-error="primaryColorError"
+              v-model:logo-error="logoError"
+              id-prefix="admin"
+              :existing-logo-url="branding.logo_url"
               :disabled="isSaving"
-              :validator="validatePrimaryColor"
-            >
-              <template #prefix>
-                <input
-                  id="admin-primary-color-picker"
-                  type="color"
-                  class="c-edit-branding-modal__color-picker"
-                  :value="normalizedPreviewColor"
-                  :disabled="isSaving"
-                  :aria-label="t('adminUsers.branding.colorPickerAriaLabel')"
-                  @input="onColorPickerInput"
-                />
-              </template>
-            </AppInput>
-          </div>
+              :show-preview="true"
+              :change-logo-label="t('adminUsers.branding.changeLogo')"
+              :colla-name-label="t('adminUsers.branding.collaNameLabel')"
+              :colla-name-placeholder="t('adminUsers.branding.collaNamePlaceholder')"
+              :presets-aria-label="t('adminUsers.branding.presetsAriaLabel')"
+              :hex-input-label="t('adminUsers.branding.hexInputLabel')"
+              :color-picker-aria-label="t('adminUsers.branding.colorPickerAriaLabel')"
+              @logo-change="onLogoChange"
+            />
           </div>
 
           <ModalActionFooter

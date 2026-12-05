@@ -17,7 +17,10 @@ class InstallController {
      * Display the initial installation wizard.
      */
     public function index(): View {
-        return view('install', ['title' => 'Instal·lació inicial — Colla Gegantera']);
+        return view('install', [
+            'title' => 'Instal·lació inicial — Colla Gegantera',
+            'detectedAppUrl' => rtrim(url('/'), '/'),
+        ]);
     }
 
     /**
