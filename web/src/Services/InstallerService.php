@@ -69,6 +69,11 @@ class InstallerService {
         $savedBranding = $this->brandingService->saveBranding($collaName, $primaryColor, $collaLogo);
         $envValues['APP_NAME'] = $savedBranding['colla_name'];
 
+        $appUrl = rtrim(trim((string) ($data['app_url'] ?? '')), '/');
+        if ($appUrl !== '') {
+            $envValues['APP_URL'] = $appUrl;
+        }
+
         $targetEnvPath = $envPath ?? (app()->runningUnitTests() ? null : base_path('.env'));
         if ($targetEnvPath !== null && file_exists($targetEnvPath)) {
             $this->updateEnvironmentFile($targetEnvPath, $envValues);
@@ -87,15 +92,23 @@ class InstallerService {
         config(['database.default' => $connection]);
 
         if ($connection === 'sqlite') {
-            $sqliteDatabase = (string) config('database.connections.sqlite.database', database_path('database.sqlite'));
+            $isInMemory = config('database.connections.sqlite.database') === ':memory:';
+            $sqliteDatabase = database_path('database.sqlite');
 
-            if ($sqliteDatabase !== ':memory:' && !file_exists($sqliteDatabase)) {
-                $directory = dirname($sqliteDatabase);
-                if (!is_dir($directory)) mkdir($directory, 0755, true);
-                touch($sqliteDatabase);
+            if (!$isInMemory) {
+                config(['database.connections.sqlite.database' => $sqliteDatabase]);
+
+                if (!file_exists($sqliteDatabase)) {
+                    $directory = dirname($sqliteDatabase);
+                    if (!is_dir($directory)) mkdir($directory, 0755, true);
+                    touch($sqliteDatabase);
+                }
             }
 
-            $envValues = ['DB_CONNECTION' => 'sqlite'];
+            $envValues = [
+                'DB_CONNECTION' => 'sqlite',
+                'DB_DATABASE' => $sqliteDatabase,
+            ];
         } else {
             $host = (string) ($data['db_host'] ?? '127.0.0.1');
             $port = (string) ($data['db_port'] ?? ($connection === 'pgsql' ? '5432' : '3306'));
@@ -138,18 +151,7 @@ class InstallerService {
      */
     public function updateEnvironmentFile(string $envPath, array $values): void {
         $originalContent = (string) file_get_contents($envPath);
-        $content = $originalContent;
-
-        foreach ($values as $key => $value) {
-            $formattedValue = str_contains($value, ' ') ? '"' . $value . '"' : $value;
-            $pattern = "/^#?\s*{$key}=.*/m";
-
-            if (preg_match($pattern, $content)) {
-                $content = (string) preg_replace($pattern, "{$key}={$formattedValue}", $content);
-            } else {
-                $content = rtrim($content) . PHP_EOL . "{$key}={$formattedValue}" . PHP_EOL;
-            }
-        }
+        $content = EnvironmentBootstrapper::replaceValues($originalContent, $values);
 
         if ($content !== $originalContent) file_put_contents($envPath, $content);
     }

@@ -41,7 +41,11 @@ class InstallTest extends TestCase {
     public function test_install_page_renders_when_application_is_not_installed(): void {
         $response = $this->get(self::INSTALL_URL);
 
-        $response->assertOk()->assertViewIs('install')->assertSee('Instal·lació inicial');
+        $response->assertOk()
+            ->assertViewIs('install')
+            ->assertViewHas('detectedAppUrl')
+            ->assertSee('Instal·lació inicial')
+            ->assertSee('data-app-url=', false);
     }
 
     public function test_can_complete_installation_with_sqlite_and_create_admin_user(): void {
@@ -106,6 +110,7 @@ class InstallTest extends TestCase {
 
     public function test_install_fails_when_required_fields_are_missing(): void {
         $response = $this->from(self::INSTALL_URL)->post(self::INSTALL_URL, [
+            'app_url' => 'not-a-valid-url',
             'db_connection' => 'invalid-driver',
             'admin_name' => '',
             'admin_email' => 'not-an-email',
@@ -116,6 +121,7 @@ class InstallTest extends TestCase {
         ]);
 
         $response->assertRedirect(self::INSTALL_URL)->assertSessionHasErrors([
+            'app_url',
             'db_connection',
             'admin_name',
             'admin_email',
@@ -160,5 +166,55 @@ class InstallTest extends TestCase {
 
         $response->assertRedirect(self::INSTALL_URL)
             ->assertSessionHasErrors('db_connection');
+    }
+
+    public function test_can_complete_installation_with_sanitized_svg_logo(): void {
+        Storage::fake('public');
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+        $svgContent = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" onload="alert(1)"><script>alert(2)</script><rect width="100" height="100" fill="#00aae3"/></svg>';
+        $logo = UploadedFile::fake()->createWithContent('escut.svg', $svgContent);
+
+        $response = $this->post(self::INSTALL_URL, [
+            'db_connection' => 'sqlite',
+            'admin_name' => self::ADMIN_NAME,
+            'admin_email' => self::ADMIN_EMAIL,
+            'admin_password' => self::ADMIN_PASSWORD,
+            'admin_password_confirmation' => self::ADMIN_PASSWORD,
+            'colla_name' => self::COLLA_NAME,
+            'primary_color' => self::PRIMARY_COLOR,
+            'colla_logo' => $logo,
+        ]);
+
+        $response->assertRedirect(self::HOME_URL);
+
+        $logoUrl = Setting::query()->where('key', BrandingService::KEY_LOGO_PATH)->value('value');
+        $this->assertIsString($logoUrl);
+        $this->assertStringEndsWith('.svg', $logoUrl);
+
+        $storedPath = Str::after($logoUrl, '/storage/');
+        $disk->assertExists($storedPath);
+
+        $storedContent = (string) $disk->get($storedPath);
+        $this->assertStringContainsString('<rect', $storedContent);
+        $this->assertStringNotContainsString('<script', $storedContent);
+        $this->assertStringNotContainsString('onload', $storedContent);
+    }
+
+    public function test_rejects_invalid_svg_logo_upload(): void {
+        $invalidSvg = UploadedFile::fake()->createWithContent('broken.svg', '<html>not an svg</html>');
+
+        $response = $this->from(self::INSTALL_URL)->post(self::INSTALL_URL, [
+            'db_connection' => 'sqlite',
+            'admin_name' => self::ADMIN_NAME,
+            'admin_email' => self::ADMIN_EMAIL,
+            'admin_password' => self::ADMIN_PASSWORD,
+            'admin_password_confirmation' => self::ADMIN_PASSWORD,
+            'colla_name' => self::COLLA_NAME,
+            'primary_color' => self::PRIMARY_COLOR,
+            'colla_logo' => $invalidSvg,
+        ]);
+
+        $response->assertRedirect(self::INSTALL_URL)->assertSessionHasErrors('colla_logo');
     }
 }

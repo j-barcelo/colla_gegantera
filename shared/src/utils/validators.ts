@@ -8,6 +8,8 @@ const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 const MIN_PASSWORD_LENGTH = 8;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ALLOWED_IMAGE_EXTENSIONS = /\.(jpe?g|png|webp)$/i;
+const ALLOWED_LOGO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
+const ALLOWED_LOGO_EXTENSIONS = /\.(jpe?g|png|webp|svg)$/i;
 const MAX_AVATAR_BYTES = 10 * 1024 * 1024;
 const MAX_POSTER_BYTES = 5 * 1024 * 1024;
 
@@ -58,10 +60,16 @@ export const createPasswordConfirmationValidator = (
   };
 };
 
-const createImageFileValidator = (maxBytes: number, invalidTypeMessage: string, maxSizeMessage: string) => {
+const createImageFileValidator = (
+  maxBytes: number,
+  invalidTypeMessage: string,
+  maxSizeMessage: string,
+  allowedTypes: ReadonlySet<string> = ALLOWED_IMAGE_TYPES,
+  allowedExtensions: RegExp = ALLOWED_IMAGE_EXTENSIONS,
+) => {
   return (file: File): string => {
-    const hasAllowedType = ALLOWED_IMAGE_TYPES.has(file.type);
-    const hasAllowedExtensionFallback = file.type === '' && ALLOWED_IMAGE_EXTENSIONS.test(file.name);
+    const hasAllowedType = allowedTypes.has(file.type);
+    const hasAllowedExtensionFallback = file.type === '' && allowedExtensions.test(file.name);
     if (!hasAllowedType && !hasAllowedExtensionFallback) return invalidTypeMessage;
     if (file.size > maxBytes) return maxSizeMessage;
     return '';
@@ -77,6 +85,18 @@ export const createPosterFileValidator = (
   invalidTypeMessage: string = VALIDATION_MESSAGES.avatarInvalidType,
   maxSizeMessage: string = VALIDATION_MESSAGES.posterMaxSize,
 ) => createImageFileValidator(MAX_POSTER_BYTES, invalidTypeMessage, maxSizeMessage);
+
+export const createLogoFileValidator = (
+  invalidTypeMessage: string = VALIDATION_MESSAGES.logoInvalidType,
+  maxSizeMessage: string = VALIDATION_MESSAGES.posterMaxSize,
+) =>
+  createImageFileValidator(
+    MAX_POSTER_BYTES,
+    invalidTypeMessage,
+    maxSizeMessage,
+    ALLOWED_LOGO_TYPES,
+    ALLOWED_LOGO_EXTENSIONS,
+  );
 
 export const createGalleryFileValidator = (
   invalidTypeMessage: string = VALIDATION_MESSAGES.avatarInvalidType,
@@ -95,14 +115,36 @@ export const createHexColorValidator = (
   };
 };
 
+const isHttpUrl = (value: string): boolean => {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+export const createHttpUrlValidator = (
+  emptyMessage: string = VALIDATION_MESSAGES.urlRequired,
+  invalidMessage: string = VALIDATION_MESSAGES.urlInvalid,
+): FieldValidator => {
+  return (val: string): string => {
+    const trimmed = val.trim();
+    if (!trimmed) return emptyMessage;
+    return isHttpUrl(trimmed) ? '' : invalidMessage;
+  };
+};
+
 export const validators = {
   required: createRequiredValidator,
   phone: createPhoneValidator,
   email: createEmailValidator,
   hexColor: createHexColorValidator,
+  httpUrl: createHttpUrlValidator,
   password: createPasswordValidator,
   passwordConfirmation: createPasswordConfirmationValidator,
   avatarFile: createAvatarFileValidator,
   posterFile: createPosterFileValidator,
+  logoFile: createLogoFileValidator,
   galleryFile: createGalleryFileValidator,
 } as const;

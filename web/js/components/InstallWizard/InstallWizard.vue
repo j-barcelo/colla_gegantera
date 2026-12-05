@@ -2,9 +2,8 @@
 import {
   AppAlert,
   AppButton,
-  AppFileInput,
   AppInput,
-  BRANDING_COLOR_PRESETS,
+  BrandingForm,
   DEFAULT_BRANDING,
   isValidHexColor,
   useForm,
@@ -12,26 +11,27 @@ import {
   validators,
 } from '@shared';
 import logoCollaUrl from '@shared/assets/images/logo-colla.svg';
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 interface Props {
   action: string;
   csrfToken: string;
+  initialAppUrl?: string;
   initialOld?: Record<string, string>;
   initialErrors?: Record<string, string[]>;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  initialAppUrl: '',
   initialOld: () => ({}),
   initialErrors: () => ({}),
 });
 
 const DEFAULT_COLLA_NAME = DEFAULT_BRANDING.colla_name;
 const DEFAULT_PRIMARY_COLOR = DEFAULT_BRANDING.primary_color;
-const PRIMARY_COLOR_PRESETS = BRANDING_COLOR_PRESETS;
 
 const STEP_LABELS: Record<1 | 2 | 3, string> = {
-  1: 'Base de dades',
+  1: 'Configuració del servidor',
   2: 'Compte administrador',
   3: 'Personalització de la colla',
 };
@@ -39,9 +39,10 @@ const STEP_LABELS: Record<1 | 2 | 3, string> = {
 const step = ref<1 | 2 | 3>(1);
 const isSubmitting = ref(false);
 const formRef = ref<HTMLFormElement | null>(null);
-const logoInputRef = ref<InstanceType<typeof AppFileInput> | null>(null);
+const brandingFormRef = ref<InstanceType<typeof BrandingForm> | null>(null);
 
-const dbConnection = ref(props.initialOld.db_connection || 'sqlite');
+const appUrl = ref(props.initialOld.app_url || props.initialAppUrl || '');
+const dbConnection = ref(props.initialOld.db_connection || 'mysql');
 const dbHost = ref(props.initialOld.db_host || '127.0.0.1');
 const dbPort = ref(props.initialOld.db_port || (dbConnection.value === 'pgsql' ? '5432' : '3306'));
 const dbDatabase = ref(props.initialOld.db_database || 'colla_gegantera');
@@ -56,21 +57,19 @@ const adminPasswordConfirmation = ref('');
 
 const collaName = ref(props.initialOld.colla_name || DEFAULT_COLLA_NAME);
 const primaryColor = ref(props.initialOld.primary_color || DEFAULT_PRIMARY_COLOR);
+const collaNameError = ref('');
+const primaryColorError = ref('');
 const logoPreviewUrl = ref('');
-const selectedLogoName = ref('');
 const logoError = ref('');
 
 const requiresServer = computed(() => dbConnection.value === 'mysql' || dbConnection.value === 'pgsql');
-const normalizedPickerColor = computed(() =>
-  isValidHexColor(primaryColor.value) ? primaryColor.value.trim().toLowerCase() : DEFAULT_PRIMARY_COLOR,
-);
 
 const {
   errors: step1Errors,
   generalError: step1GeneralError,
   registerInput: registerStep1Input,
   validate: validateStep1,
-} = useForm(['db_host', 'db_port', 'db_database', 'db_username', 'db_password'] as const);
+} = useForm(['app_url', 'db_host', 'db_port', 'db_database', 'db_username', 'db_password'] as const);
 
 const {
   errors: step2Errors,
@@ -80,25 +79,14 @@ const {
   validateFieldIfTouched: validateStep2FieldIfTouched,
 } = useForm(['admin_name', 'admin_surname', 'admin_email', 'admin_password', 'admin_password_confirmation'] as const);
 
-const {
-  errors: step3Errors,
-  generalError: step3GeneralError,
-  registerInput: registerStep3Input,
-  validate: validateStep3,
-} = useForm(['colla_name', 'primary_color'] as const);
-
-const activeGeneralError = computed(
-  () => step1GeneralError.value || step2GeneralError.value || step3GeneralError.value,
-);
+const activeGeneralError = computed(() => step1GeneralError.value || step2GeneralError.value);
 
 const validateRequired = validators.required();
+const validateAppUrl = validators.httpUrl();
 const validateName = validators.required(VALIDATION_MESSAGES.nameRequired);
 const validateEmail = validators.email(VALIDATION_MESSAGES.emailRequired);
 const validatePassword = validators.password();
 const validateConfirmation = validators.passwordConfirmation(() => adminPassword.value);
-const validateCollaName = validators.required(VALIDATION_MESSAGES.collaNameRequired);
-const validatePrimaryColor = validators.hexColor(VALIDATION_MESSAGES.required, VALIDATION_MESSAGES.hexColorInvalid);
-const validateLogoFile = validators.posterFile();
 
 const applyPrimaryColorPreview = (colorValue: string): void => {
   if (typeof document === 'undefined') return;
@@ -116,41 +104,8 @@ watch(
   { immediate: true },
 );
 
-const selectColorPreset = (hex: string): void => {
-  primaryColor.value = hex;
-  step3Errors.primary_color = '';
-};
-
-const onColorPickerInput = (event: Event): void => {
-  const target = event.target as HTMLInputElement;
-  primaryColor.value = target.value.toLowerCase();
-  step3Errors.primary_color = '';
-};
-
-const clearLogoPreview = (): void => {
-  if (logoPreviewUrl.value) {
-    URL.revokeObjectURL(logoPreviewUrl.value);
-    logoPreviewUrl.value = '';
-  }
-  selectedLogoName.value = '';
-  logoError.value = '';
-  logoInputRef.value?.clear();
-};
-
-const onLogoFileChange = (files: File[]): void => {
-  const file = files[0];
-  if (!file) return;
-
-  const validationError = validateLogoFile(file);
-  if (validationError) {
-    clearLogoPreview();
-    logoError.value = validationError;
-    return;
-  }
-
-  clearLogoPreview();
-  selectedLogoName.value = file.name;
-  logoPreviewUrl.value = URL.createObjectURL(file);
+const onLogoPreviewChange = (previewUrl: string): void => {
+  logoPreviewUrl.value = previewUrl;
 };
 
 const onConnectionChange = (event: Event): void => {
@@ -167,7 +122,7 @@ const onPasswordChange = (): void => {
 };
 
 const goToStep2 = (): void => {
-  if (requiresServer.value && !validateStep1()) return;
+  if (!validateStep1()) return;
   step.value = 2;
 };
 
@@ -177,7 +132,7 @@ const goToStep3 = (): void => {
 };
 
 const handleSubmit = (): void => {
-  if (!validateStep3() || logoError.value) return;
+  if (!brandingFormRef.value?.validate()) return;
   isSubmitting.value = true;
   formRef.value?.submit();
 };
@@ -197,21 +152,27 @@ function mapFieldErrors<T extends string>(
   return hasError;
 }
 
+const firstError = (key: string): string => props.initialErrors[key]?.[0] ?? '';
+
+const applyStep3Errors = (): boolean => {
+  collaNameError.value = firstError('colla_name');
+  primaryColorError.value = firstError('primary_color');
+  logoError.value = firstError('colla_logo');
+
+  return Boolean(collaNameError.value || primaryColorError.value || logoError.value);
+};
+
 onMounted(() => {
-  const errEntries = Object.entries(props.initialErrors);
-  if (errEntries.length === 0) return;
+  if (Object.keys(props.initialErrors).length === 0) return;
 
-  let hasStep1Error = Boolean(props.initialErrors.db_connection?.[0]);
-  if (props.initialErrors.db_connection?.[0]) {
-    step1GeneralError.value = props.initialErrors.db_connection[0];
-  }
+  step1GeneralError.value = firstError('db_connection');
 
-  hasStep1Error =
+  const hasStep1Error =
     mapFieldErrors(
-      ['db_host', 'db_port', 'db_database', 'db_username', 'db_password'],
+      ['app_url', 'db_host', 'db_port', 'db_database', 'db_username', 'db_password'],
       step1Errors,
       props.initialErrors,
-    ) || hasStep1Error;
+    ) || Boolean(step1GeneralError.value);
 
   const hasStep2Error = mapFieldErrors(
     ['admin_name', 'admin_surname', 'admin_email', 'admin_password', 'admin_password_confirmation'],
@@ -219,21 +180,14 @@ onMounted(() => {
     props.initialErrors,
   );
 
-  let hasStep3Error = mapFieldErrors(['colla_name', 'primary_color'], step3Errors, props.initialErrors);
-  if (props.initialErrors.colla_logo?.[0]) {
-    logoError.value = props.initialErrors.colla_logo[0];
-    hasStep3Error = true;
-  }
+  const hasStep3Error = applyStep3Errors();
 
-  if (!hasStep1Error && hasStep2Error) {
+  if (hasStep1Error) return;
+  if (hasStep2Error) {
     step.value = 2;
-  } else if (!hasStep1Error && !hasStep2Error && hasStep3Error) {
+  } else if (hasStep3Error) {
     step.value = 3;
   }
-});
-
-onUnmounted(() => {
-  if (logoPreviewUrl.value) URL.revokeObjectURL(logoPreviewUrl.value);
 });
 </script>
 
@@ -269,83 +223,105 @@ onUnmounted(() => {
       <input type="hidden" name="_token" :value="csrfToken" />
 
       <div v-show="step === 1" class="c-install__step">
-        <div class="c-input">
-          <label for="db-connection" class="u-visually-hidden">Motor de base de dades</label>
-          <div class="c-input__row">
-            <select
-              id="db-connection"
-              name="db_connection"
-              class="c-input__control"
-              :value="dbConnection"
-              @change="onConnectionChange"
-            >
-              <option value="sqlite">SQLite (Recomanat)</option>
-              <option value="mysql">MySQL / MariaDB</option>
-              <option value="pgsql">PostgreSQL</option>
-            </select>
+        <fieldset class="c-install__group">
+          <legend class="c-install__group-title">Dades del servidor</legend>
+
+          <AppInput
+            id="app-url"
+            :ref="registerStep1Input('app_url')"
+            v-model="appUrl"
+            v-model:error="step1Errors.app_url"
+            type="url"
+            name="app_url"
+            label="URL pública del lloc"
+            placeholder="https://colla.cat"
+            :required="true"
+            :disabled="isSubmitting"
+            :validator="validateAppUrl"
+          />
+        </fieldset>
+
+        <fieldset class="c-install__group">
+          <legend class="c-install__group-title">Base de dades</legend>
+
+          <div class="c-input">
+            <label for="db-connection" class="u-visually-hidden">Motor de base de dades</label>
+            <div class="c-input__row">
+              <select
+                id="db-connection"
+                name="db_connection"
+                class="c-input__control"
+                :value="dbConnection"
+                @change="onConnectionChange"
+              >
+                <option value="mysql">MySQL (Recomanat)</option>
+                <option value="pgsql">PostgreSQL</option>
+                <option value="sqlite">SQLite</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <template v-if="requiresServer">
-          <AppInput
-            id="db-host"
-            :ref="registerStep1Input('db_host')"
-            v-model="dbHost"
-            v-model:error="step1Errors.db_host"
-            type="text"
-            name="db_host"
-            label="Servidor (Host)"
-            placeholder="Servidor (ex: 127.0.0.1)"
-            :validator="validateRequired"
-          />
+          <template v-if="requiresServer">
+            <AppInput
+              id="db-host"
+              :ref="registerStep1Input('db_host')"
+              v-model="dbHost"
+              v-model:error="step1Errors.db_host"
+              type="text"
+              name="db_host"
+              label="Servidor (Host)"
+              placeholder="Servidor (ex: 127.0.0.1)"
+              :validator="validateRequired"
+            />
 
-          <AppInput
-            id="db-port"
-            :ref="registerStep1Input('db_port')"
-            v-model="dbPort"
-            v-model:error="step1Errors.db_port"
-            type="number"
-            name="db_port"
-            label="Port"
-            placeholder="Port (ex: 3306)"
-            :validator="validateRequired"
-          />
+            <AppInput
+              id="db-port"
+              :ref="registerStep1Input('db_port')"
+              v-model="dbPort"
+              v-model:error="step1Errors.db_port"
+              type="number"
+              name="db_port"
+              label="Port"
+              placeholder="Port (ex: 3306)"
+              :validator="validateRequired"
+            />
 
-          <AppInput
-            id="db-database"
-            :ref="registerStep1Input('db_database')"
-            v-model="dbDatabase"
-            v-model:error="step1Errors.db_database"
-            type="text"
-            name="db_database"
-            label="Nom de la base de dades"
-            placeholder="Nom de la base de dades"
-            :validator="validateRequired"
-          />
+            <AppInput
+              id="db-database"
+              :ref="registerStep1Input('db_database')"
+              v-model="dbDatabase"
+              v-model:error="step1Errors.db_database"
+              type="text"
+              name="db_database"
+              label="Nom de la base de dades"
+              placeholder="Nom de la base de dades"
+              :validator="validateRequired"
+            />
 
-          <AppInput
-            id="db-username"
-            :ref="registerStep1Input('db_username')"
-            v-model="dbUsername"
-            v-model:error="step1Errors.db_username"
-            type="text"
-            name="db_username"
-            label="Usuari de la base de dades"
-            placeholder="Usuari de la base de dades"
-            :validator="validateRequired"
-          />
+            <AppInput
+              id="db-username"
+              :ref="registerStep1Input('db_username')"
+              v-model="dbUsername"
+              v-model:error="step1Errors.db_username"
+              type="text"
+              name="db_username"
+              label="Usuari de la base de dades"
+              placeholder="Usuari de la base de dades"
+              :validator="validateRequired"
+            />
 
-          <AppInput
-            id="db-password"
-            :ref="registerStep1Input('db_password')"
-            v-model="dbPassword"
-            v-model:error="step1Errors.db_password"
-            type="password"
-            name="db_password"
-            label="Contrasenya de la base de dades"
-            placeholder="Contrasenya de la base de dades (opcional)"
-          />
-        </template>
+            <AppInput
+              id="db-password"
+              :ref="registerStep1Input('db_password')"
+              v-model="dbPassword"
+              v-model:error="step1Errors.db_password"
+              type="password"
+              name="db_password"
+              label="Contrasenya de la base de dades"
+              placeholder="Contrasenya de la base de dades (opcional)"
+            />
+          </template>
+        </fieldset>
 
         <div class="c-install__actions">
           <AppButton type="button" variant="outline-light" @click="goToStep2"> SEGÜENT </AppButton>
@@ -433,91 +409,18 @@ onUnmounted(() => {
       </div>
 
       <div v-show="step === 3" class="c-install__step">
-        <div class="c-install__logo-field">
-          <div class="c-install__logo-controls">
-            <AppFileInput
-              id="colla-logo"
-              ref="logoInputRef"
-              name="colla_logo"
-              label="Logotip de la colla"
-              button-label="CANVIAR LOGOTIP"
-              accept="image/png,image/jpeg,image/webp"
-              :disabled="isSubmitting"
-              @change="onLogoFileChange"
-            />
-            <button
-              v-if="logoPreviewUrl"
-              type="button"
-              class="c-install__logo-reset"
-              :disabled="isSubmitting"
-              @click="clearLogoPreview"
-            >
-              Restablir
-            </button>
-          </div>
-          <p v-if="selectedLogoName" class="c-install__logo-meta">{{ selectedLogoName }}</p>
-          <p v-if="logoError" class="c-install__field-error" role="alert">{{ logoError }}</p>
-        </div>
-
-        <AppInput
-          id="colla-name"
-          :ref="registerStep3Input('colla_name')"
-          v-model="collaName"
-          v-model:error="step3Errors.colla_name"
-          type="text"
-          name="colla_name"
-          label="Nom de la colla"
-          placeholder="Nom de la colla (ex: Gegants del Poble)"
-          :required="true"
+        <BrandingForm
+          ref="brandingFormRef"
+          v-model:colla-name="collaName"
+          v-model:primary-color="primaryColor"
+          v-model:colla-name-error="collaNameError"
+          v-model:primary-color-error="primaryColorError"
+          v-model:logo-error="logoError"
+          id-prefix="install"
           :disabled="isSubmitting"
-          :validator="validateCollaName"
+          :show-preview="false"
+          @logo-preview-change="onLogoPreviewChange"
         />
-
-        <div class="c-install__color-field">
-          <fieldset class="c-install__color-presets">
-            <legend class="u-visually-hidden">Colors predefinits recomanats</legend>
-            <button
-              v-for="preset in PRIMARY_COLOR_PRESETS"
-              :key="preset.hex"
-              type="button"
-              :class="[
-                'c-install__color-preset',
-                { 'c-install__color-preset--active': normalizedPickerColor === preset.hex },
-              ]"
-              :style="{ backgroundColor: preset.hex }"
-              :title="`${preset.label} (${preset.hex})`"
-              :aria-label="`${preset.label} (${preset.hex})`"
-              :aria-pressed="normalizedPickerColor === preset.hex"
-              :disabled="isSubmitting"
-              @click="selectColorPreset(preset.hex)"
-            ></button>
-          </fieldset>
-          <AppInput
-            id="primary-color"
-            :ref="registerStep3Input('primary_color')"
-            v-model="primaryColor"
-            v-model:error="step3Errors.primary_color"
-            type="text"
-            name="primary_color"
-            label="Codi hexadecimal del color primari"
-            :placeholder="DEFAULT_PRIMARY_COLOR"
-            :required="true"
-            :disabled="isSubmitting"
-            :validator="validatePrimaryColor"
-          >
-            <template #prefix>
-              <input
-                id="primary-color-picker"
-                type="color"
-                class="c-install__color-picker"
-                :value="normalizedPickerColor"
-                :disabled="isSubmitting"
-                aria-label="Selector visual de color primari"
-                @input="onColorPickerInput"
-              />
-            </template>
-          </AppInput>
-        </div>
 
         <div class="c-install__actions">
           <AppButton type="button" variant="outline-light" :disabled="isSubmitting" @click="step = 2">

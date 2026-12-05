@@ -50,11 +50,12 @@ class InstallerServiceTest extends TestCase {
 
     public function test_install_creates_admin_and_updates_env_file(): void {
         $tempEnv = tempnam(sys_get_temp_dir(), 'env_install_');
-        file_put_contents($tempEnv, "APP_NAME=Laravel\nDB_CONNECTION=sqlite\n");
+        file_put_contents($tempEnv, "APP_NAME=Laravel\nAPP_URL=http://localhost:8000\nDB_CONNECTION=mysql\nDB_DATABASE=colla_gegantera\n");
 
         try {
             $service = new InstallerService;
             $admin = $service->install([
+                'app_url' => 'https://gegants.example.cat/colla/',
                 'db_connection' => 'sqlite',
                 'admin_name' => 'Carles',
                 'admin_surname' => 'Gegant',
@@ -70,6 +71,10 @@ class InstallerServiceTest extends TestCase {
             $this->assertSame('carles@colla.cat', $admin->email);
             $this->assertTrue($admin->isAdmin());
             $this->assertStringContainsString('APP_NAME="Colla del Poble"', $updatedEnv);
+            $this->assertStringContainsString('APP_URL=https://gegants.example.cat/colla', $updatedEnv);
+            $this->assertStringContainsString('DB_CONNECTION=sqlite', $updatedEnv);
+            $this->assertStringContainsString('DB_DATABASE=' . database_path('database.sqlite'), $updatedEnv);
+            $this->assertStringNotContainsString('DB_DATABASE=colla_gegantera', $updatedEnv);
         } finally {
             if (file_exists($tempEnv)) unlink($tempEnv);
         }

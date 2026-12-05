@@ -31,10 +31,9 @@
 
   &__logo {
     display: block;
-    width: to-rem(260);
-    max-width: 100%;
+    width: 100%;
     height: auto;
-    max-height: to-rem(125);
+    max-height: to-rem(160);
     object-fit: contain;
 
     &--default {
@@ -73,109 +72,28 @@
     width: 100%;
   }
 
-  &__color-field,
-  &__logo-field {
+  &__group {
     display: flex;
     flex-direction: column;
-    gap: to-rem(6);
-  }
-
-  &__color-presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: to-rem(10);
-    align-items: center;
-    padding-block: to-rem(4);
-    padding-inline: 0;
+    gap: to-rem(12);
+    width: 100%;
+    padding: 0;
     margin: 0;
     border: 0;
+
+    &:not(:last-of-type) {
+      padding-block-end: to-rem(18);
+      margin-block-end: to-rem(4);
+      border-block-end: to-rem(1) solid color-mix(in srgb, var(--cl-light) 30%, transparent);
+    }
   }
 
-  &__color-preset {
-    width: to-rem(32);
-    height: to-rem(32);
+  &__group-title {
     padding: 0;
-    cursor: pointer;
-    border: to-rem(2) solid var(--cl-light);
-    border-radius: to-rem(8);
-    transition: transform 0.15s ease;
-
-    &:hover {
-      transform: scale(1.08);
-    }
-
-    &--active {
-      outline: to-rem(2) solid var(--cl-light);
-      outline-offset: to-rem(2);
-      transform: scale(1.1);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  }
-
-  &__color-picker {
-    flex-shrink: 0;
-    width: to-rem(42);
-    height: to-rem(42);
-    padding: 0;
-    margin-inline: to-rem(-12) to-rem(10);
-    overflow: hidden;
-    cursor: pointer;
-    background: transparent;
-    border: to-rem(1) solid var(--cl-border);
-    border-radius: to-rem(6);
-
-    &::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
-    &::-webkit-color-swatch {
-      border: none;
-      border-radius: to-rem(5);
-    }
-
-    &::-moz-color-swatch {
-      border: none;
-      border-radius: to-rem(5);
-    }
-  }
-
-  &__logo-controls {
-    display: flex;
-    gap: to-rem(10);
-    align-items: center;
-  }
-
-  &__logo-reset {
-    padding: to-rem(8) to-rem(12);
+    margin-block-end: to-rem(10);
 
     @include font('text-sm');
 
-    font-weight: var(--fw-semibold);
-    color: var(--cl-light);
-    text-decoration: underline;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-  }
-
-  &__logo-meta {
-    margin: 0;
-
-    @include font('small');
-
-    color: var(--cl-light);
-    overflow-wrap: anywhere;
-  }
-
-  &__field-error {
-    margin: 0;
-
-    @include font('small');
-
-    font-weight: var(--fw-semibold);
     color: var(--cl-light);
   }
 
