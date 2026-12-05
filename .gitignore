@@ -67,8 +67,7 @@ coverage/
 app/cypress/videos/
 app/cypress/screenshots/
 
-# Capacitor (Compilacions i projectes nadius Android / iOS)
-app/android/
+# Capacitor (Compilacions i projectes nadius iOS; app/android/ es versiona amb el seu propi .gitignore)
 app/ios/
 app/.capacitor/
 
