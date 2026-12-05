@@ -58,10 +58,28 @@ function trimTrailingSlash(url: string): string {
   return url.slice(0, end);
 }
 
+function extractPathname(uri: string): string {
+  return uri.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^/?#]*/, '').split(/[?#]/)[0];
+}
+
+function inferSubdirectoryBasePath(): string {
+  if (typeof document === 'undefined') return '';
+
+  const metaBase = document.querySelector<HTMLMetaElement>('meta[name="app-base-url"]')?.content?.trim();
+  if (metaBase) return trimTrailingSlash(metaBase);
+
+  if (document.baseURI) {
+    const pathname = extractPathname(document.baseURI);
+    if (pathname.endsWith('/app/')) return trimTrailingSlash(pathname.slice(0, -'/app/'.length));
+  }
+
+  return '';
+}
+
 /**
  * Retorna la URL base configurada per a l'API.
  * Si l'app està vinculada via QR / LocalStorage, utilitza aquesta URL.
- * Si no, utilitza la variable d'entorn VITE_API_URL o la ruta relativa /api.
+ * Si no, utilitza la variable d'entorn VITE_API_URL, la subcarpeta detectada o la ruta relativa /api.
  */
 export function getApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
@@ -71,7 +89,7 @@ export function getApiBaseUrl(): string {
 
   if (import.meta?.env?.VITE_API_URL) return trimTrailingSlash(String(import.meta.env.VITE_API_URL));
 
-  return '';
+  return inferSubdirectoryBasePath();
 }
 
 export function resolveStorageUrl(path?: string | null): string | null {

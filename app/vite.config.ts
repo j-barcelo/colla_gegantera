@@ -5,12 +5,18 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const isCapacitor = mode === 'capacitor';
   const nodeMajor = Number(process.versions.node.split('.')[0]);
+  let base = '/app/';
+  if (isCapacitor) {
+    base = '/';
+  } else if (command === 'build') {
+    base = './';
+  }
 
   return {
-    base: isCapacitor ? '/' : '/app/',
+    base,
     server: {
       host: true,
       allowedHosts: true,
@@ -47,8 +53,8 @@ export default defineConfig(({ mode }) => {
                 background_color: '#000000',
                 display: 'standalone',
                 orientation: 'portrait',
-                start_url: '/app/',
-                scope: '/app/',
+                start_url: './',
+                scope: './',
                 icons: [
                   {
                     src: 'favicon.svg',

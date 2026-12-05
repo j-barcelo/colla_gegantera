@@ -36,7 +36,8 @@ const serveSharedAssets = () => ({
   },
 });
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? './' : undefined,
   envDir: path.resolve(__dirname, '../backend'),
   server: {
     fs: {
@@ -61,4 +62,4 @@ export default defineConfig({
       '@shared': path.resolve(__dirname, '../shared/src'),
     },
   },
-});
+}));

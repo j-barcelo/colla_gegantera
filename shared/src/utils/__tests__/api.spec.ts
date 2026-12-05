@@ -117,6 +117,30 @@ describe('api.ts utils', () => {
       expect(resolveStorageUrl('uploads/data:photo.jpg')).toBe('https://colla.cat/uploads/data:photo.jpg');
       expect(resolveStorageUrl('/uploads/https://nested.jpg')).toBe('https://colla.cat/uploads/https://nested.jpg');
     });
+
+    it('infers subdirectory base url from meta tag or app base href', () => {
+      const meta = document.createElement('meta');
+      meta.name = 'app-base-url';
+      meta.content = 'http://localhost/colla/';
+      document.head.appendChild(meta);
+
+      try {
+        expect(getApiBaseUrl()).toBe('http://localhost/colla');
+      } finally {
+        meta.remove();
+      }
+
+      const base = document.createElement('base');
+      base.href = 'http://localhost/colla/app/';
+      document.head.appendChild(base);
+
+      try {
+        expect(getApiBaseUrl()).toBe('/colla');
+        expect(resolveStorageUrl('/storage/branding/logo.svg')).toBe('/colla/storage/branding/logo.svg');
+      } finally {
+        base.remove();
+      }
+    });
   });
 
   describe('apiFetch', () => {
