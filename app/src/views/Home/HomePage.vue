@@ -211,8 +211,8 @@ const filterOptions = computed(() => [
 ]);
 
 const loadEvents = async (): Promise<void> => {
+  const typeFilter = activeFilter.value === 'all' ? undefined : activeFilter.value;
   try {
-    const typeFilter = activeFilter.value === 'all' ? undefined : activeFilter.value;
     await fetchEvents('all', typeFilter);
   } catch {
     // Error state is handled reactively by useEvents
@@ -330,7 +330,6 @@ onIonViewWillEnter(async () => {
 });
 
 onMounted(async () => {
-  await loadEvents();
   await nextTick();
   const pageEl = (pageRef.value as unknown as { $el?: HTMLElement })?.$el ?? (pageRef.value as unknown as HTMLElement);
   if (pageEl) {

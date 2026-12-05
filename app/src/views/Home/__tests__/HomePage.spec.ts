@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import type { EventItem } from '@shared';
+import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { i18n } from '../../../i18n';
@@ -11,6 +11,7 @@ let lastAlertConfig: { buttons?: Array<{ text: string; role?: string; handler?: 
 const navigateMock = vi.fn();
 vi.mock('@ionic/vue', async () => {
   const actual = await vi.importActual('@ionic/vue');
+  const { onMounted } = await import('vue');
   return {
     ...actual,
     alertController: {
@@ -19,7 +20,9 @@ vi.mock('@ionic/vue', async () => {
         return { present: alertPresentMock };
       }),
     },
-    onIonViewWillEnter: vi.fn(),
+    onIonViewWillEnter: vi.fn((callback: () => void) => {
+      onMounted(callback);
+    }),
     useIonRouter: () => ({
       navigate: navigateMock,
     }),

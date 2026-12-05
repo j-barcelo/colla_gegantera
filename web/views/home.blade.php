@@ -4,6 +4,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="{{ $branding['colla_name'] ?? ($title ?? 'Colla Gegantera') }} — Web pública i estat del sistema">
     <meta name="app-base-url" content="{{ rtrim(url('/'), '/') }}">
     <title>{{ $branding['colla_name'] ?? ($title ?? 'Colla Gegantera') }}</title>
     @vite(['css/app.scss', 'js/app.ts'])
@@ -25,7 +27,7 @@
         @endphp
         <img id="colla-logo" class="c-web-home__logo {{ $hasCustomLogo ? '' : 'c-web-home__logo--default' }}"
             src="{{ $hasCustomLogo ? asset(ltrim($branding['logo_url'], '/')) : Vite::asset('../shared/assets/images/logo-colla.svg') }}"
-            alt="{{ $branding['colla_name'] ?? 'Colla Gegantera' }}" width="520" height="260">
+            alt="{{ $branding['colla_name'] ?? 'Colla Gegantera' }}" width="520" height="260" fetchpriority="high">
         <h1 class="c-web-home__title">{{ $branding['colla_name'] ?? 'Colla Gegantera' }}</h1>
         <p class="c-web-home__subtitle">L'aplicació s'ha instal·lat correctament</p>
 
