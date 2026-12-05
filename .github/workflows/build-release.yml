@@ -48,6 +48,7 @@ jobs:
       - name: Prepare AMP deployment zip
         run: |
           mkdir -p dist/amp
+          cp .htaccess dist/amp/.htaccess
           cp -r backend dist/amp/backend
           mkdir -p dist/amp/web
           cp -r web/views dist/amp/web/views

@@ -48,8 +48,16 @@ const routes: Array<RouteRecordRaw> = [
   },
 ];
 
+const getRouterBase = (): string => {
+  if (typeof document !== 'undefined' && document.baseURI) {
+    return new URL(document.baseURI).pathname;
+  }
+
+  return import.meta.env.BASE_URL;
+};
+
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(getRouterBase()),
   routes,
 });
 

@@ -52,7 +52,27 @@ class EnvironmentBootstrapper {
             || strtolower((string) ($server['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
             || (int) ($server['SERVER_PORT'] ?? 0) === 443;
 
-        return ($isHttps ? 'https' : 'http') . "://{$host}";
+        $basePath = self::detectBasePath($server);
+
+        return ($isHttps ? 'https' : 'http') . "://{$host}{$basePath}";
+    }
+
+    /**
+     * Detect an optional subdirectory base path (e.g. "/colla") from SCRIPT_NAME and REQUEST_URI.
+     *
+     * @param  array<string, mixed>  $server
+     */
+    private static function detectBasePath(array $server): string {
+        $scriptName = is_string($server['SCRIPT_NAME'] ?? null) ? str_replace('\\', '/', $server['SCRIPT_NAME']) : '';
+        $dir = rtrim(dirname($scriptName), '/');
+        if ($dir === '' || $dir === '.') return '';
+
+        $requestUri = is_string($server['REQUEST_URI'] ?? null) ? $server['REQUEST_URI'] : '';
+        if (str_ends_with($dir, '/public') && $requestUri !== '' && !str_starts_with($requestUri, $dir)) {
+            $dir = substr($dir, 0, -strlen('/public'));
+        }
+
+        return preg_match('/^\/[a-zA-Z0-9._\/-]+$/', $dir) === 1 ? $dir : '';
     }
 
     /**
@@ -96,6 +116,7 @@ class EnvironmentBootstrapper {
         }
 
         @chmod($envPath, 0640);
+        clearstatcache(true);
 
         return true;
     }

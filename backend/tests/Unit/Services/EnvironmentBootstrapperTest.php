@@ -90,6 +90,24 @@ class EnvironmentBootstrapperTest extends TestCase {
             'https://gegants.cat',
             EnvironmentBootstrapper::detectAppUrl(['HTTP_HOST' => 'gegants.cat', 'HTTP_X_FORWARDED_PROTO' => 'https']),
         );
+
+        $this->assertSame(
+            'http://localhost/colla',
+            EnvironmentBootstrapper::detectAppUrl([
+                'HTTP_HOST' => 'localhost',
+                'SCRIPT_NAME' => '/colla/public/index.php',
+                'REQUEST_URI' => '/colla/install',
+            ]),
+        );
+
+        $this->assertSame(
+            'http://localhost/colla/public',
+            EnvironmentBootstrapper::detectAppUrl([
+                'HTTP_HOST' => 'localhost',
+                'SCRIPT_NAME' => '/colla/public/index.php',
+                'REQUEST_URI' => '/colla/public/install',
+            ]),
+        );
     }
 
     public function test_rejects_malformed_host_headers_when_detecting_app_url(): void {
