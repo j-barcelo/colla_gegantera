@@ -7,6 +7,15 @@ import { computed, ref } from 'vue';
 import { i18n } from '../../../i18n';
 import GalleryPage from '../GalleryPage.vue';
 
+vi.mock('@ionic/vue', async () => {
+  const actual = await vi.importActual('@ionic/vue');
+  const { onMounted } = await import('vue');
+  return {
+    ...actual,
+    onIonViewWillEnter: vi.fn((callback: () => void) => {onMounted(callback);})
+  };
+});
+
 vi.mock('@/services/imagePicker', () => ({
   pickMultipleImages: vi.fn(),
 }));

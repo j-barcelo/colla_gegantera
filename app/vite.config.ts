@@ -1,4 +1,3 @@
-import legacy from '@vitejs/plugin-legacy';
 import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -36,13 +35,13 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: [
       vue(),
-      legacy(),
       ...(!isCapacitor
         ? [
             VitePWA({
               devOptions: {
                 enabled: true,
               },
+              injectRegister: 'script-defer',
               registerType: 'autoUpdate',
               includeAssets: ['favicon.svg', 'favicon.png', 'icon-512.png'],
               manifest: {
@@ -77,7 +76,19 @@ export default defineConfig(({ command, mode }) => {
                 ],
               },
               workbox: {
-                globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+                skipWaiting: true,
+                clientsClaim: true,
+                globPatterns: ['**/*.{js,css,svg,png,woff2}'],
+                navigateFallback: null,
+                runtimeCaching: [
+                  {
+                    urlPattern: ({ request }) => request.mode === 'navigate',
+                    handler: 'NetworkFirst',
+                    options: {
+                      cacheName: 'app-shell-html',
+                    },
+                  },
+                ],
               },
             }),
           ]
@@ -97,6 +108,11 @@ export default defineConfig(({ command, mode }) => {
     build: {
       outDir: isCapacitor ? 'dist' : '../public/app',
       emptyOutDir: true,
+      rolldownOptions: {
+        treeshake: {
+          moduleSideEffects: [{ test: /@ionic[\\/]core[\\/]components[\\/]ion-.*\.js$/, sideEffects: false }],
+        },
+      },
     },
     test: {
       globals: true,

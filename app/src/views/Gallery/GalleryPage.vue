@@ -215,9 +215,8 @@ const updateStageRatio = (): void => {
   stageRatio.value = stage.clientWidth / stage.clientHeight;
 };
 
-onMounted(async () => {
+onMounted(() => {
   window.addEventListener('resize', updateStageRatio);
-  await loadPhotos();
 });
 
 onBeforeUnmount(() => {

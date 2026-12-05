@@ -12,7 +12,7 @@ import { IonContent, IonIcon, IonPage, onIonViewWillEnter } from '@ionic/vue';
 import type { UpdatePasswordData, UpdateProfileData } from '@shared';
 import { ApiError, FORM_MESSAGES, iconLogout, useNotification } from '@shared';
 import { useAuth } from '@shared/composables/useAuth';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -63,12 +63,6 @@ const handlePasswordServerError = (err: unknown): void => {
     passwordError.value = FORM_MESSAGES.passwordUpdateFallback;
   }
 };
-
-onMounted(async () => {
-  if (token.value && !user.value) {
-    await fetchUser();
-  }
-});
 
 onIonViewWillEnter(async () => {
   if (token.value) await fetchUser();
