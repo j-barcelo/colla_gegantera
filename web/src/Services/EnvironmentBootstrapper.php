@@ -33,7 +33,19 @@ class EnvironmentBootstrapper {
             $values['APP_URL'] = $appUrl;
         }
 
-        return self::createExclusively($backendPath, $envPath, self::replaceValues($content, $values));
+        $created = self::writeAtomically($backendPath, $envPath, self::replaceValues($content, $values));
+
+        if ($created) {
+            foreach ($values as $key => $value) {
+                if (!empty($_ENV[$key])) continue;
+
+                $_ENV[$key] = $value;
+                $_SERVER[$key] = $value;
+                putenv("{$key}={$value}");
+            }
+        }
+
+        return $created;
     }
 
     /**
@@ -96,26 +108,31 @@ class EnvironmentBootstrapper {
     }
 
     /**
-     * Create the .env file exclusively (atomic O_CREAT | O_EXCL) so concurrent requests never clobber it.
+     * Atomically write .env via a temporary file so concurrent requests never read a partial or 0-byte file.
      */
-    private static function createExclusively(string $backendPath, string $envPath, string $content): bool {
-        $handle = @fopen($envPath, 'xb');
-        if ($handle === false) {
+    private static function writeAtomically(string $backendPath, string $envPath, string $content): bool {
+        $tempPath = @tempnam($backendPath, '.env.tmp.');
+        if ($tempPath === false || @file_put_contents($tempPath, $content, LOCK_EX) === false) {
+            if (is_string($tempPath)) @unlink($tempPath);
+
+            throw new EnvironmentBootstrapException(self::message($backendPath, 'env_write_failed'));
+        }
+
+        @chmod($tempPath, 0640);
+
+        if (file_exists($envPath)) {
+            @unlink($tempPath);
+
+            return false;
+        }
+
+        if (!@rename($tempPath, $envPath)) {
+            @unlink($tempPath);
             if (file_exists($envPath)) return false;
 
             throw new EnvironmentBootstrapException(self::message($backendPath, 'env_write_failed'));
         }
 
-        $written = fwrite($handle, $content);
-        fclose($handle);
-
-        if ($written === false || $written < strlen($content)) {
-            @unlink($envPath);
-
-            throw new EnvironmentBootstrapException(self::message($backendPath, 'env_write_failed'));
-        }
-
-        @chmod($envPath, 0640);
         clearstatcache(true);
 
         return true;

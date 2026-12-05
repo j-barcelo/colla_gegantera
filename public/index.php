@@ -14,6 +14,16 @@ if (file_exists($maintenance = __DIR__ . '/../backend/storage/framework/maintena
 // Register the Composer autoloader...
 require __DIR__ . '/../backend/vendor/autoload.php';
 
+// Normalize SCRIPT_NAME when root .htaccess forwards subdirectory requests into public/
+$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+$publicPrefix = str_ends_with($scriptName, '/public/index.php') ? substr($scriptName, 0, -strlen('/index.php')) : '';
+if ($publicPrefix !== '' && !str_starts_with($requestUri, $publicPrefix)) {
+    $normalizedScript = substr($publicPrefix, 0, -strlen('/public')) . '/index.php';
+    $_SERVER['SCRIPT_NAME'] = $normalizedScript;
+    $_SERVER['PHP_SELF'] = $normalizedScript;
+}
+
 // Auto-bootstrap backend/.env on first web request...
 try {
     EnvironmentBootstrapper::ensureEnvironmentFile(
