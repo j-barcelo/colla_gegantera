@@ -15,6 +15,7 @@ class EnvironmentBootstrapper {
      */
     public static function ensureEnvironmentFile(string $backendPath, ?string $appUrl = null): bool {
         $envPath = $backendPath . DIRECTORY_SEPARATOR . '.env';
+        clearstatcache(true);
         if (file_exists($envPath)) return false;
 
         $examplePath = $backendPath . DIRECTORY_SEPARATOR . '.env.example';
@@ -41,7 +42,6 @@ class EnvironmentBootstrapper {
 
                 $_ENV[$key] = $value;
                 $_SERVER[$key] = $value;
-                putenv("{$key}={$value}");
             }
         }
 
