@@ -1,7 +1,7 @@
 // web/js/app.ts
 import faviconSvg from '@shared/assets/icons/favicon.svg';
 import logoCollaSvg from '@shared/assets/images/logo-colla.svg';
-import { apiFetch } from '@shared/utils/api';
+import { apiFetch } from '@shared/core/utils/api';
 import { createApp } from 'vue';
 import InstallWizard from './components/InstallWizard/InstallWizard.vue';
 

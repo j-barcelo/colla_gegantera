@@ -1,6 +1,6 @@
 import { createApp } from 'vue';
 import App from './App.vue';
-import router from './router';
+import router from './core/router';
 
 import { IonicVue } from '@ionic/vue';
 
@@ -26,11 +26,11 @@ import '@ionic/vue/css/palettes/dark.system.css';
 /* Theme variables */
 import { getApiBaseUrl, useBranding } from '@shared';
 import '@shared/styles/index.scss';
-import { i18n } from './i18n';
-import { isGenericCollaMode } from './services/collas';
-import { initAppStorage } from './services/storage';
-import { syncRouteSystemBars } from './services/systemBars';
-import './theme/variables.css';
+import { i18n } from './core/i18n';
+import { isGenericCollaMode } from './core/services/collas';
+import { initAppStorage } from './core/services/storage';
+import { syncRouteSystemBars } from './core/services/systemBars';
+import './core/theme/variables.css';
 
 const app = createApp(App).use(IonicVue).use(router).use(i18n);
 
