@@ -217,4 +217,30 @@ class InstallTest extends TestCase {
 
         $response->assertRedirect(self::INSTALL_URL)->assertSessionHasErrors('colla_logo');
     }
+
+    public function test_smtp_validation_requires_fields_and_does_not_flash_passwords(): void {
+        $response = $this->from(self::INSTALL_URL)->post(self::INSTALL_URL, [
+            'db_connection' => 'sqlite',
+            'db_password' => 'secret-db',
+            'mail_mailer' => 'smtp',
+            'mail_host' => '',
+            'mail_port' => '',
+            'mail_password' => 'secret-smtp',
+            'mail_from_address' => '',
+            'admin_name' => self::ADMIN_NAME,
+            'admin_email' => self::ADMIN_EMAIL,
+            'admin_password' => self::ADMIN_PASSWORD,
+            'admin_password_confirmation' => self::ADMIN_PASSWORD,
+            'colla_name' => self::COLLA_NAME,
+            'primary_color' => self::PRIMARY_COLOR,
+        ]);
+
+        $response->assertRedirect(self::INSTALL_URL)
+            ->assertSessionHasErrors(['mail_host', 'mail_port', 'mail_from_address']);
+
+        $oldInput = session()->getOldInput();
+        $this->assertArrayNotHasKey('mail_password', $oldInput);
+        $this->assertArrayNotHasKey('db_password', $oldInput);
+        $this->assertArrayNotHasKey('admin_password', $oldInput);
+    }
 }

@@ -4,6 +4,7 @@ import type {
   AuthResponse,
   LoginCredentials,
   RegisterData,
+  ResetPasswordData,
   UpdatePasswordData,
   UpdateProfileData,
   User,
@@ -123,6 +124,24 @@ async function updatePassword(data: UpdatePasswordData): Promise<{ message: stri
   });
 }
 
+async function forgotPassword(email: string): Promise<{ message: string }> {
+  return withAuthLoading(sharedCa.feedback.passwordUpdateErrorFallback, async () => {
+    return apiFetch<{ message: string }>('/api/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  });
+}
+
+async function resetPassword(data: ResetPasswordData): Promise<{ message: string }> {
+  return withAuthLoading(sharedCa.feedback.passwordUpdateErrorFallback, async () => {
+    return apiFetch<{ message: string }>('/api/reset-password', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  });
+}
+
 async function updateAvatar(file: File): Promise<User> {
   return withAuthLoading(sharedCa.feedback.avatarUpdateErrorFallback, async () => {
     const formData = new FormData();
@@ -156,6 +175,8 @@ export function useAuth() {
     fetchUser,
     updateProfile,
     updatePassword,
+    forgotPassword,
+    resetPassword,
     updateAvatar,
     syncAuthToken,
     syncCurrentUser,

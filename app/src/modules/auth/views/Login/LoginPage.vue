@@ -109,7 +109,7 @@ const handleLogin = async (): Promise<void> => {
             />
 
             <div class="c-login__links-row">
-              <a href="#recuperar" class="c-login__link" @click.prevent> {{ t('auth.login.forgotPassword') }} </a>
+              <router-link to="/forgot-password" class="c-login__link"> {{ t('auth.login.forgotPassword') }} </router-link>
             </div>
 
             <div class="c-login__btn-wrap">

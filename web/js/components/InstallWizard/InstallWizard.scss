@@ -97,6 +97,15 @@
     color: var(--cl-light);
   }
 
+  &__hint {
+    margin: 0;
+
+    @include font('small');
+
+    color: var(--cl-light);
+    opacity: 85%;
+  }
+
   &__actions {
     display: flex;
     gap: to-rem(12);

@@ -79,4 +79,66 @@ class InstallerServiceTest extends TestCase {
             if (file_exists($tempEnv)) unlink($tempEnv);
         }
     }
+
+    public function test_install_persists_optional_smtp_settings_when_enabled(): void {
+        $tempEnv = tempnam(sys_get_temp_dir(), 'env_smtp_');
+        file_put_contents($tempEnv, "APP_NAME=Laravel\nDB_CONNECTION=sqlite\nMAIL_MAILER=log\nMAIL_SCHEME=null\nMAIL_HOST=127.0.0.1\nMAIL_PORT=2525\nMAIL_USERNAME=null\nMAIL_PASSWORD=null\nMAIL_FROM_ADDRESS=\"hello@example.com\"\n");
+
+        try {
+            $service = new InstallerService;
+            $service->install([
+                'db_connection' => 'sqlite',
+                'mail_mailer' => 'smtp',
+                'mail_host' => 'smtp.colla.cat',
+                'mail_port' => 465,
+                'mail_scheme' => 'smtps',
+                'mail_username' => 'no-reply@colla.cat',
+                'mail_password' => 's3cr3t#pass',
+                'mail_from_address' => 'no-reply@colla.cat',
+                'admin_name' => 'Carles',
+                'admin_email' => 'carles@colla.cat',
+                'admin_password' => 'secret1234',
+                'colla_name' => 'Colla del Poble',
+                'primary_color' => '#2563eb',
+            ], $tempEnv);
+
+            $updatedEnv = (string) file_get_contents($tempEnv);
+
+            $this->assertStringContainsString('MAIL_MAILER=smtp', $updatedEnv);
+            $this->assertStringContainsString('MAIL_HOST=smtp.colla.cat', $updatedEnv);
+            $this->assertStringContainsString('MAIL_PORT=465', $updatedEnv);
+            $this->assertStringContainsString('MAIL_SCHEME=smtps', $updatedEnv);
+            $this->assertStringContainsString('MAIL_USERNAME=no-reply@colla.cat', $updatedEnv);
+            $this->assertStringContainsString('MAIL_PASSWORD="s3cr3t#pass"', $updatedEnv);
+            $this->assertStringContainsString('MAIL_FROM_ADDRESS=no-reply@colla.cat', $updatedEnv);
+        } finally {
+            if (file_exists($tempEnv)) unlink($tempEnv);
+        }
+    }
+
+    public function test_install_persists_sendmail_and_derives_from_address_from_app_url(): void {
+        $tempEnv = tempnam(sys_get_temp_dir(), 'env_sendmail_');
+        file_put_contents($tempEnv, "APP_NAME=Laravel\nAPP_URL=http://localhost:8000\nDB_CONNECTION=sqlite\nMAIL_MAILER=log\nMAIL_FROM_ADDRESS=\"hello@example.com\"\n");
+
+        try {
+            $service = new InstallerService;
+            $service->install([
+                'app_url' => 'https://gegants.example.cat/colla',
+                'db_connection' => 'sqlite',
+                'mail_mailer' => 'sendmail',
+                'admin_name' => 'Carles',
+                'admin_email' => 'carles@colla.cat',
+                'admin_password' => 'secret1234',
+                'colla_name' => 'Colla del Poble',
+                'primary_color' => '#2563eb',
+            ], $tempEnv);
+
+            $updatedEnv = (string) file_get_contents($tempEnv);
+
+            $this->assertStringContainsString('MAIL_MAILER=sendmail', $updatedEnv);
+            $this->assertStringContainsString('MAIL_FROM_ADDRESS=no-reply@gegants.example.cat', $updatedEnv);
+        } finally {
+            if (file_exists($tempEnv)) unlink($tempEnv);
+        }
+    }
 }

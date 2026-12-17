@@ -28,16 +28,22 @@ let routeTheme: SystemBarTheme = SYSTEM_BAR_THEMES.lightBars;
 let lastAppliedTheme: SystemBarTheme | null = null;
 const modalStack: Array<{ key: string; theme: SystemBarTheme }> = [];
 
+const ROUTE_SYSTEM_BAR_THEMES: Record<string, SystemBarTheme> = {
+  '/login': SYSTEM_BAR_THEMES.darkBars,
+  '/register': SYSTEM_BAR_THEMES.darkBars,
+  '/forgot-password': SYSTEM_BAR_THEMES.darkBars,
+  '/tabs/gallery': SYSTEM_BAR_THEMES.darkBars,
+  '/tabs/profile': SYSTEM_BAR_THEMES.profileBars,
+  '/connect': SYSTEM_BAR_THEMES.profileBars,
+};
+
 /**
  * Resolves the expected status/navigation bar contrast theme for an app route path.
  */
 export function resolveRouteSystemBarsTheme(path: string): SystemBarTheme {
-  if (path.startsWith('/login') || path.startsWith('/register') || path.startsWith('/tabs/gallery')) {
-    return SYSTEM_BAR_THEMES.darkBars;
-  }
-  if (path.startsWith('/tabs/profile') || path.startsWith('/connect')) return SYSTEM_BAR_THEMES.profileBars;
+  const match = Object.entries(ROUTE_SYSTEM_BAR_THEMES).find(([prefix]) => path.startsWith(prefix));
 
-  return SYSTEM_BAR_THEMES.lightBars;
+  return match?.[1] ?? SYSTEM_BAR_THEMES.lightBars;
 }
 
 async function applySystemBarsTheme(theme: SystemBarTheme): Promise<void> {

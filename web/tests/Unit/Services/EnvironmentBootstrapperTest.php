@@ -58,21 +58,26 @@ class EnvironmentBootstrapperTest extends TestCase {
     }
 
     public function test_throws_translated_error_when_env_example_is_missing(): void {
-        $langDir = $this->tempDir . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . 'ca';
+        $backendDir = $this->tempDir . DIRECTORY_SEPARATOR . 'backend';
+        $langDir = $this->tempDir . DIRECTORY_SEPARATOR . 'web' . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . 'ca';
+        mkdir($backendDir, 0755, true);
         mkdir($langDir, 0755, true);
-        copy(base_path('lang/ca/install.php'), $langDir . DIRECTORY_SEPARATOR . 'install.php');
+        copy(base_path('../web/lang/ca/install.php'), $langDir . DIRECTORY_SEPARATOR . 'install.php');
 
         $this->expectException(EnvironmentBootstrapException::class);
-        $this->expectExceptionMessage(__('install.env_example_missing'));
+        $this->expectExceptionMessage(__('web::install.env_example_missing'));
 
-        EnvironmentBootstrapper::ensureEnvironmentFile($this->tempDir);
+        EnvironmentBootstrapper::ensureEnvironmentFile($backendDir);
     }
 
     public function test_falls_back_to_translation_key_when_lang_file_is_absent(): void {
-        $this->expectException(EnvironmentBootstrapException::class);
-        $this->expectExceptionMessage('install.env_example_missing');
+        $backendDir = $this->tempDir . DIRECTORY_SEPARATOR . 'backend';
+        mkdir($backendDir, 0755, true);
 
-        EnvironmentBootstrapper::ensureEnvironmentFile($this->tempDir);
+        $this->expectException(EnvironmentBootstrapException::class);
+        $this->expectExceptionMessage('web::install.env_example_missing');
+
+        EnvironmentBootstrapper::ensureEnvironmentFile($backendDir);
     }
 
     public function test_detects_http_and_https_app_urls_from_server_vars(): void {
@@ -114,6 +119,14 @@ class EnvironmentBootstrapperTest extends TestCase {
         $this->assertNull(EnvironmentBootstrapper::detectAppUrl([]));
         $this->assertNull(EnvironmentBootstrapper::detectAppUrl(['HTTP_HOST' => "evil.com\nAPP_DEBUG=true"]));
         $this->assertNull(EnvironmentBootstrapper::detectAppUrl(['HTTP_HOST' => 'evil.com/path']));
+    }
+
+    public function test_replace_values_quotes_special_characters_and_strips_newlines(): void {
+        $result = EnvironmentBootstrapper::replaceValues("MAIL_PASSWORD=null\n", [
+            'MAIL_PASSWORD' => "p@ss#1\$2\"3\nAPP_DEBUG=true",
+        ]);
+
+        $this->assertSame("MAIL_PASSWORD=\"p@ss#1\\\$2\\\"3APP_DEBUG=true\"\n", $result);
     }
 
     private function removeDirectory(string $directory): void {

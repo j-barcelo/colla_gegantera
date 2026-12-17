@@ -58,3 +58,10 @@ export interface UpdatePasswordData {
   password: string;
   password_confirmation: string;
 }
+
+export interface ResetPasswordData {
+  email: string;
+  code: string;
+  password: string;
+  password_confirmation: string;
+}

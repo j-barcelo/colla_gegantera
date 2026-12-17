@@ -30,6 +30,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { guestOnly: true },
   },
   {
+    path: '/forgot-password',
+    name: 'ForgotPassword',
+    component: () => import('@/modules/auth/views/ForgotPassword/ForgotPasswordPage.vue'),
+    meta: { guestOnly: true },
+  },
+  {
     path: '/tabs/',
     component: TabsPage,
     children: [
@@ -62,7 +68,7 @@ const router = createRouter({
 
 router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormalized, next: NavigationGuardNext) => {
   const token = getStoredToken();
-  const isPublicRoute = Boolean(to.meta.guestOnly);
+  const isGuestOnly = Boolean(to.meta.guestOnly);
 
   // En APK genèrica sense colla configurada, redirigeix a la pantalla de connexió
   if (isGenericCollaMode() && !token && !getApiBaseUrl() && to.name !== 'ConnectColla') {
@@ -70,17 +76,15 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
   }
 
   // Si no té token i intenta accedir a qualsevol ruta privada
-  if (!token && !isPublicRoute) return next({ name: 'Login' });
+  if (!token && !isGuestOnly) return next({ name: 'Login' });
 
-  // Si ja té sessió iniciada i va a login o registre
-  if (token && to.meta.guestOnly) return next('/tabs/home');
+  // Si ja té sessió iniciada i va a una ruta com login o regiter
+  if (token && isGuestOnly) return next('/tabs/home');
 
   // Si té sessió activa i no s'ha carregat l'usuari en memòria
-  if (token && !isPublicRoute) {
+  if (token && !isGuestOnly) {
     const { user, fetchUser } = useAuth();
-    if (!user.value) {
-      await fetchUser();
-    }
+    if (!user.value) await fetchUser();
   }
 
   // Si requereix permisos d'administrador

@@ -74,6 +74,8 @@ class InstallerService {
             $envValues['APP_URL'] = $appUrl;
         }
 
+        $envValues = array_merge($envValues, $this->configureMail($data));
+
         $targetEnvPath = $envPath ?? (app()->runningUnitTests() ? null : base_path('.env'));
         if ($targetEnvPath !== null && file_exists($targetEnvPath)) {
             $this->updateEnvironmentFile($targetEnvPath, $envValues);
@@ -142,6 +144,48 @@ class InstallerService {
         }
 
         return $envValues;
+    }
+
+    /**
+     * Build mail environment values when optional SMTP configuration is selected.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, string>
+     */
+    protected function configureMail(array $data): array {
+        $mailer = (string) ($data['mail_mailer'] ?? '');
+
+        if ($mailer === 'sendmail') {
+            $values = ['MAIL_MAILER' => 'sendmail'];
+            $fromAddress = trim((string) ($data['mail_from_address'] ?? ''));
+
+            if ($fromAddress === '') {
+                $host = parse_url((string) ($data['app_url'] ?? ''), PHP_URL_HOST);
+                if (is_string($host) && str_contains($host, '.') && filter_var($host, FILTER_VALIDATE_IP) === false) {
+                    $fromAddress = "no-reply@{$host}";
+                }
+            }
+
+            if ($fromAddress !== '') $values['MAIL_FROM_ADDRESS'] = $fromAddress;
+
+            return $values;
+        }
+
+        if ($mailer !== 'smtp') return [];
+
+        $scheme = trim((string) ($data['mail_scheme'] ?? ''));
+        $username = trim((string) ($data['mail_username'] ?? ''));
+        $password = (string) ($data['mail_password'] ?? '');
+
+        return [
+            'MAIL_MAILER' => 'smtp',
+            'MAIL_HOST' => trim((string) ($data['mail_host'] ?? '')),
+            'MAIL_PORT' => (string) ($data['mail_port'] ?? '587'),
+            'MAIL_SCHEME' => $scheme !== '' ? $scheme : 'null',
+            'MAIL_USERNAME' => $username !== '' ? $username : 'null',
+            'MAIL_PASSWORD' => $password !== '' ? $password : 'null',
+            'MAIL_FROM_ADDRESS' => trim((string) ($data['mail_from_address'] ?? '')),
+        ];
     }
 
     /**

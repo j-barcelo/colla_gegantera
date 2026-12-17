@@ -23,10 +23,13 @@ if (installMountEl) {
   const csrfToken = installMountEl.dataset.csrf ?? '';
   const initialAppUrl = installMountEl.dataset.appUrl ?? window.location.origin;
   const initialOld = installMountEl.dataset.old
-    ? (JSON.parse(installMountEl.dataset.old) as Record<string, string>)
+    ? (JSON.parse(installMountEl.dataset.old) as Record<string, string | null>)
     : {};
   const initialErrors = installMountEl.dataset.errors
     ? (JSON.parse(installMountEl.dataset.errors) as Record<string, string[]>)
+    : {};
+  const messages = installMountEl.dataset.messages
+    ? (JSON.parse(installMountEl.dataset.messages) as Record<string, string>)
     : {};
 
   createApp(InstallWizard, {
@@ -35,6 +38,7 @@ if (installMountEl) {
     initialAppUrl,
     initialOld,
     initialErrors,
+    messages,
   }).mount(installMountEl);
 }
 
@@ -53,9 +57,9 @@ if (statusEl) {
     const data = await apiFetch<MessageResponse>('/api/message');
     if (statusLabelEl) statusLabelEl.hidden = false;
     statusEl.textContent = data.message;
-    if (timestampEl) timestampEl.textContent = `Timestamp: ${data.timestamp}`;
+    if (timestampEl) timestampEl.textContent = `${timestampEl.dataset.prefix ?? ''}${data.timestamp}`;
   } catch (err: unknown) {
-    statusEl.textContent = "No s'ha pogut connectar amb l'API del backend.";
+    statusEl.textContent = statusEl.dataset.errorMessage ?? '';
 
     console.error('Error carregant API:', err);
   }

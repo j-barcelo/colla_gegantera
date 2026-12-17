@@ -55,6 +55,7 @@ const resolvedAutocomplete = computed(() => {
   if (fieldName === 'name') return 'given-name';
   if (fieldName === 'surname') return 'family-name';
   if (fieldName === 'address') return 'street-address';
+  if (fieldName === 'code') return 'one-time-code';
   return undefined;
 });
 
