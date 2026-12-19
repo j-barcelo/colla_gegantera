@@ -3,9 +3,11 @@
 namespace Web\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Throwable;
 use Web\Requests\InstallRequest;
+use Web\Requests\TestDatabaseRequest;
 use Web\Services\InstallerService;
 
 class InstallController {
@@ -36,5 +38,20 @@ class InstallController {
         }
 
         return redirect()->route('home')->with('status', __('web::install.completed'));
+    }
+
+    /**
+     * Verify database credentials from Step 1 before advancing the wizard.
+     */
+    public function testDatabase(TestDatabaseRequest $request): JsonResponse {
+        try {
+            $this->installer->testDatabaseConnection($request->validated());
+        } catch (Throwable $exception) {
+            return response()->json([
+                'message' => __('web::install.db_error_prefix') . $exception->getMessage(),
+            ], 422);
+        }
+
+        return response()->json(['ok' => true]);
     }
 }

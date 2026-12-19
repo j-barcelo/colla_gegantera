@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onUnmounted, ref } from 'vue';
 import defaultLogoUrl from '../../../../../assets/images/logo-colla.svg';
 import { useForm } from '../../../../forms/composables/useForm';
 import { VALIDATION_MESSAGES } from '../../../../core/constants/messages';
@@ -55,7 +55,11 @@ const logoInputRef = ref<InstanceType<typeof AppFileInput> | null>(null);
 const pendingLogoFile = ref<File | null>(null);
 const logoPreviewUrl = ref('');
 
-const { registerInput, validate: validateFields } = useForm(['colla_name', 'primary_color'] as const);
+const {
+  registerInput,
+  validate: validateFields,
+  validateFieldIfTouched,
+} = useForm(['colla_name', 'primary_color'] as const);
 
 const validateCollaName = validators.required(VALIDATION_MESSAGES.collaNameRequired);
 const validatePrimaryColor = validators.hexColor(VALIDATION_MESSAGES.required, VALIDATION_MESSAGES.hexColorInvalid);
@@ -107,15 +111,15 @@ const onLogoFileChange = (files: File[]): void => {
   emit('logo-preview-change', logoPreviewUrl.value);
 };
 
-const selectColorPreset = (hex: string): void => {
+const applyPrimaryColor = (hex: string): void => {
   primaryColor.value = hex;
   primaryColorError.value = '';
+  void nextTick(() => validateFieldIfTouched('primary_color'));
 };
 
 const onColorPickerInput = (event: Event): void => {
   const target = event.target as HTMLInputElement;
-  primaryColor.value = target.value.toLowerCase();
-  primaryColorError.value = '';
+  applyPrimaryColor(target.value.toLowerCase());
 };
 
 const validate = (): boolean => validateFields() && !logoError.value;
@@ -136,10 +140,7 @@ defineExpose({
       <img
         :src="currentLogoSrc"
         :alt="collaName || DEFAULT_BRANDING.colla_name"
-        :class="[
-          'c-branding-form__preview-logo',
-          { 'c-branding-form__preview-logo--default': isDefaultLogoActive },
-        ]"
+        :class="['c-branding-form__preview-logo', { 'c-branding-form__preview-logo--default': isDefaultLogoActive }]"
         width="240"
         height="100"
       />
@@ -173,7 +174,7 @@ defineExpose({
         name="colla_name"
         :label="collaNameLabel"
         :placeholder="collaNamePlaceholder"
-        :required="true"
+        required
         :disabled="disabled"
         :validator="validateCollaName"
       />
@@ -194,7 +195,7 @@ defineExpose({
             :aria-label="`${preset.label} (${preset.hex})`"
             :aria-pressed="normalizedPreviewColor === preset.hex"
             :disabled="disabled"
-            @click="selectColorPreset(preset.hex)"
+            @click="applyPrimaryColor(preset.hex)"
           ></button>
         </fieldset>
         <AppInput
@@ -206,7 +207,7 @@ defineExpose({
           name="primary_color"
           :label="hexInputLabel"
           :placeholder="DEFAULT_BRANDING.primary_color"
-          :required="true"
+          required
           :disabled="disabled"
           :validator="validatePrimaryColor"
         >

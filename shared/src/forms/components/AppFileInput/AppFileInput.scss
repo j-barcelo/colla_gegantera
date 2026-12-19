@@ -1,3 +1,11 @@
+@use '../../../../styles/2-tools/functions' as *;
+
 .c-file-input {
   display: inline-flex;
+
+  &__icon {
+    flex-shrink: 0;
+    width: to-rem(20);
+    height: to-rem(20);
+  }
 }

@@ -8,8 +8,8 @@ export const auth = {
     passwordLabel: 'Contrasenya',
     passwordPlaceholder: 'Contrasenya',
     forgotPassword: 'No recordes la contrasenya?',
-    submit: 'INICIAR SESSIÓ',
-    submitting: 'INICIANT SESSIÓ...',
+    submit: 'Iniciar sessió',
+    submitting: 'Iniciant sessió...',
     noAccount: "No tens compte? Registra't",
   },
   register: {

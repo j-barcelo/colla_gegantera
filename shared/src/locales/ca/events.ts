@@ -1,5 +1,5 @@
 export const events = {
-  viewMap: 'VEURE MAPA',
+  viewMap: 'Veure mapa',
   itineraryTitle: 'Itinerari',
   attendanceTitle: 'Assistència',
   confirmedMessage: 'Has confirmat que hi assistiràs!',

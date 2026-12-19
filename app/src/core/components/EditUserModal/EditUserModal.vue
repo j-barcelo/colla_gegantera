@@ -5,7 +5,7 @@ import { useErrorToast } from '@/core/composables/useErrorToast';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
-import { AppInput, iconClose } from '@shared';
+import { AppInput, iconClose, pathCall, pathLocationOn } from '@shared';
 import type { UpdateProfileData, User } from '@/modules/auth/types/auth';
 import { validators } from '@shared/forms/utils/validators';
 import { computed, ref, watch } from 'vue';
@@ -95,7 +95,11 @@ const handleClose = (): void => {
   emit('close');
 };
 
-const validateOptionalText = (value: string, isOptional: boolean, validator: (val: string) => string): string | null => {
+const validateOptionalText = (
+  value: string,
+  isOptional: boolean,
+  validator: (val: string) => string,
+): string | null => {
   if (isOptional && !value.trim()) return null;
   return validator(value) || null;
 };
@@ -187,6 +191,7 @@ const handleSubmit = (): void => {
               type="tel"
               name="phone"
               autocomplete="tel"
+              :icon="pathCall"
               :label="t('profile.details.phone')"
               :placeholder="t('profile.details.phone')"
               :disabled="isSaving"
@@ -198,6 +203,7 @@ const handleSubmit = (): void => {
               v-model="formData.address"
               type="text"
               name="address"
+              :icon="pathLocationOn"
               :label="t('profile.details.address')"
               :placeholder="t('profile.details.address')"
               :disabled="isSaving"

@@ -10,7 +10,7 @@ export const profile = {
   details: {
     title: 'Dades personals',
     editAriaLabel: 'Editar dades personals',
-    editButton: 'EDITAR',
+    editButton: 'Editar',
     contactHeading: 'Dades de contacte',
     name: 'Nom',
     surname: 'Cognoms',
@@ -25,7 +25,7 @@ export const profile = {
   },
   security: {
     title: 'Seguretat',
-    changePasswordButton: 'MODIFICAR CONTRASENYA',
+    changePasswordButton: 'Modificar contrasenya',
   },
   notifications: {
     avatarTitle: 'Fotografia de perfil',
@@ -45,7 +45,7 @@ export const profile = {
     saving: 'Desant...',
     pendingInvitation: 'Invitació pendent',
     cancelAuthorization: 'Cancel·lar autorització',
-    deleteUser: 'ELIMINAR USUARI',
+    deleteUser: 'Eliminar usuari',
   },
   passwordForm: {
     currentPasswordLabel: 'Contrasenya actual',

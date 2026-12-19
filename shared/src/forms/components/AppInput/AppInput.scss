@@ -2,17 +2,18 @@
 @use '../../../../styles/2-tools/mixins' as *;
 
 .c-input {
-  box-sizing: border-box;
+  --c-input-bg: var(--cl-light);
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  height: to-rem(62);
+  height: to-rem(60);
   padding-block: to-rem(8);
   padding-inline: to-rem(14);
-  background-color: var(--cl-light);
+  background-color: var(--c-input-bg);
   border: to-rem(1.5) solid transparent;
   border-left: to-rem(8) solid transparent;
   border-radius: to-rem(8);
@@ -22,33 +23,44 @@
     transition: none;
   }
 
-  &.c-input--outline {
+  &--outline {
     border-color: var(--cl-dark);
     border-left-width: to-rem(1.5);
   }
 
-  &.c-input--labeled {
-    gap: to-rem(2);
+  &--labeled {
+    gap: 0;
     height: auto;
-    min-height: to-rem(62);
-    padding-block: to-rem(8) to-rem(10);
+    min-height: to-rem(60);
+    padding-block: to-rem(6) to-rem(8);
   }
 
-  &.c-input--multiline {
+  &--multiline {
     height: auto;
-    min-height: to-rem(62);
+    min-height: to-rem(60);
     padding-block: to-rem(12);
   }
 
-  &.c-input--auto-width {
+  &--auto-width {
     align-self: flex-start;
     width: fit-content;
     min-width: to-rem(250);
   }
 
-  &.c-input--error {
+  &--error {
+    height: auto;
+    min-height: to-rem(60);
     border-color: var(--cl-danger);
     border-left: to-rem(8) solid var(--cl-danger);
+  }
+
+  &:has(.c-input__control:autofill) {
+    --c-input-bg: color-mix(in srgb, var(--cl-primary) 12%, var(--cl-light));
+  }
+
+  &:has(.c-input__control:focus-visible) {
+    outline: to-rem(2) solid var(--cl-dark);
+    outline-offset: to-rem(-4);
   }
 
   &__label {
@@ -56,8 +68,57 @@
 
     @include font('small');
 
-    font-weight: var(--fw-semibold);
-    color: var(--cl-text-muted);
+    font-weight: var(--fw-regular);
+    color: var(--cl-primary);
+
+    &--floating {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: to-rem(20);
+      margin-block-end: to-rem(-5);
+      contain: inline-size;
+      overflow: hidden;
+      text-overflow: clip;
+      color: var(--cl-border);
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translateY(to-rem(10));
+      transition:
+        transform 0.2s ease,
+        font-size 0.2s ease,
+        color 0.2s ease;
+
+      @include font('text-sm');
+
+      @include breakpoint('lg') {
+        height: to-rem(30);
+        margin-block-end: to-rem(-10);
+        transform: translateY(to-rem(12));
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &--with-toggle {
+      width: calc(100% - to-rem(32));
+    }
+
+    &--with-prefix {
+      padding-inline-start: to-rem(24);
+    }
+
+    &--raised {
+      height: auto;
+      margin-block-end: 0;
+
+      @include font('small');
+
+      color: var(--cl-primary);
+      transform: translateY(0);
+    }
   }
 
   &__required {
@@ -82,12 +143,24 @@
     min-width: 0;
   }
 
+  &__prefix-icon {
+    flex-shrink: 0;
+    width: to-rem(22);
+    height: to-rem(22);
+    margin-block: to-rem(-1);
+    margin-inline: to-rem(-8) to-rem(10);
+    color: var(--cl-primary);
+    transition: transform 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
   &__control {
-    box-sizing: border-box;
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    padding: 0;
     font-family: inherit;
 
     @include font('text-sm');
@@ -103,6 +176,11 @@
       opacity: 100%;
     }
 
+    &:autofill {
+      caret-color: var(--cl-dark);
+      box-shadow: 0 0 0 to-rem(1000) var(--c-input-bg) inset;
+    }
+
     &--placeholder {
       color: var(--cl-border);
     }
@@ -116,15 +194,26 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
+    margin-block: to-rem(-2);
     margin-inline-start: to-rem(8);
-
-    @include font('text-md');
-
     color: var(--cl-primary);
     cursor: pointer;
     background: transparent;
     border: none;
+    transition: transform 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__prefix-icon--centered,
+  &__toggle-pw--centered {
+    transform: translateY(to-rem(-8));
+
+    @include breakpoint('lg') {
+      transform: translateY(to-rem(-10));
+    }
   }
 
   &__icon {
@@ -135,12 +224,5 @@
     height: to-rem(24);
     color: inherit;
     fill: currentcolor;
-
-    svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      fill: currentcolor;
-    }
   }
 }

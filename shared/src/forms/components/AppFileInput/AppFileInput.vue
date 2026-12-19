@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import AppButton from '../../../ui/AppButton/AppButton.vue';
+import { pathUpload } from '../../../core/icons';
+import AppButton, { type ButtonVariant } from '../../../ui/AppButton/AppButton.vue';
 
 interface Props {
   id: string;
@@ -10,7 +11,7 @@ interface Props {
   accept?: string;
   multiple?: boolean;
   disabled?: boolean;
-  buttonVariant?: 'outline-light' | 'outline-primary' | 'outline-dark' | 'primary' | 'outline';
+  buttonVariant?: ButtonVariant;
 }
 
 withDefaults(defineProps<Props>(), {
@@ -60,7 +61,10 @@ defineExpose({
       class="u-visually-hidden"
       @change="onFileChange"
     />
-    <AppButton type="button" :variant="buttonVariant" :disabled="disabled" @click="open">
+    <AppButton type="button" :variant="buttonVariant" :disabled="disabled" :uppercase="false" @click="open">
+      <svg class="c-file-input__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
+        <path :d="pathUpload" />
+      </svg>
       {{ buttonLabel }}
     </AppButton>
   </div>

@@ -11,5 +11,6 @@ export const common = {
   search: 'Cercar',
   accept: "D'acord",
   closeNotification: 'Tancar notificació',
+  showPassword: 'Mostra la contrasenya',
+  hidePassword: 'Amaga la contrasenya',
 } as const;
-

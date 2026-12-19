@@ -20,6 +20,7 @@ document.head.appendChild(linkFavicon);
 const installMountEl = document.getElementById('install-app');
 if (installMountEl) {
   const action = installMountEl.dataset.action ?? '/install';
+  const testDatabaseUrl = installMountEl.dataset.testDbUrl ?? '/install/test-database';
   const csrfToken = installMountEl.dataset.csrf ?? '';
   const initialAppUrl = installMountEl.dataset.appUrl ?? window.location.origin;
   const initialOld = installMountEl.dataset.old
@@ -34,6 +35,7 @@ if (installMountEl) {
 
   createApp(InstallWizard, {
     action,
+    testDatabaseUrl,
     csrfToken,
     initialAppUrl,
     initialOld,

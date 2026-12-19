@@ -87,3 +87,35 @@
     grid-template-columns: repeat(8, 1fr);
   }
 }
+
+/* ══════════════════════════════════════
+    Dropdowns
+   ══════════════════════════════════════ */
+@mixin dropdown-menu {
+  position: absolute;
+  inset-block-start: 100%;
+  z-index: 20;
+  overflow: hidden;
+  list-style: none;
+  background-color: var(--cl-light);
+  box-shadow: 0 to-rem(10) to-rem(20) rgb(0 0 0 / 10%);
+}
+
+@mixin dropdown-option {
+  display: block;
+  width: 100%;
+  padding-block: to-rem(12);
+
+  @include font('text-sm');
+
+  font-weight: var(--fw-regular);
+  color: var(--cl-dark);
+  text-align: start;
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+
+  &:hover {
+    background-color: var(--cl-surface-muted);
+  }
+}

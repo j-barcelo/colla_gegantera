@@ -2,7 +2,6 @@
 @use '../../../styles/2-tools/mixins' as *;
 
 .c-btn {
-  box-sizing: border-box;
   display: inline-flex;
   gap: to-rem(10);
   align-items: center;
@@ -28,7 +27,6 @@
     transform 0.1s ease;
 
   @media (prefers-reduced-motion: reduce) {
-    transform: none;
     transition: none;
   }
 
@@ -40,9 +38,12 @@
     }
   }
 
+  &--uppercase {
+    text-transform: uppercase;
+  }
+
   &--outline-light {
     color: var(--cl-light);
-    background-color: transparent;
     border-color: var(--cl-light);
 
     &:hover {
@@ -53,7 +54,6 @@
 
   &--outline-primary {
     color: var(--cl-primary);
-    background-color: transparent;
     border-color: var(--cl-primary);
 
     &:hover {
@@ -64,32 +64,11 @@
 
   &--outline-dark {
     color: var(--cl-dark);
-    background-color: transparent;
     border-color: var(--cl-dark);
 
     &:hover {
       color: var(--cl-light);
       background-color: var(--cl-dark);
-    }
-  }
-
-  &--primary {
-    color: var(--cl-light);
-    background-color: var(--cl-primary);
-    border-color: var(--cl-primary);
-
-    &:hover {
-      opacity: 90%;
-    }
-  }
-
-  &--outline {
-    color: var(--cl-text-muted);
-    background-color: var(--cl-light);
-    border-color: var(--cl-border);
-
-    &:hover {
-      background-color: var(--cl-surface-muted);
     }
   }
 }

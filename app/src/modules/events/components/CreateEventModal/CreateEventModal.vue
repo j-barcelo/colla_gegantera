@@ -294,7 +294,7 @@ const handleSubmit = (): void => {
             v-model="title"
             type="text"
             name="title"
-            show-label
+            floating-label
             required
             :label="t('events.createModal.titleLabel')"
             :placeholder="t('events.createModal.titlePlaceholder')"
@@ -329,7 +329,7 @@ const handleSubmit = (): void => {
             type="text"
             name="location"
             variant="outline"
-            show-label
+            floating-label
             required
             :label="t('events.createModal.locationLabel')"
             :placeholder="t('events.createModal.locationPlaceholder')"
@@ -342,7 +342,7 @@ const handleSubmit = (): void => {
             type="text"
             name="address"
             variant="outline"
-            show-label
+            floating-label
             :label="t('events.createModal.addressLabel')"
             :placeholder="t('events.createModal.addressPlaceholder')"
             :disabled="isSaving"
@@ -355,7 +355,7 @@ const handleSubmit = (): void => {
             type="text"
             name="map_url"
             variant="outline"
-            show-label
+            floating-label
             :label="t('events.createModal.mapUrlLabel')"
             :placeholder="t('events.createModal.mapUrlPlaceholder')"
             :disabled="isSaving"
@@ -367,7 +367,7 @@ const handleSubmit = (): void => {
             id="create-event-description"
             v-model="description"
             type="textarea"
-            show-label
+            floating-label
             :rows="3"
             :label="t('events.createModal.descriptionLabel')"
             :placeholder="t('events.createModal.descriptionPlaceholder')"

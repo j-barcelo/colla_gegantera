@@ -58,6 +58,19 @@ export function useForm<T extends string>(fields: readonly T[], options: UseForm
     inputRefs.get(field)?.validateIfTouched();
   };
 
+  const applyFieldErrors = (source: Record<string, string[]>, extraKeys: readonly string[] = []): boolean => {
+    let hasError = extraKeys.some((key) => Boolean(source[key]?.[0]));
+
+    for (const field of fields) {
+      if (source[field]?.[0]) {
+        errors[field] = source[field][0];
+        hasError = true;
+      }
+    }
+
+    return hasError;
+  };
+
   const handleServerErrors = (err: unknown, overrideFallback?: string): void => {
     const fallback = overrideFallback || options.fallbackMessage || FORM_MESSAGES.genericError;
     const connectionMsg = options.connectionMessage || FORM_MESSAGES.connectionError;
@@ -94,7 +107,7 @@ export function useForm<T extends string>(fields: readonly T[], options: UseForm
     resetErrors,
     validate,
     validateFieldIfTouched,
+    applyFieldErrors,
     handleServerErrors,
   };
 }
-

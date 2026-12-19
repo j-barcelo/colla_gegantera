@@ -11,3 +11,35 @@
     padding-inline: to-rem(32);
   }
 }
+
+.o-form-group {
+  --form-group-color: var(--cl-light);
+
+  display: flex;
+  flex-direction: column;
+  gap: to-rem(12);
+  width: 100%;
+  min-width: 0;
+  border: 0;
+
+  &:not(:last-of-type) {
+    padding-block-end: to-rem(18);
+    margin-block-end: to-rem(4);
+    border-block-end: to-rem(1) solid color-mix(in srgb, var(--form-group-color) 30%, transparent);
+  }
+
+  &__title {
+    margin-block-end: to-rem(10);
+
+    @include font('text-sm');
+
+    color: var(--form-group-color);
+  }
+
+  &__hint {
+    @include font('small');
+
+    color: var(--form-group-color);
+    opacity: 85%;
+  }
+}

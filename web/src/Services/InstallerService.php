@@ -10,6 +10,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PDO;
+use Throwable;
+use Web\Exceptions\DatabaseConnectionException;
 
 class InstallerService {
     private BrandingService $brandingService;
@@ -23,12 +26,48 @@ class InstallerService {
      */
     public function isInstalled(): bool {
         try {
-            if (!Schema::hasTable('users') || !Schema::hasTable('roles') || !Schema::hasTable('role_user')) return false;
+            $hasTables = Schema::hasTable('users') && Schema::hasTable('roles') && Schema::hasTable('role_user');
 
-            return User::whereHas('roles', fn ($q) => $q->whereIn('slug', ['admin', Role::ADMIN_SLUG])->orWhereIn('name', ['admin', Role::ADMIN_NAME]))->exists();
-        } catch (\Throwable) {
+            return $hasTables && User::whereHas(
+                'roles',
+                fn ($q) => $q->whereIn('slug', ['admin', Role::ADMIN_SLUG])->orWhereIn('name', ['admin', Role::ADMIN_NAME]),
+            )->exists();
+        } catch (Throwable) {
             return false;
         }
+    }
+
+    /**
+     * Verify database connectivity before persisting configuration or running migrations.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function testDatabaseConnection(array $data): void {
+        $connection = (string) $data['db_connection'];
+
+        if ($connection === 'sqlite') {
+            $sqliteDatabase = database_path('database.sqlite');
+            $directory = dirname($sqliteDatabase);
+            $writableDir = is_dir($directory) ? $directory : dirname($directory);
+
+            if ((file_exists($sqliteDatabase) && !is_writable($sqliteDatabase)) || !is_writable($writableDir)) {
+                throw new DatabaseConnectionException(__('web::install.sqlite_not_writable'));
+            }
+
+            return;
+        }
+
+        ['host' => $host, 'port' => $port, 'database' => $database, 'username' => $username, 'password' => $password] = $this->resolveServerDatabaseConfig($connection, $data);
+
+        $dsn = $connection === 'pgsql'
+            ? "pgsql:host={$host};port={$port};dbname={$database}"
+            : "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
+
+        $pdo = new PDO($dsn, $username, $password, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_TIMEOUT => 5,
+        ]);
+        $pdo->query('SELECT 1');
     }
 
     /**
@@ -112,11 +151,7 @@ class InstallerService {
                 'DB_DATABASE' => $sqliteDatabase,
             ];
         } else {
-            $host = (string) ($data['db_host'] ?? '127.0.0.1');
-            $port = (string) ($data['db_port'] ?? ($connection === 'pgsql' ? '5432' : '3306'));
-            $database = (string) ($data['db_database'] ?? 'laravel');
-            $username = (string) ($data['db_username'] ?? 'root');
-            $password = (string) ($data['db_password'] ?? '');
+            ['host' => $host, 'port' => $port, 'database' => $database, 'username' => $username, 'password' => $password] = $this->resolveServerDatabaseConfig($connection, $data, 'laravel', 'root');
 
             config([
                 "database.connections.{$connection}.host" => $host,
@@ -144,6 +179,22 @@ class InstallerService {
         }
 
         return $envValues;
+    }
+
+    /**
+     * Resolve server-based database connection parameters with sensible defaults.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{host: string, port: string, database: string, username: string, password: string}
+     */
+    protected function resolveServerDatabaseConfig(string $connection, array $data, string $defaultDatabase = '', string $defaultUsername = ''): array {
+        return [
+            'host' => (string) ($data['db_host'] ?? '127.0.0.1'),
+            'port' => (string) ($data['db_port'] ?? ($connection === 'pgsql' ? '5432' : '3306')),
+            'database' => (string) ($data['db_database'] ?? $defaultDatabase),
+            'username' => (string) ($data['db_username'] ?? $defaultUsername),
+            'password' => (string) ($data['db_password'] ?? ''),
+        ];
     }
 
     /**
@@ -211,7 +262,7 @@ class InstallerService {
             Artisan::call('storage:link');
 
             return true;
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return false;
         }
     }

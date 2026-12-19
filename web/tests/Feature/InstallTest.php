@@ -18,6 +18,7 @@ class InstallTest extends TestCase {
     use RefreshDatabase;
 
     private const string INSTALL_URL = '/install';
+    private const string TEST_DATABASE_URL = '/install/test-database';
     private const string HOME_URL = '/';
     private const string ADMIN_NAME = 'Joan';
     private const string ADMIN_SURNAME = 'Geganter';
@@ -242,5 +243,49 @@ class InstallTest extends TestCase {
         $this->assertArrayNotHasKey('mail_password', $oldInput);
         $this->assertArrayNotHasKey('db_password', $oldInput);
         $this->assertArrayNotHasKey('admin_password', $oldInput);
+    }
+
+    public function test_database_connection_check_succeeds_for_sqlite_before_install(): void {
+        config(['cache.default' => 'database']);
+
+        $this->postJson(self::TEST_DATABASE_URL, ['db_connection' => 'sqlite'])
+            ->assertOk()
+            ->assertExactJson(['ok' => true]);
+
+        $this->assertSame('file', config('cache.default'));
+    }
+
+    public function test_database_connection_check_validates_server_credentials(): void {
+        $this->postJson(self::TEST_DATABASE_URL, ['db_connection' => 'mysql'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['db_host', 'db_port', 'db_database', 'db_username']);
+
+        $this->postJson(self::TEST_DATABASE_URL, ['db_connection' => 'oracle'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['db_connection']);
+    }
+
+    public function test_database_connection_check_returns_422_on_failure(): void {
+        $mockInstaller = $this->createMock(InstallerService::class);
+        $mockInstaller->method('isInstalled')->willReturn(false);
+        $mockInstaller->method('testDatabaseConnection')->willThrowException(new \RuntimeException('Access denied'));
+        $this->app->instance(InstallerService::class, $mockInstaller);
+
+        $this->postJson(self::TEST_DATABASE_URL, [
+            'db_connection' => 'mysql',
+            'db_host' => '127.0.0.1',
+            'db_port' => 3306,
+            'db_database' => 'colla',
+            'db_username' => 'root',
+            'db_password' => 'wrong',
+        ])
+            ->assertUnprocessable()
+            ->assertExactJson(['message' => __('web::install.db_error_prefix') . 'Access denied']);
+    }
+
+    public function test_database_connection_check_is_blocked_after_installation(): void {
+        User::factory()->admin()->create();
+
+        $this->postJson(self::TEST_DATABASE_URL, ['db_connection' => 'sqlite'])->assertNotFound();
     }
 }
