@@ -2,10 +2,13 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Concerns\HasMailBranding;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class PasswordResetCodeNotification extends Notification {
+    use HasMailBranding;
+
     public function __construct(
         public string $code,
         public int $expireMinutes,
@@ -24,11 +27,14 @@ class PasswordResetCodeNotification extends Notification {
      * Get the mail representation of the notification.
      */
     public function toMail(object $notifiable): MailMessage {
+        $branding = $this->mailBranding();
+
         return (new MailMessage)
-            ->subject(__('auth.reset_email_subject'))
-            ->line(__('auth.reset_email_line'))
-            ->line("**{$this->code}**")
-            ->line(__('auth.reset_email_expire', ['minutes' => $this->expireMinutes]))
-            ->line(__('auth.reset_email_ignore'));
+            ->subject(__('auth.reset_email_subject') . ' — ' . $branding['collaName'])
+            ->view(['emails.password-reset', 'emails.password-reset-text'], [
+                ...$branding,
+                'code' => $this->code,
+                'expireMinutes' => $this->expireMinutes,
+            ]);
     }
 }

@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\PasswordResetToken;
+use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\PasswordResetCodeNotification;
+use App\Services\BrandingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -168,5 +170,27 @@ class PasswordResetTest extends TestCase {
             ->postJson(self::FORGOT_URL, ['email' => $user->email])
             ->assertOk();
         Notification::assertNothingSent();
+    }
+
+    public function test_reset_code_email_renders_colla_branding_and_code(): void {
+        Setting::updateOrCreate(['key' => BrandingService::KEY_COLLA_NAME], ['value' => 'Gegants de Test']);
+        Setting::updateOrCreate(['key' => BrandingService::KEY_PRIMARY_COLOR], ['value' => '#c026d3']);
+        Setting::updateOrCreate(['key' => BrandingService::KEY_LOGO_PATH], ['value' => '/storage/branding/logo.png']);
+
+        $user = User::factory()->create(['email' => 'branded@geganters.cat']);
+        $mail = (new PasswordResetCodeNotification('482910', 15))->toMail($user);
+
+        $html = view($mail->view[0], $mail->viewData)->render();
+        $text = view($mail->view[1], $mail->viewData)->render();
+
+        $this->assertSame(__('auth.reset_email_subject') . ' — Gegants de Test', $mail->subject);
+        $this->assertStringContainsString('Gegants de Test', $html);
+        $this->assertStringContainsString('#c026d3', $html);
+        $this->assertStringContainsString('/storage/branding/logo.png', $html);
+        $this->assertStringContainsString('482910', $html);
+        $this->assertStringContainsString(e(__('auth.reset_email_expire', ['minutes' => 15])), $html);
+        $this->assertStringContainsString('482910', $text);
+        $this->assertStringContainsString(__('auth.reset_email_expire', ['minutes' => 15]), $text);
+        $this->assertStringContainsString('Gegants de Test', $text);
     }
 }

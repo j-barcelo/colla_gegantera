@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\MemberInvitedNotification;
+use App\Services\BrandingService;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -63,6 +67,7 @@ class AdminUsersTest extends TestCase {
     }
 
     public function test_admin_can_allow_new_email(): void {
+        Notification::fake();
         Sanctum::actingAs($this->adminUser);
 
         $response = $this->postJson(self::ADMIN_USERS_URL, ['email' => self::TEST_NEW_EMAIL]);
@@ -75,6 +80,28 @@ class AdminUsersTest extends TestCase {
             'email' => self::TEST_NEW_EMAIL,
             'status' => 'pending',
         ]);
+
+        $invitedUser = User::where('email', self::TEST_NEW_EMAIL)->firstOrFail();
+        Notification::assertSentTo($invitedUser, MemberInvitedNotification::class);
+    }
+
+    public function test_member_invited_email_renders_colla_branding_and_register_link(): void {
+        Setting::updateOrCreate(['key' => BrandingService::KEY_COLLA_NAME], ['value' => 'Colla del Centre']);
+        Setting::updateOrCreate(['key' => BrandingService::KEY_PRIMARY_COLOR], ['value' => '#0284c7']);
+        Setting::updateOrCreate(['key' => BrandingService::KEY_LOGO_PATH], ['value' => '/storage/branding/logo.svg']);
+
+        $pending = User::factory()->pending()->create(['email' => self::TEST_NEW_EMAIL]);
+        $mail = (new MemberInvitedNotification)->toMail($pending);
+
+        $html = view($mail->view[0], $mail->viewData)->render();
+        $text = view($mail->view[1], $mail->viewData)->render();
+
+        $this->assertSame(__('admin.invite_email_subject', ['colla' => 'Colla del Centre']), $mail->subject);
+        $this->assertStringContainsString('Colla del Centre', $html);
+        $this->assertStringContainsString('#0284c7', $html);
+        $this->assertStringNotContainsString('logo.svg', $html);
+        $this->assertStringContainsString(url('/app/register'), $html);
+        $this->assertStringContainsString(url('/app/register'), $text);
     }
 
     public function test_admin_cannot_allow_already_registered_or_allowed_email(): void {
