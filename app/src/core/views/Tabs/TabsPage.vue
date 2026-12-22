@@ -45,7 +45,6 @@ const onTabChange = (event: { tab: string }) => {
       >
         <ion-tab-button tab="home" href="/tabs/home" class="c-app-tab-bar__item" :aria-label="t('navigation.home')">
           <ion-icon aria-hidden="true" :icon="currentTab === 'home' ? iconHomeFilled : iconHome" />
-          <span class="c-app-tab-bar__indicator" aria-hidden="true"></span>
         </ion-tab-button>
 
         <ion-tab-button
@@ -55,7 +54,6 @@ const onTabChange = (event: { tab: string }) => {
           :aria-label="t('navigation.gallery')"
         >
           <ion-icon aria-hidden="true" :icon="currentTab === 'gallery' ? iconPhotoLibraryFilled : iconPhotoLibrary" />
-          <span class="c-app-tab-bar__indicator" aria-hidden="true"></span>
         </ion-tab-button>
 
         <ion-tab-button
@@ -70,7 +68,6 @@ const onTabChange = (event: { tab: string }) => {
             size="sm"
             class="c-app-tab-bar__avatar"
           />
-          <span class="c-app-tab-bar__indicator" aria-hidden="true"></span>
         </ion-tab-button>
       </ion-tab-bar>
 

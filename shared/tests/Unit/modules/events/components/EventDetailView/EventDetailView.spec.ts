@@ -183,4 +183,27 @@ describe('EventDetailView.vue', () => {
     expect(writeTextMock).toHaveBeenCalledWith('Miquel Pons Gomila\nMaria Genovard +1');
     expect(wrapper.emitted('copy-attendees')).toEqual([['Miquel Pons Gomila\nMaria Genovard +1']]);
   });
+
+  it('locks attendance toggle and shows notice for past events', async () => {
+    const wrapper = mount(EventDetailView, {
+      props: {
+        event: buildEvent({
+          start_date: '2020-01-10T09:30:00',
+          end_date: '2020-01-10T14:00:00',
+          attendance_deadline: null,
+        }),
+        showAttendance: true,
+      },
+    });
+
+    const toggle = wrapper.find('[data-testid="detail-attendance-toggle"]');
+    expect(toggle.attributes('disabled')).toBeDefined();
+    expect(wrapper.find('[data-testid="past-event-attendance-notice"]').text()).toBe(
+      sharedCa.events.pastEventAttendanceLocked,
+    );
+
+    await toggle.trigger('click');
+    expect(wrapper.emitted('update-status')).toBeUndefined();
+    expect(wrapper.find('[data-testid="attendance-confirm-btn"]').exists()).toBe(false);
+  });
 });

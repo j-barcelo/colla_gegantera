@@ -13,4 +13,9 @@ export const common = {
   closeNotification: 'Tancar notificació',
   showPassword: 'Mostra la contrasenya',
   hidePassword: 'Amaga la contrasenya',
+  prevMonth: 'Mes anterior',
+  nextMonth: 'Mes següent',
+  prevYear: 'Any anterior',
+  nextYear: 'Any següent',
+  selectMonthYear: 'Seleccionar mes i any',
 } as const;

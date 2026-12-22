@@ -14,6 +14,7 @@ export * from './locales';
 export { default as AppAlert } from './ui/AppAlert/AppAlert.vue';
 export { default as AppButton } from './ui/AppButton/AppButton.vue';
 export type { ButtonVariant } from './ui/AppButton/AppButton.vue';
+export { default as AppCalendar } from './ui/AppCalendar/AppCalendar.vue';
 export { default as AppNotification } from './ui/AppNotification/AppNotification.vue';
 export { default as AppNotificationHost } from './ui/AppNotification/AppNotificationHost.vue';
 

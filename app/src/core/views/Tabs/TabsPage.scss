@@ -20,7 +20,7 @@
     --color-selected: var(--cl-primary);
 
     position: relative;
-    padding-block: to-rem(6) to-rem(10);
+    padding-block: to-rem(8);
 
     @include font('small');
 
@@ -42,10 +42,6 @@
       .c-app-tab-bar__avatar {
         border-color: var(--cl-primary);
       }
-
-      .c-app-tab-bar__indicator {
-        display: block;
-      }
     }
   }
 
@@ -53,15 +49,5 @@
     box-sizing: border-box;
     margin-block-end: 0;
     border: to-rem(2) solid transparent;
-  }
-
-  &__indicator {
-    position: absolute;
-    inset-block-end: to-rem(4);
-    display: none;
-    width: to-rem(10);
-    height: to-rem(4);
-    background-color: var(--cl-primary);
-    border-radius: to-rem(4);
   }
 }

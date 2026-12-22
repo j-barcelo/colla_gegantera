@@ -2,6 +2,7 @@
 import AttendanceConfirmModal from '@/modules/events/components/AttendanceConfirmModal/AttendanceConfirmModal.vue';
 import CreateEventModal from '@/modules/events/components/CreateEventModal/CreateEventModal.vue';
 import EventDetailModal from '@/modules/events/components/EventDetailModal/EventDetailModal.vue';
+import EventsCalendar from '@/modules/events/components/EventsCalendar/EventsCalendar.vue';
 import EventsList from '@/modules/events/components/EventsList/EventsList.vue';
 import { slideFromLeftTransition } from '@/core/utils/pageTransitions';
 import { useAuth } from '@/modules/auth/composables/useAuth';
@@ -22,6 +23,7 @@ import {
   iconAdminPanelSettings,
   iconCalendar,
   iconClose,
+  iconFormatListBulleted,
   iconNotifications,
   useEvents,
   useNotification,
@@ -38,8 +40,21 @@ import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 const ionRouter = useIonRouter();
 const { isAdmin } = useAuth();
-const { events, isLoading, error, fetchEvents, fetchEvent, createEvent, updateEvent, deleteEvent, updateAttendance } =
-  useEvents();
+const {
+  events,
+  isLoading,
+  error,
+  calendarEvents,
+  isLoadingCalendar,
+  calendarError,
+  fetchEvents,
+  fetchCalendarYear,
+  fetchEvent,
+  createEvent,
+  updateEvent,
+  deleteEvent,
+  updateAttendance,
+} = useEvents();
 const { notify } = useNotification();
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 const contentRef = ref<InstanceType<typeof IonContent> | null>(null);
@@ -53,6 +68,8 @@ const goToAdmin = () => {
 };
 
 const activeFilter = ref<EventTypeFilter>('all');
+const viewMode = ref<'list' | 'calendar'>('list');
+const calendarYear = ref(new Date().getFullYear());
 const isTopHeaderHidden = ref(false);
 const selectedEvent = ref<EventItem | null>(null);
 const isDetailOpen = ref(false);
@@ -219,16 +236,49 @@ const loadEvents = async (): Promise<void> => {
   }
 };
 
+const loadCalendarYear = async (year: number): Promise<void> => {
+  calendarYear.value = year;
+  const typeFilter = activeFilter.value === 'all' ? undefined : activeFilter.value;
+  try {
+    await fetchCalendarYear(year, typeFilter);
+  } catch {
+    // Error state is handled reactively by useEvents
+  }
+};
+
+const handleCalendarMonthChange = (monthKey: string): void => {
+  const year = Number(monthKey.slice(0, 4));
+  if (!Number.isNaN(year) && year !== calendarYear.value) {
+    void loadCalendarYear(year);
+  }
+};
+
 const resetScrollHeader = (): void => {
   isTopHeaderHidden.value = false;
   lastScrollTop = 0;
   lastHeaderToggleAt = 0;
 };
 
-const handleFilterChange = async (): Promise<void> => {
+const resetViewScroll = (): void => {
   resetScrollHeader();
   const el = (contentRef.value as unknown as { $el?: { scrollToTop?: (duration?: number) => Promise<void> } })?.$el;
   void el?.scrollToTop?.(0);
+};
+
+const toggleViewMode = (): void => {
+  viewMode.value = viewMode.value === 'list' ? 'calendar' : 'list';
+  resetViewScroll();
+  if (viewMode.value === 'calendar') {
+    void loadCalendarYear(calendarYear.value);
+  }
+};
+
+const handleFilterChange = async (): Promise<void> => {
+  resetViewScroll();
+  if (viewMode.value === 'calendar') {
+    await Promise.all([loadEvents(), loadCalendarYear(calendarYear.value)]);
+    return;
+  }
   await loadEvents();
 };
 
@@ -393,9 +443,23 @@ onUnmounted(() => {
           @update:model-value="handleFilterChange"
         />
 
-        <button type="button" class="c-home-page__toggle-btn" :aria-label="t('home.calendarViewAriaLabel')">
-          <ion-icon :icon="iconCalendar" aria-hidden="true" />
-          <span class="c-home-page__cal-num" aria-hidden="true">{{ currentDayNumber }}</span>
+        <button
+          type="button"
+          class="c-home-page__toggle-btn"
+          data-testid="toggle-view-mode"
+          :aria-label="viewMode === 'list' ? t('home.calendarViewAriaLabel') : t('home.listViewAriaLabel')"
+          @click="toggleViewMode"
+        >
+          <template v-if="viewMode === 'list'">
+            <ion-icon class="c-home-page__toggle-icon" :icon="iconCalendar" aria-hidden="true" />
+            <span class="c-home-page__cal-num" aria-hidden="true">{{ currentDayNumber }}</span>
+          </template>
+          <ion-icon
+            v-else
+            class="c-home-page__toggle-icon c-home-page__toggle-icon--list"
+            :icon="iconFormatListBulleted"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </header>
@@ -403,11 +467,14 @@ onUnmounted(() => {
     <ion-content
       ref="contentRef"
       :fullscreen="true"
-      :scroll-events="true"
+      :scroll-y="viewMode !== 'calendar'"
+      :scroll-events="viewMode !== 'calendar'"
       class="c-home-page__content"
+      :class="{ 'c-home-page__content--calendar': viewMode === 'calendar' }"
       @ion-scroll="handleContentScroll"
     >
       <EventsList
+        v-if="viewMode === 'list'"
         :items="events"
         :is-loading="isLoading"
         :error="error"
@@ -415,6 +482,16 @@ onUnmounted(() => {
         @select-event="openEventDetail"
         @details-event="openEventDetail"
         @update-status="handleUpdateStatus"
+      />
+
+      <EventsCalendar
+        v-else
+        :items="calendarEvents"
+        :is-loading="isLoadingCalendar"
+        :error="calendarError"
+        @month-change="handleCalendarMonthChange"
+        @retry="loadCalendarYear(calendarYear)"
+        @select-event="openEventDetail"
       />
 
       <div
@@ -457,6 +534,7 @@ onUnmounted(() => {
         <button
           type="button"
           class="c-home-page__fab"
+          :class="{ 'c-home-page__fab--inverted': viewMode === 'calendar' }"
           data-testid="create-event-fab"
           :aria-expanded="isCreateMenuOpen"
           :aria-label="t('home.createEventAriaLabel')"

@@ -13,6 +13,7 @@ export const events = {
   confirmOptionAriaLabel: 'Confirmar assistència',
   declineOptionAriaLabel: 'Indicar que no podràs assistir-hi',
   deadlinePrefix: 'Data límit:',
+  pastEventAttendanceLocked: "Aquest esdeveniment ja ha passat i no es pot modificar l'assistència.",
   attendeesCount: 'Han confirmat',
   peopleCount: '{count} persones',
   peopleLabel: 'persones',

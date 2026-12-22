@@ -5,7 +5,9 @@ import * as apiModule from '../../../../../src/core/utils/api';
 import { applyOptimisticAttendance, useEvents } from '../../../../../src/modules/events/composables/useEvents';
 
 vi.mock('../../../../../src/core/utils/api', async () => {
-  const actual = await vi.importActual<typeof import('../../../../core/utils/api')>('../../../../../src/core/utils/api');
+  const actual = await vi.importActual<typeof import('../../../../../src/core/utils/api')>(
+    '../../../../../src/core/utils/api',
+  );
   return { ...actual, apiFetch: vi.fn() };
 });
 
@@ -116,6 +118,40 @@ describe('useEvents composable', () => {
 
     expect(apiModule.apiFetch).toHaveBeenCalledWith('/api/events?type=assaig');
     expect(events.value).toEqual([rehearsalEvent]);
+  });
+
+  it('fetches calendar events by year, caches loaded years, and syncs created past events', async () => {
+    const novEvent = buildMockEvent({ id: 20, title: 'Trobada novembre', start_date: '2024-11-10T10:00:00Z' });
+    const createdPast = buildMockEvent({ id: 21, title: 'Assaig novembre', start_date: '2024-11-20T18:00:00Z' });
+
+    const { fetchCalendarYear, resetCalendarCache, createEvent, calendarEvents } = useEvents();
+    resetCalendarCache();
+
+    vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({ data: [novEvent] });
+    await fetchCalendarYear(2024);
+
+    expect(apiModule.apiFetch).toHaveBeenCalledWith('/api/events?from=2024-01-01&to=2024-12-31');
+    expect(calendarEvents.value).toEqual([novEvent]);
+
+    // Requesting the same year again uses cache without another API call
+    await fetchCalendarYear(2024);
+    expect(apiModule.apiFetch).toHaveBeenCalledTimes(1);
+
+    // Requesting a different year fetches that year and merges it
+    vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({ data: [] });
+    await fetchCalendarYear(2025);
+    expect(apiModule.apiFetch).toHaveBeenLastCalledWith('/api/events?from=2025-01-01&to=2025-12-31');
+
+    // Creating a past event within a loaded year adds it to calendarEvents without polluting upcoming list
+    vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({ message: 'Creat', data: createdPast });
+    await createEvent({
+      type: 'trobada',
+      title: 'Assaig novembre',
+      start_date: '2024-11-20T18:00:00Z',
+      location: 'Inca',
+    });
+
+    expect(calendarEvents.value.map((e) => e.id)).toEqual([20, 21]);
   });
 
   it('fetches single event detail via GET /api/events/:id and updates only the matching item', async () => {

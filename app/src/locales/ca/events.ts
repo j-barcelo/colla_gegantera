@@ -10,6 +10,13 @@ export const events = {
   retry: 'Torna a intentar-ho',
   attendanceUpdateError: "No s'ha pogut actualitzar l'assistència.",
   attendeesCopied: "Llista d'assistents copiada.",
+  calendar: {
+    ariaLabel: "Calendari d'esdeveniments",
+    dayFilterPrefix: 'Filtrar per:',
+    clearDayFilterAriaLabel: 'Treure el filtre de dia',
+    emptyMonth: 'No hi ha cap esdeveniment aquest mes',
+    emptyDay: 'No hi ha cap esdeveniment al dia seleccionat',
+  },
   confirmModal: {
     question: 'Vols confirmar assistència a {event}?',
     addCompanions: '+ Afegir acompanyants',

@@ -76,6 +76,19 @@ const formattedDeadline = computed(() =>
   props.event.attendance_deadline ? formatEventFullDate(props.event.attendance_deadline, props.locale) : '',
 );
 
+const isPastEvent = computed(() => {
+  const refIso = props.event.end_date ?? props.event.start_date;
+  const refTime = new Date(refIso).getTime();
+  return !Number.isNaN(refTime) && refTime < Date.now();
+});
+
+const isAttendanceLocked = computed(() => {
+  if (isPastEvent.value) return true;
+  if (!props.event.attendance_deadline) return false;
+  const deadlineTime = new Date(props.event.attendance_deadline).getTime();
+  return !Number.isNaN(deadlineTime) && deadlineTime < Date.now();
+});
+
 const allAttendees = computed<EventAttendeeSummary[]>(() => props.event.attendees ?? []);
 
 const hasMoreAttendees = computed(() => allAttendees.value.length > props.initialAttendeesLimit);
@@ -182,6 +195,7 @@ const copyAttendeesList = async (): Promise<void> => {
         <AttendanceToggle
           v-model:choosing="isChoosingAttendance"
           :status="attendanceStatus"
+          :disabled="isAttendanceLocked"
           toggle-test-id="detail-attendance-toggle"
           @select-status="emit('update-status', event, $event)"
         />
@@ -195,7 +209,11 @@ const copyAttendeesList = async (): Promise<void> => {
         </p>
       </div>
 
-      <p v-if="formattedDeadline" class="c-event-detail__deadline">
+      <p v-if="isPastEvent" class="c-event-detail__deadline" data-testid="past-event-attendance-notice">
+        {{ sharedCa.events.pastEventAttendanceLocked }}
+      </p>
+
+      <p v-else-if="formattedDeadline" class="c-event-detail__deadline">
         <strong>{{ sharedCa.events.deadlinePrefix }}</strong> {{ formattedDeadline }}
       </p>
 

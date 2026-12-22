@@ -269,6 +269,60 @@ class EventsTest extends TestCase {
             ->assertJsonValidationErrors(['status']);
     }
 
+    public function test_attendance_update_rejects_past_events_even_without_deadline(): void {
+        $member = User::factory()->create();
+        $pastEvent = Event::factory()->past()->create([
+            'end_date' => null,
+            'attendance_deadline' => null,
+        ]);
+
+        Sanctum::actingAs($member);
+
+        $this->putJson($this->attendanceUrl($pastEvent), [
+            'status' => AttendanceStatus::Confirmed->value,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['status'])
+            ->assertJsonPath('errors.status.0', __('events.event_already_passed'));
+    }
+
+    public function test_lists_past_events_when_include_past_is_enabled(): void {
+        $member = User::factory()->create();
+        $pastEvent = Event::factory()->past()->create(['title' => 'Past Event']);
+        $upcomingEvent = Event::factory()->create([
+            'title' => 'Upcoming Event',
+            'start_date' => now()->addDays(5),
+        ]);
+
+        Sanctum::actingAs($member);
+
+        $this->getJson(self::EVENTS_URL . '?include_past=1')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $pastEvent->id)
+            ->assertJsonPath('data.1.id', $upcomingEvent->id);
+    }
+
+    public function test_filters_events_by_from_and_to_date_range(): void {
+        $member = User::factory()->create();
+        Event::factory()->create(['title' => 'Before Range', 'start_date' => '2024-09-15 10:00:00']);
+        $inRangeFirst = Event::factory()->create(['title' => 'In Range 1', 'start_date' => '2024-10-01 09:00:00']);
+        $inRangeSecond = Event::factory()->create(['title' => 'In Range 2', 'start_date' => '2024-11-30 22:00:00']);
+        Event::factory()->create(['title' => 'After Range', 'start_date' => '2024-12-05 10:00:00']);
+
+        Sanctum::actingAs($member);
+
+        $this->getJson(self::EVENTS_URL . '?from=2024-10-01&to=2024-11-30')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $inRangeFirst->id)
+            ->assertJsonPath('data.1.id', $inRangeSecond->id);
+
+        $this->getJson(self::EVENTS_URL . '?from=2024-11-30&to=2024-10-01')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['to']);
+    }
+
     public function test_admin_can_create_trobada_with_itinerary_and_poster_image(): void {
         Storage::fake('public');
 

@@ -37,7 +37,11 @@ const isAdminMock = ref(false);
 const eventsMock = ref<EventItem[]>([]);
 const isLoadingEventsMock = ref(false);
 const eventsErrorMock = ref<string | null>(null);
+const calendarEventsMock = ref<EventItem[]>([]);
+const isLoadingCalendarMock = ref(false);
+const calendarErrorMock = ref<string | null>(null);
 const fetchEventsMock = vi.fn().mockResolvedValue([]);
+const fetchCalendarYearMock = vi.fn().mockResolvedValue([]);
 const fetchEventMock = vi.fn();
 const createEventMock = vi.fn();
 const updateEventMock = vi.fn();
@@ -57,7 +61,11 @@ vi.mock('@shared', async () => {
       events: eventsMock,
       isLoading: isLoadingEventsMock,
       error: eventsErrorMock,
+      calendarEvents: calendarEventsMock,
+      isLoadingCalendar: isLoadingCalendarMock,
+      calendarError: calendarErrorMock,
       fetchEvents: fetchEventsMock,
+      fetchCalendarYear: fetchCalendarYearMock,
       fetchEvent: fetchEventMock,
       createEvent: createEventMock,
       updateEvent: updateEventMock,
@@ -352,5 +360,45 @@ describe('HomePage.vue', () => {
     await destructiveBtn?.handler?.();
 
     expect(deleteEventMock).toHaveBeenCalledWith(15);
+  });
+
+  it('toggles between list view and calendar view when clicking the view toggle button', async () => {
+    const wrapper = mountHomePage();
+
+    expect(wrapper.findComponent({ name: 'EventsList' }).exists()).toBe(true);
+    expect(wrapper.findComponent({ name: 'EventsCalendar' }).exists()).toBe(false);
+
+    const toggleBtn = wrapper.find('[data-testid="toggle-view-mode"]');
+    await toggleBtn.trigger('click');
+
+    expect(wrapper.findComponent({ name: 'EventsCalendar' }).exists()).toBe(true);
+    expect(wrapper.find('.c-home-page__content').classes()).toContain('c-home-page__content--calendar');
+    expect(fetchCalendarYearMock).toHaveBeenCalledTimes(1);
+
+    await toggleBtn.trigger('click');
+    expect(wrapper.findComponent({ name: 'EventsList' }).exists()).toBe(true);
+    expect(wrapper.findComponent({ name: 'EventsCalendar' }).exists()).toBe(false);
+    expect(fetchEventsMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('fetches calendar events only when changing to a different year', async () => {
+    const wrapper = mountHomePage();
+    await wrapper.find('[data-testid="toggle-view-mode"]').trigger('click');
+    const currentYear = new Date().getFullYear();
+    expect(fetchCalendarYearMock).toHaveBeenCalledWith(currentYear, undefined);
+    fetchCalendarYearMock.mockClear();
+
+    const calendar = wrapper.findComponent({ name: 'EventsCalendar' });
+    calendar.vm.$emit('month-change', `${currentYear}-02`);
+    calendar.vm.$emit('month-change', `${currentYear}-03`);
+    await wrapper.vm.$nextTick();
+
+    expect(fetchCalendarYearMock).not.toHaveBeenCalled();
+
+    calendar.vm.$emit('month-change', `${currentYear + 1}-01`);
+    await wrapper.vm.$nextTick();
+
+    expect(fetchCalendarYearMock).toHaveBeenCalledTimes(1);
+    expect(fetchCalendarYearMock).toHaveBeenCalledWith(currentYear + 1, undefined);
   });
 });

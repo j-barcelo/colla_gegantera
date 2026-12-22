@@ -135,21 +135,24 @@
   }
 
   &__toggle-btn {
+    @include reset-button;
+
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
+    min-width: to-rem(40);
+    min-height: to-rem(40);
     color: var(--cl-dark);
-    cursor: pointer;
-    background-color: transparent;
-    border: none;
+  }
 
-    ion-icon {
-      width: to-rem(40);
-      height: to-rem(40);
+  &__toggle-icon {
+    width: to-rem(40);
+    height: to-rem(40);
 
-      @include font('title-sm');
+    &--list {
+      width: to-rem(30);
+      height: to-rem(30);
     }
   }
 
@@ -164,6 +167,10 @@
 
   &__content {
     --background: var(--cl-primary);
+
+    &--calendar {
+      --background: var(--cl-light);
+    }
   }
 
   &__fab-backdrop {
@@ -253,6 +260,11 @@
     border-start-start-radius: to-rem(10);
     border-end-start-radius: to-rem(10);
     transition: transform 0.15s ease;
+
+    &--inverted {
+      color: var(--cl-light);
+      background-color: var(--cl-primary);
+    }
 
     ion-icon {
       width: to-rem(36);

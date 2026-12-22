@@ -36,6 +36,11 @@
     &--declined {
       background-color: var(--cl-danger);
     }
+
+    &--disabled {
+      cursor: not-allowed;
+      opacity: 65%;
+    }
   }
 
   &__icon {

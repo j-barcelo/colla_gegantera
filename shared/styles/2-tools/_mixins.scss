@@ -119,3 +119,19 @@
     background-color: var(--cl-surface-muted);
   }
 }
+
+/* ══════════════════════════════════════
+    Interactive Primitives
+   ══════════════════════════════════════ */
+@mixin reset-button {
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+}
+
+@mixin focus-ring($offset: to-rem(-2)) {
+  &:focus-visible {
+    outline: to-rem(2) solid var(--cl-dark);
+    outline-offset: $offset;
+  }
+}

@@ -17,6 +17,12 @@ const eventsError = ref<string | null>(null);
 let activeQueryFilter: EventFilter = 'all';
 let activeQueryType: EventType | undefined;
 
+const calendarEvents = ref<EventItem[]>([]);
+const isLoadingCalendar = ref<boolean>(false);
+const calendarError = ref<string | null>(null);
+let activeCalendarType: EventType | undefined;
+const loadedCalendarYears = new Set<number>();
+
 export function applyOptimisticAttendance(item: EventItem, status: AttendanceStatus): EventItem {
   return {
     ...item,
@@ -53,11 +59,69 @@ async function fetchEvents(filter: EventFilter = 'all', type?: EventType): Promi
   }
 }
 
+function mergeCalendarEvents(incoming: EventItem[]): void {
+  const byId = new Map<number, EventItem>();
+  for (const item of calendarEvents.value) byId.set(item.id, item);
+  for (const item of incoming) byId.set(item.id, item);
+  calendarEvents.value = sortEventsChronologically(Array.from(byId.values()));
+}
+
+function resetCalendarCache(type?: EventType): void {
+  activeCalendarType = type;
+  calendarEvents.value = [];
+  calendarError.value = null;
+  loadedCalendarYears.clear();
+}
+
+async function fetchCalendarYear(year: number, type?: EventType): Promise<EventItem[]> {
+  if (activeCalendarType !== type) resetCalendarCache(type);
+  if (loadedCalendarYears.has(year)) return calendarEvents.value;
+
+  isLoadingCalendar.value = true;
+  calendarError.value = null;
+
+  try {
+    const params = new URLSearchParams({ from: `${year}-01-01`, to: `${year}-12-31` });
+    if (type) params.set('type', type);
+
+    const response = await apiFetch<{ data: EventItem[] }>(`/api/events?${params.toString()}`);
+
+    if (activeCalendarType === type) {
+      mergeCalendarEvents(response.data);
+      loadedCalendarYears.add(year);
+    }
+
+    return calendarEvents.value;
+  } catch (err: unknown) {
+    calendarError.value = err instanceof Error ? err.message : sharedCa.feedback.eventsFetchError;
+    throw err;
+  } finally {
+    isLoadingCalendar.value = false;
+  }
+}
+
+function replaceInList(list: EventItem[], targetId: number, replacement: EventItem): EventItem[] {
+  return list.some((item) => item.id === targetId)
+    ? list.map((item) => (item.id === targetId ? replacement : item))
+    : list;
+}
+
+function syncItemInCalendar(item: EventItem): void {
+  const year = new Date(item.start_date).getFullYear();
+  const matchesType = !activeCalendarType || item.type === activeCalendarType;
+  const inLoadedYear = !Number.isNaN(year) && loadedCalendarYears.has(year);
+
+  if (matchesType && inLoadedYear) {
+    mergeCalendarEvents([item]);
+  } else {
+    calendarEvents.value = calendarEvents.value.filter((existing) => existing.id !== item.id);
+  }
+}
+
 async function fetchEvent(eventId: number): Promise<EventItem> {
   const response = await apiFetch<{ data: EventItem }>(`/api/events/${eventId}`);
-  const exists = events.value.some((item) => item.id === eventId);
-
-  if (exists) events.value = events.value.map((item) => (item.id === eventId ? response.data : item));
+  events.value = replaceInList(events.value, eventId, response.data);
+  calendarEvents.value = replaceInList(calendarEvents.value, eventId, response.data);
 
   return response.data;
 }
@@ -65,10 +129,16 @@ async function fetchEvent(eventId: number): Promise<EventItem> {
 async function updateAttendance(eventId: number, payload: UpdateEventAttendancePayload): Promise<EventItem> {
   eventsError.value = null;
   const previousEvent = events.value.find((item) => item.id === eventId);
+  const previousCalendarEvent = calendarEvents.value.find((item) => item.id === eventId);
 
   if (previousEvent) {
-    events.value = events.value.map((item) =>
-      item.id === eventId ? applyOptimisticAttendance(item, payload.status) : item,
+    events.value = replaceInList(events.value, eventId, applyOptimisticAttendance(previousEvent, payload.status));
+  }
+  if (previousCalendarEvent) {
+    calendarEvents.value = replaceInList(
+      calendarEvents.value,
+      eventId,
+      applyOptimisticAttendance(previousCalendarEvent, payload.status),
     );
   }
 
@@ -78,11 +148,13 @@ async function updateAttendance(eventId: number, payload: UpdateEventAttendanceP
       body: JSON.stringify(payload),
     });
 
-    events.value = events.value.map((item) => (item.id === eventId ? response.data : item));
+    events.value = replaceInList(events.value, eventId, response.data);
+    calendarEvents.value = replaceInList(calendarEvents.value, eventId, response.data);
     return response.data;
   } catch (err: unknown) {
-    if (previousEvent) {
-      events.value = events.value.map((item) => (item.id === eventId ? previousEvent : item));
+    if (previousEvent) events.value = replaceInList(events.value, eventId, previousEvent);
+    if (previousCalendarEvent) {
+      calendarEvents.value = replaceInList(calendarEvents.value, eventId, previousCalendarEvent);
     }
 
     const message = err instanceof Error ? err.message : sharedCa.feedback.eventAttendanceUpdateError;
@@ -143,6 +215,7 @@ async function createEvent(payload: CreateEventPayload): Promise<EventItem> {
     if (matchesActiveFilters(response.data)) {
       events.value = sortEventsChronologically([...events.value, response.data]);
     }
+    syncItemInCalendar(response.data);
 
     return response.data;
   } catch (err: unknown) {
@@ -171,6 +244,7 @@ async function updateEvent(eventId: number, payload: UpdateEventPayload): Promis
     } else {
       events.value = events.value.filter((item) => item.id !== eventId);
     }
+    syncItemInCalendar(response.data);
 
     return response.data;
   } catch (err: unknown) {
@@ -187,6 +261,7 @@ async function deleteEvent(eventId: number): Promise<void> {
     await apiFetch<{ message: string }>(`/api/admin/events/${eventId}`, { method: 'DELETE' });
 
     events.value = events.value.filter((item) => item.id !== eventId);
+    calendarEvents.value = calendarEvents.value.filter((item) => item.id !== eventId);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : sharedCa.feedback.eventDeleteError;
     eventsError.value = message;
@@ -199,7 +274,12 @@ export function useEvents() {
     events: computed(() => events.value),
     isLoading: computed(() => isLoadingEvents.value),
     error: computed(() => eventsError.value),
+    calendarEvents: computed(() => calendarEvents.value),
+    isLoadingCalendar: computed(() => isLoadingCalendar.value),
+    calendarError: computed(() => calendarError.value),
     fetchEvents,
+    fetchCalendarYear,
+    resetCalendarCache,
     fetchEvent,
     createEvent,
     updateEvent,

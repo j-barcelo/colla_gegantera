@@ -8,11 +8,13 @@ import type { AttendanceStatus } from '../../types/events';
 interface Props {
   status: AttendanceStatus;
   choosing?: boolean;
+  disabled?: boolean;
   toggleTestId?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   choosing: undefined,
+  disabled: false,
   toggleTestId: 'attendance-toggle-btn',
 });
 
@@ -58,6 +60,8 @@ const primaryAriaLabel = computed(() => {
 });
 
 const handlePrimaryClick = (): void => {
+  if (props.disabled) return;
+
   if (props.status === 'pending') {
     setChoosing(true);
     return;
@@ -67,6 +71,7 @@ const handlePrimaryClick = (): void => {
 };
 
 const handleOptionSelect = (status: 'confirmed' | 'declined'): void => {
+  if (props.disabled) return;
   setChoosing(false);
   emit('select-status', status);
 };
@@ -80,10 +85,11 @@ useOverlayClose(rootRef, isChoosing, () => setChoosing(false), { capture: true }
       v-if="!isChoosing"
       type="button"
       class="c-attendance-toggle__btn"
-      :class="`c-attendance-toggle__btn--${status}`"
+      :class="[`c-attendance-toggle__btn--${status}`, { 'c-attendance-toggle__btn--disabled': disabled }]"
+      :disabled="disabled"
       :data-testid="toggleTestId"
       :aria-pressed="status === 'confirmed'"
-      :aria-expanded="status === 'pending' ? false : undefined"
+      :aria-expanded="!disabled && status === 'pending' ? false : undefined"
       :aria-label="primaryAriaLabel"
       @click.stop="handlePrimaryClick"
     >
