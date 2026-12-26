@@ -1,9 +1,16 @@
+import { i18n } from '@/core/i18n';
 import { pickSingleImage } from '@/core/services/imagePicker';
-import { optimizePosterToWebp, useNotification, VALIDATION_MESSAGES, type EventItem, type EventType } from '@shared';
+import CreateEventModal from '@/modules/events/components/CreateEventModal/CreateEventModal.vue';
+import {
+  optimizePosterToWebp,
+  useNotification,
+  VALIDATION_MESSAGES,
+  type EventItem,
+  type EventType,
+  type TrustedColla,
+} from '@shared';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { i18n } from '@/core/i18n';
-import CreateEventModal from '@/modules/events/components/CreateEventModal/CreateEventModal.vue';
 
 vi.mock('@/core/services/imagePicker', () => ({
   pickSingleImage: vi.fn(),
@@ -31,6 +38,7 @@ describe('CreateEventModal.vue', () => {
       isOpen?: boolean;
       initialType?: EventType;
       event?: EventItem | null;
+      linkedCollas?: TrustedColla[];
       isSaving?: boolean;
       errorMessage?: string;
     } = {},
@@ -233,5 +241,57 @@ describe('CreateEventModal.vue', () => {
         variant: 'danger',
       }),
     );
+  });
+
+  it('shows linked collas selector only for trobada events, supports select all, and emits trusted_colla_ids', async () => {
+    const linkedCollas = [
+      {
+        id: 7,
+        name: 'Colla Convidada',
+        api_url: 'https://convidada.cat',
+        logo_url: null,
+        can_send: true,
+        can_receive: true,
+        last_synced_at: null,
+        created_at: null,
+        updated_at: null,
+      },
+      {
+        id: 8,
+        name: 'Colla Segona',
+        api_url: 'https://segona.cat',
+        logo_url: null,
+        can_send: true,
+        can_receive: true,
+        last_synced_at: null,
+        created_at: null,
+        updated_at: null,
+      },
+    ];
+
+    const nonTrobadaWrapper = mountModal({ initialType: 'assaig', linkedCollas });
+    expect(nonTrobadaWrapper.find('[data-testid="linked-collas-section"]').exists()).toBe(false);
+
+    const wrapper = mountModal({ initialType: 'trobada', linkedCollas });
+    expect(wrapper.find('[data-testid="linked-collas-section"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="open-share-collas-btn"]').exists()).toBe(true);
+
+    await wrapper.find('[data-testid="open-share-collas-btn"]').trigger('click');
+    await flushPromises();
+
+    await wrapper.find('#select-all-collas-toggle').setValue(true);
+    await wrapper.find('[data-testid="confirm-collas-picker-btn"]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="selected-linked-colla-7"]').text()).toContain('Colla Convidada');
+    expect(wrapper.find('[data-testid="selected-linked-colla-8"]').text()).toContain('Colla Segona');
+
+    await wrapper.find('#create-event-title').setValue('Trobada Compartida');
+    await wrapper.find('#create-event-start-date').setValue('2026-12-30T10:00');
+    await wrapper.find('#create-event-location').setValue('Inca');
+    await wrapper.find('form').trigger('submit');
+
+    const submitted = wrapper.emitted('submit')?.[0]?.[0];
+    expect(submitted?.trusted_colla_ids).toEqual([7, 8]);
   });
 });

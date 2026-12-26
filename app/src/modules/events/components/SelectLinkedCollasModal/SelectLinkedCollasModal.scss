@@ -1,0 +1,5 @@
+@use '@/styles/modal-layouts' as *;
+
+.c-select-linked-collas-modal {
+  @include sticky-list-modal(0);
+}

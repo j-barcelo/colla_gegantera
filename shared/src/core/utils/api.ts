@@ -112,6 +112,15 @@ export class ApiError extends Error {
   }
 }
 
+export function extractApiError(err: unknown, fallback: string): string {
+  if (err instanceof ApiError && err.errors) {
+    const firstError = Object.values(err.errors)[0]?.[0];
+    if (firstError) return firstError;
+  }
+
+  return err instanceof Error ? err.message : fallback;
+}
+
 /**
  * Wrapper de Fetch API amb injecció de token Sanctum i gestió d'errors JSON.
  */

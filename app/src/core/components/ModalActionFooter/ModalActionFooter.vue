@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 
 interface Props {
   submitLabel: string;
+  submitIcon?: string;
   cancelLabel?: string;
   submitType?: 'submit' | 'button';
   isLoading?: boolean;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  submitIcon: iconCheck,
   cancelLabel: '',
   submitType: 'submit',
   isLoading: false,
@@ -54,7 +56,7 @@ const handleSubmitClick = (): void => {
       @click="handleSubmitClick"
     >
       <ion-spinner v-if="props.isLoading" name="crescent" />
-      <ion-icon v-else :icon="iconCheck" aria-hidden="true" />
+      <ion-icon v-else :icon="props.submitIcon" aria-hidden="true" />
       <span>{{ props.submitLabel }}</span>
     </button>
   </footer>

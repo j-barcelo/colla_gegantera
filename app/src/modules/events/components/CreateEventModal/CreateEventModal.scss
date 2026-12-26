@@ -95,6 +95,129 @@
     }
   }
 
+  &__collas {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(12);
+    margin-block-start: to-rem(24);
+  }
+
+  &__collas-trigger {
+    width: 100%;
+
+    &.c-btn {
+      min-height: to-rem(62);
+      padding-inline: to-rem(16);
+      font-weight: var(--fw-regular);
+      border-radius: to-rem(8);
+    }
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(22);
+      height: to-rem(22);
+    }
+  }
+
+  &__collas-header {
+    display: flex;
+    gap: to-rem(12);
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block-end: to-rem(10);
+    border-bottom: to-rem(1) solid var(--cl-light);
+  }
+
+  &__collas-title {
+    margin: 0;
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+
+    @include font('text-md');
+  }
+
+  &__collas-bar {
+    display: flex;
+    align-items: center;
+  }
+
+  &__collas-bar-btn {
+    display: inline-flex;
+    gap: to-rem(10);
+    align-items: center;
+    padding: 0;
+    color: var(--cl-light);
+    text-align: start;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    transition: opacity 0.2s ease;
+
+    @include font('text-sm');
+
+    &:hover,
+    &:focus-visible {
+      opacity: 85%;
+    }
+  }
+
+  &__collas-bar-icon {
+    flex-shrink: 0;
+    width: to-rem(22);
+    height: to-rem(22);
+  }
+
+  &__collas-counter {
+    flex-shrink: 0;
+    color: var(--cl-light);
+
+    @include font('text-sm');
+  }
+
+  &__collas-count-value {
+    font-weight: var(--fw-bold);
+  }
+
+  &__collas-list {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(8);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__collas-item {
+    min-width: 0;
+    padding-block: to-rem(2);
+    list-style: none;
+  }
+
+  &__collas-remove-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(28);
+    height: to-rem(28);
+    padding: 0;
+    color: var(--cl-light);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    opacity: 85%;
+
+    ion-icon {
+      width: to-rem(18);
+      height: to-rem(18);
+    }
+
+    &:hover,
+    &:focus-visible {
+      opacity: 100%;
+    }
+  }
+
   &__footer {
     display: flex;
     flex-shrink: 0;

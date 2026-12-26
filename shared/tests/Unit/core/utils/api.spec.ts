@@ -3,6 +3,7 @@ import { sharedCa } from '../../../../src/locales/ca';
 import {
   ApiError,
   apiFetch,
+  extractApiError,
   getApiBaseUrl,
   getApiLocale,
   getStoredToken,
@@ -282,6 +283,17 @@ describe('api.ts utils', () => {
         message: sharedCa.feedback.httpError.replace('{status}', '503'),
         errors: undefined,
       });
+    });
+  });
+
+  describe('extractApiError', () => {
+    it('extracts first validation error, Error message, or fallback', () => {
+      expect(extractApiError(new ApiError('Validation', 422, { code: ['Codi invàlid'] }), 'Fallback')).toBe(
+        'Codi invàlid',
+      );
+      expect(extractApiError(new ApiError('Server error', 500), 'Fallback')).toBe('Server error');
+      expect(extractApiError(new Error('Network down'), 'Fallback')).toBe('Network down');
+      expect(extractApiError('unexpected', 'Fallback')).toBe('Fallback');
     });
   });
 });

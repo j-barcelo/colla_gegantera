@@ -137,7 +137,6 @@ const handleSubmit = (): void => {
     <ion-content class="c-edit-user-modal__content">
       <div class="c-edit-user-modal__inner">
         <header class="c-edit-user-modal__header">
-          <h2 id="edit-user-title" class="c-edit-user-modal__title">{{ modalTitle }}</h2>
           <button
             type="button"
             class="c-edit-user-modal__close"
@@ -151,6 +150,7 @@ const handleSubmit = (): void => {
 
         <form class="c-edit-user-modal__form" @submit.prevent="handleSubmit">
           <div class="c-edit-user-modal__fields">
+            <h2 id="edit-user-title" class="c-edit-user-modal__title">{{ modalTitle }}</h2>
             <AppInput
               id="edit-user-name"
               v-model="formData.name"

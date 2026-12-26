@@ -186,7 +186,11 @@ class EventService {
      * @return array<int|string, mixed>
      */
     private function userRelations(User $user): array {
-        return ['attendances' => fn ($query) => $query->where('user_id', $user->id)];
+        return [
+            'attendances' => fn ($query) => $query->where('user_id', $user->id),
+            'trustedColla:id,name,api_url,logo_url',
+            'sharedCollas:id,name',
+        ];
     }
 
     /**

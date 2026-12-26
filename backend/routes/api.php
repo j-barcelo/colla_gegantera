@@ -3,9 +3,11 @@
 use App\Http\Controllers\Api\Admin\BrandingController as AdminBrandingController;
 use App\Http\Controllers\Api\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Api\Admin\RoleController;
+use App\Http\Controllers\Api\Admin\TrustedCollaController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandingController;
+use App\Http\Controllers\Api\CollaLinkController;
 use App\Http\Controllers\Api\EventAttendanceController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\GalleryController;
@@ -17,6 +19,15 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
+
+// Server-to-server colla-links routes
+Route::prefix('colla-links')->group(function () {
+    Route::post('/handshake', [CollaLinkController::class, 'handshake'])->middleware('throttle:10,1');
+    Route::get('/status', [CollaLinkController::class, 'status'])->middleware(['colla-link.signed', 'throttle:60,1']);
+    Route::post('/events', [CollaLinkController::class, 'receiveEvent'])->middleware(['colla-link.signed', 'throttle:60,1']);
+    Route::delete('/events', [CollaLinkController::class, 'deleteEvent'])->middleware(['colla-link.signed', 'throttle:60,1']);
+    Route::delete('/unlink', [CollaLinkController::class, 'unlink'])->middleware(['colla-link.signed', 'throttle:30,1']);
+});
 
 // Authenticated routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -48,6 +59,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/users/{user}', [UserController::class, 'update']);
         Route::post('/users/{user}/avatar', [UserController::class, 'updateAvatar']);
         Route::delete('/users/{id}', [UserController::class, 'destroy']);
+        Route::get('/trusted-collas', [TrustedCollaController::class, 'index']);
+        Route::put('/trusted-collas/settings', [TrustedCollaController::class, 'updateSettings']);
+        Route::post('/trusted-collas/refresh', [TrustedCollaController::class, 'refresh']);
+        Route::post('/trusted-collas/invitations', [TrustedCollaController::class, 'createInvitation']);
+        Route::post('/trusted-collas/preview', [TrustedCollaController::class, 'preview']);
+        Route::post('/trusted-collas/connect', [TrustedCollaController::class, 'connect']);
+        Route::put('/trusted-collas/{trustedColla}', [TrustedCollaController::class, 'update']);
+        Route::delete('/trusted-collas/{trustedColla}', [TrustedCollaController::class, 'destroy']);
     });
 });
 

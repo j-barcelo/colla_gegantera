@@ -1,0 +1,93 @@
+@use '@shared/styles' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-connect-colla-link-modal {
+  @include primary-fullscreen-modal(flex-end, to-rem(12));
+
+  &__form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  &__fields {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(16);
+    width: 100%;
+    max-width: to-rem(440);
+    padding-inline: to-rem(20);
+    margin-block-start: auto;
+    margin-inline: auto;
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: rgb(255 255 255 / 88%);
+
+    @include font('text-sm');
+  }
+
+  &__preview {
+    position: relative;
+    display: flex;
+    gap: to-rem(12);
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: to-rem(14) to-rem(16);
+    color: var(--cl-light);
+    background-color: transparent;
+    border: to-rem(1.5) solid var(--cl-light);
+    border-radius: to-rem(10);
+  }
+
+  &__preview-text {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(4);
+    min-width: 0;
+  }
+
+  &__preview-name {
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+
+    @include font('text-md');
+  }
+
+  &__preview-url {
+    color: rgb(255 255 255 / 80%);
+    word-break: break-all;
+
+    @include font('small');
+  }
+
+  &__edit-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(32);
+    height: to-rem(32);
+    padding: 0;
+    margin-block-start: to-rem(-4);
+    margin-inline-end: to-rem(-4);
+    color: var(--cl-light);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    border-radius: to-rem(6);
+
+    ion-icon {
+      width: to-rem(20);
+      height: to-rem(20);
+    }
+
+    &:hover,
+    &:focus-visible {
+      opacity: 80%;
+    }
+  }
+}

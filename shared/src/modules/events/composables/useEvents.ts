@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue';
+import { apiFetch } from '../../../core/utils/api';
 import { sharedCa } from '../../../locales/ca';
 import type {
   AttendanceStatus,
@@ -6,14 +7,15 @@ import type {
   EventFilter,
   EventItem,
   EventType,
+  SharedCollaDeliveryResult,
   UpdateEventAttendancePayload,
   UpdateEventPayload,
 } from '../types/events';
-import { apiFetch } from '../../../core/utils/api';
 
 const events = ref<EventItem[]>([]);
 const isLoadingEvents = ref<boolean>(false);
 const eventsError = ref<string | null>(null);
+const lastSharedCollaDeliveries = ref<SharedCollaDeliveryResult[]>([]);
 let activeQueryFilter: EventFilter = 'all';
 let activeQueryType: EventType | undefined;
 
@@ -198,6 +200,9 @@ function buildEventBody(payload: CreateEventPayload | UpdateEventPayload, method
   if (payload.itinerary && payload.itinerary.length > 0) {
     formData.append('itinerary', JSON.stringify(payload.itinerary));
   }
+  if (Array.isArray(payload.trusted_colla_ids)) {
+    formData.append('trusted_colla_ids', JSON.stringify(payload.trusted_colla_ids));
+  }
   formData.append('image', payload.image);
 
   return formData;
@@ -205,12 +210,19 @@ function buildEventBody(payload: CreateEventPayload | UpdateEventPayload, method
 
 async function createEvent(payload: CreateEventPayload): Promise<EventItem> {
   eventsError.value = null;
+  lastSharedCollaDeliveries.value = [];
 
   try {
-    const response = await apiFetch<{ message: string; data: EventItem }>('/api/admin/events', {
+    const response = await apiFetch<{
+      message: string;
+      data: EventItem;
+      shared_colla_deliveries?: SharedCollaDeliveryResult[];
+    }>('/api/admin/events', {
       method: 'POST',
       body: buildEventBody(payload),
     });
+
+    lastSharedCollaDeliveries.value = response.shared_colla_deliveries ?? [];
 
     if (matchesActiveFilters(response.data)) {
       events.value = sortEventsChronologically([...events.value, response.data]);
@@ -227,13 +239,20 @@ async function createEvent(payload: CreateEventPayload): Promise<EventItem> {
 
 async function updateEvent(eventId: number, payload: UpdateEventPayload): Promise<EventItem> {
   eventsError.value = null;
+  lastSharedCollaDeliveries.value = [];
 
   try {
     const hasFile = Boolean(payload.image);
-    const response = await apiFetch<{ message: string; data: EventItem }>(`/api/admin/events/${eventId}`, {
+    const response = await apiFetch<{
+      message: string;
+      data: EventItem;
+      shared_colla_deliveries?: SharedCollaDeliveryResult[];
+    }>(`/api/admin/events/${eventId}`, {
       method: hasFile ? 'POST' : 'PUT',
       body: buildEventBody(payload, hasFile ? 'PUT' : undefined),
     });
+
+    lastSharedCollaDeliveries.value = response.shared_colla_deliveries ?? [];
 
     if (matchesActiveFilters(response.data)) {
       const exists = events.value.some((item) => item.id === eventId);
@@ -274,6 +293,7 @@ export function useEvents() {
     events: computed(() => events.value),
     isLoading: computed(() => isLoadingEvents.value),
     error: computed(() => eventsError.value),
+    lastSharedCollaDeliveries: computed(() => lastSharedCollaDeliveries.value),
     calendarEvents: computed(() => calendarEvents.value),
     isLoadingCalendar: computed(() => isLoadingCalendar.value),
     calendarError: computed(() => calendarError.value),

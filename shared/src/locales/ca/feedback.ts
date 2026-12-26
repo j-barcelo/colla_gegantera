@@ -31,4 +31,5 @@ export const feedback = {
   galleryUploadError: "No s'ha pogut pujar la imatge.",
   galleryDeleteError: "No s'ha pogut eliminar la imatge.",
   brandingUpdateError: "No s'ha pogut actualitzar l'aspecte de la colla.",
+  trustedCollasFetchError: 'Error al carregar les colles vinculades.',
 } as const;

@@ -1,0 +1,105 @@
+@use '@shared/styles' as *;
+
+@mixin fab-speed-dial($bottom: to-rem(20)) {
+  &__fab-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background-color: transparent;
+  }
+
+  &__fab-container {
+    position: fixed;
+    inset-block-end: $bottom;
+    inset-inline-end: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(12);
+    align-items: flex-end;
+  }
+
+  &__fab-menu {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(10);
+    align-items: flex-end;
+    margin-inline-end: to-rem(16);
+
+    &--animating {
+      transition:
+        opacity 0.18s ease,
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &--hidden {
+      opacity: 0%;
+      transform: translateY(to-rem(8));
+    }
+  }
+
+  &__fab-option {
+    display: inline-flex;
+    gap: to-rem(8);
+    align-items: center;
+    padding: to-rem(10) to-rem(18);
+
+    @include font('text-md');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-primary);
+    cursor: pointer;
+    background-color: var(--cl-light);
+    border: to-rem(1) solid var(--cl-primary);
+    border-radius: to-rem(10);
+    transition: transform 0.12s ease;
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(22);
+      height: to-rem(22);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__fab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(54);
+    height: to-rem(50);
+    padding: 0;
+    padding-inline-end: to-rem(4);
+    color: var(--cl-primary);
+    cursor: pointer;
+    background-color: var(--cl-light);
+    border: none;
+    border-start-start-radius: to-rem(10);
+    border-end-start-radius: to-rem(10);
+    transition: transform 0.15s ease;
+
+    ion-icon {
+      width: to-rem(36);
+      height: to-rem(36);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}

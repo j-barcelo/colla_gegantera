@@ -29,6 +29,20 @@ export interface EventAttendanceDetail {
   notes: string | null;
 }
 
+export interface EventSourceColla {
+  id: number;
+  name: string;
+  api_url: string;
+  logo_url: string | null;
+}
+
+export interface SharedCollaDeliveryResult {
+  colla_id: number;
+  colla_name: string;
+  status: 'synced' | 'failed';
+  error: string | null;
+}
+
 export interface EventItem {
   id: number;
   title: string;
@@ -43,6 +57,8 @@ export interface EventItem {
   address?: string | null;
   map_url: string | null;
   is_public: boolean;
+  source_colla?: EventSourceColla | null;
+  shared_colla_ids?: number[];
   confirmed: boolean;
   user_attendance_status: AttendanceStatus;
   user_attendance: EventAttendanceDetail | null;
@@ -74,6 +90,7 @@ export interface CreateEventPayload {
   map_url?: string | null;
   itinerary?: EventItineraryItem[];
   image?: File | null;
+  trusted_colla_ids?: number[];
 }
 
 export interface UpdateEventPayload extends CreateEventPayload {

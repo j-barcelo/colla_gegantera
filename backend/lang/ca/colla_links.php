@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'invalid_url' => 'La URL indicada no és vàlida.',
+    'unsafe_url' => 'No es permet connectar amb aquesta adreça.',
+    'self_link_forbidden' => 'No pots vincular la teva pròpia colla.',
+    'already_linked' => 'Aquesta colla ja està vinculada.',
+    'unreachable_colla' => "No s'ha pogut connectar amb la colla indicada.",
+    'invalid_colla_backend' => "L'adreça indicada no correspon a una instància vàlida de Colla Gegantera.",
+    'invitation_generated' => 'Codi de vinculació generat correctament.',
+    'invalid_or_expired_code' => 'El codi de vinculació no és vàlid o ha caducat.',
+    'handshake_failed' => "No s'ha pogut completar la vinculació amb la colla remota.",
+    'colla_linked' => 'Colla vinculada correctament.',
+    'colla_updated' => 'Permisos de la colla actualitzats correctament.',
+    'colla_unlinked' => 'Colla desvinculada correctament.',
+    'missing_signature_headers' => "Falten les capçaleres d'autenticació de vinculació.",
+    'invalid_timestamp' => 'La marca temporal de la petició no és vàlida o ha caducat.',
+    'unknown_colla' => 'La colla origen no està vinculada o no està activa.',
+    'invalid_signature' => 'La signatura de la petició no és vàlida.',
+    'receiving_disabled' => 'Aquesta colla no té permís per enviar esdeveniments.',
+    'only_trobada_allowed' => 'Només es poden compartir esdeveniments de tipus trobada.',
+    'event_received' => 'Esdeveniment rebut correctament.',
+    'colla_links_disabled' => 'La vinculació de colles està desactivada en aquesta instància.',
+    'settings_updated' => 'Configuració de vinculació actualitzada correctament.',
+];

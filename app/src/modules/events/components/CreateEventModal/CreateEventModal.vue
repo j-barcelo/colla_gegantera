@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import EventItineraryField from '@/modules/events/components/EventItineraryField/EventItineraryField.vue';
-import EventPosterField from '@/modules/events/components/EventPosterField/EventPosterField.vue';
+import CollaListItem from '@/core/components/CollaListItem/CollaListItem.vue';
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { useErrorToast } from '@/core/composables/useErrorToast';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
+import EventItineraryField from '@/modules/events/components/EventItineraryField/EventItineraryField.vue';
+import EventPosterField from '@/modules/events/components/EventPosterField/EventPosterField.vue';
+import SelectLinkedCollasModal from '@/modules/events/components/SelectLinkedCollasModal/SelectLinkedCollasModal.vue';
 import { IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/vue';
 import {
+  AppButton,
   AppInput,
   iconCheck,
   iconClose,
+  iconDelete,
+  iconShare,
   optimizePosterToWebp,
   resolveStorageUrl,
   toDateTimeLocalInput,
@@ -18,6 +23,7 @@ import {
   type EventItem,
   type EventItineraryItem,
   type EventType,
+  type TrustedColla,
   type UpdateEventPayload,
 } from '@shared';
 import { computed, onUnmounted, ref, watch } from 'vue';
@@ -27,6 +33,7 @@ interface Props {
   isOpen: boolean;
   initialType?: EventType;
   event?: EventItem | null;
+  linkedCollas?: TrustedColla[];
   isSaving?: boolean;
   errorMessage?: string;
 }
@@ -34,6 +41,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   initialType: 'trobada',
   event: null,
+  linkedCollas: () => [],
   isSaving: false,
   errorMessage: '',
 });
@@ -59,6 +67,8 @@ const address = ref('');
 const mapUrl = ref('');
 const description = ref('');
 const itinerary = ref<EventItineraryItem[]>([]);
+const selectedCollaIds = ref<number[]>([]);
+const isCollasPickerOpen = ref(false);
 
 const posterFile = ref<File | null>(null);
 const posterPreviewUrl = ref('');
@@ -69,6 +79,28 @@ const validatePosterFile = validators.posterFile();
 
 const isEditMode = computed(() => Boolean(props.event));
 const isTrobada = computed(() => selectedType.value === 'trobada');
+const showLinkedCollasSection = computed(
+  () => isTrobada.value && !props.event?.source_colla && props.linkedCollas.length > 0,
+);
+const selectedCollas = computed(() =>
+  props.linkedCollas.filter((colla) => selectedCollaIds.value.includes(colla.id)),
+);
+const availableCollas = computed(() =>
+  props.linkedCollas.filter((colla) => !selectedCollaIds.value.includes(colla.id)),
+);
+
+const removeLinkedColla = (collaId: number): void => {
+  selectedCollaIds.value = selectedCollaIds.value.filter((id) => id !== collaId);
+};
+
+const openLinkedCollasPicker = (): void => {
+  if (availableCollas.value.length === 0) return;
+  isCollasPickerOpen.value = true;
+};
+
+const handleCollasSelected = (addedIds: number[]): void => {
+  selectedCollaIds.value = Array.from(new Set([...selectedCollaIds.value, ...addedIds]));
+};
 
 const submitButtonLabel = computed(() => {
   if (props.isSaving) {
@@ -94,6 +126,7 @@ const resetForm = (): void => {
   const targetEvent = props.event;
   clearPoster();
   removeExistingImage.value = false;
+  selectedCollaIds.value = [];
 
   if (targetEvent) {
     selectedType.value = targetEvent.type;
@@ -111,6 +144,7 @@ const resetForm = (): void => {
       location: item.location ?? '',
     }));
     posterPreviewUrl.value = resolveStorageUrl(targetEvent.image) || '';
+    selectedCollaIds.value = [...(targetEvent.shared_colla_ids ?? [])];
     return;
   }
 
@@ -230,6 +264,9 @@ const applyTrobadaFields = (payload: UpdateEventPayload): boolean => {
   payload.attendance_deadline = attendanceDeadline.value || null;
   payload.map_url = mapUrl.value.trim() || null;
   payload.itinerary = normalizedItinerary;
+  if (showLinkedCollasSection.value) {
+    payload.trusted_colla_ids = [...selectedCollaIds.value];
+  }
   applyPosterPayload(payload);
   return true;
 };
@@ -393,6 +430,67 @@ const handleSubmit = (): void => {
             :label="t('events.createModal.deadlineLabel')"
             :disabled="isSaving"
           />
+
+          <div v-if="showLinkedCollasSection" class="c-create-event-modal__collas" data-testid="linked-collas-section">
+            <template v-if="selectedCollas.length > 0">
+              <div class="c-create-event-modal__collas-header">
+                <h3 class="c-create-event-modal__collas-title">{{ t('events.createModal.linkedCollesLabel') }}</h3>
+                <span class="c-create-event-modal__collas-counter" data-testid="selected-linked-collas-count">
+                  <strong class="c-create-event-modal__collas-count-value">{{ selectedCollas.length }}</strong>
+                  {{ t('adminUsers.linkedColles.counterSuffix') }}
+                </span>
+              </div>
+
+              <div v-if="availableCollas.length > 0" class="c-create-event-modal__collas-bar">
+                <button
+                  type="button"
+                  class="c-create-event-modal__collas-bar-btn"
+                  data-testid="edit-share-collas-btn"
+                  :disabled="isSaving"
+                  @click="openLinkedCollasPicker"
+                >
+                  <ion-icon :icon="iconShare" class="c-create-event-modal__collas-bar-icon" aria-hidden="true" />
+                  <span>{{ t('events.createModal.linkedCollesAddMoreAction') }}</span>
+                </button>
+              </div>
+
+              <ul class="c-create-event-modal__collas-list" data-testid="selected-linked-collas-list">
+                <li
+                  v-for="colla in selectedCollas"
+                  :key="colla.id"
+                  class="c-create-event-modal__collas-item"
+                  :data-testid="`selected-linked-colla-${colla.id}`"
+                >
+                  <CollaListItem :colla="colla">
+                    <template #trailing>
+                      <button
+                        type="button"
+                        class="c-create-event-modal__collas-remove-btn"
+                        :aria-label="t('events.createModal.linkedCollesRemoveAriaLabel', { name: colla.name })"
+                        :disabled="isSaving"
+                        @click="removeLinkedColla(colla.id)"
+                      >
+                        <ion-icon :icon="iconDelete" aria-hidden="true" />
+                      </button>
+                    </template>
+                  </CollaListItem>
+                </li>
+              </ul>
+            </template>
+
+            <AppButton
+              v-else
+              type="button"
+              variant="outline-light"
+              class="c-create-event-modal__collas-trigger"
+              data-testid="open-share-collas-btn"
+              :disabled="isSaving"
+              @click="openLinkedCollasPicker"
+            >
+              <ion-icon :icon="iconShare" aria-hidden="true" />
+              <span>{{ t('events.createModal.linkedCollesAction') }}</span>
+            </AppButton>
+          </div>
         </section>
 
         <footer class="c-create-event-modal__footer">
@@ -422,6 +520,12 @@ const handleSubmit = (): void => {
 
     <SafeAreaStrip position="bottom" variant="light" />
   </ion-modal>
+
+  <SelectLinkedCollasModal
+    v-model:is-open="isCollasPickerOpen"
+    :collas="availableCollas"
+    @confirm="handleCollasSelected"
+  />
 </template>
 
 <style lang="scss" src="./CreateEventModal.scss"></style>

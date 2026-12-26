@@ -1,0 +1,82 @@
+@use '@shared/styles' as *;
+
+.c-colla-list-item {
+  display: flex;
+  gap: to-rem(10);
+  align-items: center;
+  min-width: 0;
+
+  &--interactive {
+    gap: to-rem(12);
+    padding: to-rem(6) to-rem(8);
+    border-radius: to-rem(8);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgb(0 0 0 / 10%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    gap: to-rem(10);
+    align-items: center;
+    min-width: 0;
+  }
+
+  &--interactive &__body {
+    cursor: pointer;
+  }
+
+  &__avatar {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(38);
+    height: to-rem(38);
+    padding: to-rem(4);
+    overflow: hidden;
+    background-color: var(--cl-primary);
+    border: to-rem(1.5) solid var(--cl-light);
+    border-radius: 50%;
+  }
+
+  &__logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  &__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+    white-space: nowrap;
+
+    @include font('text-sm');
+  }
+
+  &__url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgb(255 255 255 / 80%);
+    white-space: nowrap;
+
+    @include font('small');
+  }
+}

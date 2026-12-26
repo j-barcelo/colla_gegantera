@@ -12,6 +12,8 @@ return new class extends Migration {
         Schema::create('events', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('trusted_colla_id')->nullable()->constrained('trusted_collas')->nullOnDelete();
+            $table->string('external_uid', 150)->nullable();
             $table->string('title');
             $table->text('description')->nullable();
             $table->string('image')->nullable();
@@ -25,6 +27,7 @@ return new class extends Migration {
             $table->string('map_url')->nullable();
             $table->boolean('is_public')->default(true)->index();
             $table->timestamps();
+            $table->unique(['trusted_colla_id', 'external_uid']);
         });
     }
 

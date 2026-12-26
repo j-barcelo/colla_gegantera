@@ -1,0 +1,113 @@
+@use '@shared/styles' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-link-invitation-modal {
+  @include primary-fullscreen-modal(space-between, to-rem(28));
+
+  &__body {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: to-rem(28);
+    width: 100%;
+    max-width: to-rem(440);
+    padding-inline: to-rem(20);
+    margin-inline: auto;
+  }
+
+  &__instructions {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(10);
+  }
+
+  &__instructions-title {
+    margin: 0;
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+
+    @include font('text-md');
+  }
+
+  &__steps {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(8);
+    padding-inline-start: to-rem(20);
+    margin: 0;
+    color: var(--cl-light);
+
+    @include font('text-sm');
+
+    li::marker {
+      font-weight: var(--fw-bold);
+    }
+  }
+
+  &__code-section {
+    padding-block: to-rem(8);
+    margin-block-start: to-rem(40);
+  }
+
+  &__loading,
+  &__error {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(10);
+    align-items: center;
+    padding: to-rem(24);
+    text-align: center;
+
+    @include font('text-sm');
+  }
+
+  &__code-block {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(6);
+    align-items: center;
+    text-align: center;
+  }
+
+  &__code-label {
+    margin: 0;
+    color: rgb(255 255 255 / 85%);
+
+    @include font('text-sm');
+  }
+
+  &__code {
+    margin: to-rem(4) 0;
+    font-weight: var(--fw-regular);
+    color: var(--cl-light);
+    letter-spacing: to-rem(4);
+
+    @include font('title-lg');
+  }
+
+  &__copy-btn {
+    gap: to-rem(8);
+    margin-block: to-rem(8) to-rem(14);
+
+    ion-icon {
+      width: to-rem(20);
+      height: to-rem(20);
+    }
+  }
+
+  &__url {
+    margin: 0;
+    color: rgb(255 255 255 / 92%);
+    word-break: break-all;
+
+    @include font('text-sm');
+  }
+
+  &__hint {
+    margin: 0;
+    color: rgb(255 255 255 / 85%);
+
+    @include font('text-sm');
+  }
+}

@@ -148,7 +148,9 @@ class BrandingService {
         return $extension === 'svg' || str_contains($mimeType, 'svg');
     }
 
-    private function normalizeHexColor(string $value): ?string {
+    public function normalizeHexColor(mixed $value): ?string {
+        if (!is_string($value)) return null;
+
         $trimmed = trim($value);
         if (!preg_match(self::HEX_COLOR_PATTERN, $trimmed)) return null;
 

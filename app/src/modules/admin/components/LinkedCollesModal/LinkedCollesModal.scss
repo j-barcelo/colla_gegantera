@@ -1,0 +1,52 @@
+@use '@shared/styles' as *;
+@use '@/styles/modal-layouts' as *;
+@use '@/styles/fab-menu' as *;
+
+.c-linked-colles-modal {
+  @include sticky-list-modal(to-rem(140));
+  @include fab-speed-dial(to-rem(74));
+
+  &__loading,
+  &__empty {
+    padding: to-rem(32);
+    color: var(--cl-light);
+    text-align: center;
+
+    @include font('text-sm');
+  }
+
+  &__item {
+    padding: to-rem(4) to-rem(8);
+  }
+
+  &__unlink-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(34);
+    height: to-rem(34);
+    padding: 0;
+    color: var(--cl-light);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    border-radius: to-rem(8);
+    opacity: 85%;
+
+    ion-icon {
+      width: to-rem(20);
+      height: to-rem(20);
+    }
+
+    &:hover,
+    &:focus-visible {
+      background-color: rgb(0 0 0 / 15%);
+      opacity: 100%;
+    }
+
+    &:disabled {
+      opacity: 40%;
+    }
+  }
+}

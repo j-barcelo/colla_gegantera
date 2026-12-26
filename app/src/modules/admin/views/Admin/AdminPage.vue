@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import AdminUsersSection from '@/modules/admin/components/AdminUsersSection/AdminUsersSection.vue';
-import EditBrandingModal from '@/modules/admin/components/EditBrandingModal/EditBrandingModal.vue';
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { slideFromLeftTransition } from '@/core/utils/pageTransitions';
+import AdminUsersSection from '@/modules/admin/components/AdminUsersSection/AdminUsersSection.vue';
+import EditBrandingModal from '@/modules/admin/components/EditBrandingModal/EditBrandingModal.vue';
+import LinkedCollesModal from '@/modules/admin/components/LinkedCollesModal/LinkedCollesModal.vue';
 import { createGesture, IonContent, IonPage, useIonRouter } from '@ionic/vue';
 import {
   ApiError,
@@ -23,8 +24,11 @@ const { notify } = useNotification();
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 const isUsersModalOpen = ref(false);
 const isBrandingModalOpen = ref(false);
+const isLinkedCollesModalOpen = ref(false);
 const brandingModalError = ref('');
-const isModalOpen = computed(() => isUsersModalOpen.value || isBrandingModalOpen.value);
+const isModalOpen = computed(
+  () => isUsersModalOpen.value || isBrandingModalOpen.value || isLinkedCollesModalOpen.value,
+);
 
 const handleGoBack = (): void => {
   ionRouter.navigate('/tabs/home', 'back', 'pop', slideFromLeftTransition);
@@ -116,6 +120,20 @@ onUnmounted(() => {
               </svg>
             </button>
           </li>
+
+          <li class="c-admin-page__settings-item">
+            <button
+              type="button"
+              class="c-admin-page__settings-row"
+              data-testid="open-linked-colles-modal-btn"
+              @click="isLinkedCollesModalOpen = true"
+            >
+              <span class="c-admin-page__settings-label">{{ t('adminUsers.linkedColles.manageAction') }}</span>
+              <svg class="c-admin-page__settings-chevron" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
+                <path :d="pathChevronRight" />
+              </svg>
+            </button>
+          </li>
         </ul>
       </section>
     </ion-content>
@@ -128,6 +146,8 @@ onUnmounted(() => {
       @close="closeBrandingModal"
       @save="handleSaveBranding"
     />
+
+    <LinkedCollesModal v-model:is-open="isLinkedCollesModalOpen" />
 
     <SafeAreaStrip position="bottom" variant="light" />
   </ion-page>

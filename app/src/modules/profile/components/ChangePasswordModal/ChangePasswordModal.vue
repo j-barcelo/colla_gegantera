@@ -4,9 +4,9 @@ import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { useErrorToast } from '@/core/composables/useErrorToast';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
+import type { UpdatePasswordData } from '@/modules/auth/types/auth';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import { AppInput, iconClose } from '@shared';
-import type { UpdatePasswordData } from '@/modules/auth/types/auth';
 import { validators } from '@shared/forms/utils/validators';
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -92,7 +92,6 @@ const handleSubmit = (): void => {
     <ion-content class="c-change-password-modal__content">
       <div class="c-change-password-modal__inner">
         <header class="c-change-password-modal__header">
-          <h2 id="password-modal-title" class="c-change-password-modal__title">{{ t('profile.modals.passwordTitle') }}</h2>
           <button
             type="button"
             class="c-change-password-modal__close"
@@ -106,6 +105,7 @@ const handleSubmit = (): void => {
 
         <form class="c-change-password-modal__form" @submit.prevent="handleSubmit">
           <div class="c-change-password-modal__fields">
+            <h2 id="password-modal-title" class="c-change-password-modal__title">{{ t('profile.modals.passwordTitle') }}</h2>
             <AppInput
               id="modal-old-pass"
               v-model="oldPassword"

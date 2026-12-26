@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { slideFromLeftTransition } from '@/core/utils/pageTransitions';
+import { useAuth } from '@/modules/auth/composables/useAuth';
 import AttendanceConfirmModal from '@/modules/events/components/AttendanceConfirmModal/AttendanceConfirmModal.vue';
 import CreateEventModal from '@/modules/events/components/CreateEventModal/CreateEventModal.vue';
 import EventDetailModal from '@/modules/events/components/EventDetailModal/EventDetailModal.vue';
 import EventsCalendar from '@/modules/events/components/EventsCalendar/EventsCalendar.vue';
 import EventsList from '@/modules/events/components/EventsList/EventsList.vue';
-import { slideFromLeftTransition } from '@/core/utils/pageTransitions';
-import { useAuth } from '@/modules/auth/composables/useAuth';
 import {
   alertController,
   createGesture,
@@ -27,6 +27,7 @@ import {
   iconNotifications,
   useEvents,
   useNotification,
+  useTrustedCollas,
   type AttendanceStatus,
   type CreateEventPayload,
   type EventItem,
@@ -44,6 +45,7 @@ const {
   events,
   isLoading,
   error,
+  lastSharedCollaDeliveries,
   calendarEvents,
   isLoadingCalendar,
   calendarError,
@@ -55,6 +57,7 @@ const {
   deleteEvent,
   updateAttendance,
 } = useEvents();
+const { sendableCollas, fetchTrustedCollas } = useTrustedCollas();
 const { notify } = useNotification();
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 const contentRef = ref<InstanceType<typeof IonContent> | null>(null);
@@ -100,6 +103,9 @@ const selectCreateType = (type: EventType): void => {
   isCreateMenuOpen.value = false;
   createEventError.value = '';
   isCreateModalOpen.value = true;
+  if (type === 'trobada' && isAdmin.value) {
+    void fetchTrustedCollas().catch(() => undefined);
+  }
 };
 
 const closeCreateModal = (): void => {
@@ -113,6 +119,9 @@ const handleEditEvent = async (event: EventItem): Promise<void> => {
   selectedCreateType.value = event.type;
   createEventError.value = '';
   isCreateModalOpen.value = true;
+  if (event.type === 'trobada' && isAdmin.value) {
+    void fetchTrustedCollas().catch(() => undefined);
+  }
   await nextTick();
   isDetailOpen.value = false;
 };
@@ -170,10 +179,21 @@ const handleSaveEvent = async (payload: CreateEventPayload | UpdateEventPayload)
     } else {
       await createEvent(payload);
       isCreateModalOpen.value = false;
-      notify({
-        variant: 'primary',
-        message: t('events.createModal.createSuccess'),
-      });
+      const failedCollas = (lastSharedCollaDeliveries?.value ?? [])
+        .filter((delivery) => delivery.status === 'failed')
+        .map((delivery) => delivery.colla_name);
+
+      if (failedCollas.length > 0) {
+        notify({
+          variant: 'danger',
+          message: t('events.createModal.sharedCollasPartialFailure', { collas: failedCollas.join(', ') }),
+        });
+      } else {
+        notify({
+          variant: 'primary',
+          message: t('events.createModal.createSuccess'),
+        });
+      }
     }
   } catch (err: unknown) {
     if (err instanceof ApiError && err.errors) {
@@ -570,6 +590,7 @@ onUnmounted(() => {
       :is-open="isCreateModalOpen"
       :initial-type="selectedCreateType"
       :event="editingEvent"
+      :linked-collas="sendableCollas"
       :is-saving="isSavingEvent"
       :error-message="createEventError"
       @close="closeCreateModal"
