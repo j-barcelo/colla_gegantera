@@ -15,5 +15,6 @@
   "mutators": {
     "@default": true
   },
+  "timeout": 30,
   "testFramework": "phpunit"
 }
