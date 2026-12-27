@@ -3,18 +3,20 @@ import ModalActionFooter from '@/core/components/ModalActionFooter/ModalActionFo
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
+import { buildCollaLinkQrDataUrl } from '@/core/utils/collaLinkQr';
+import { Share } from '@capacitor/share';
 import { IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/vue';
 import {
   AppButton,
   extractApiError,
   iconClose,
-  iconContentCopy,
   iconRefresh,
+  iconShare,
   useNotification,
   useTrustedCollas,
   type TrustedCollaInvitation,
 } from '@shared';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 interface Props {
@@ -35,6 +37,14 @@ useModalSystemBars(() => props.isOpen, 'link-invitation-modal', SYSTEM_BAR_THEME
 const invitation = ref<TrustedCollaInvitation | null>(null);
 const isGenerating = ref(false);
 const errorMessage = ref('');
+const shareMode = ref<'code' | 'qr'>('code');
+
+const hasError = computed(() => !isGenerating.value && !invitation.value && Boolean(errorMessage.value));
+
+const qrDataUrl = computed(() => {
+  if (!invitation.value) return '';
+  return buildCollaLinkQrDataUrl(invitation.value.api_url, invitation.value.formatted_code);
+});
 
 const loadInvitation = async (): Promise<void> => {
   isGenerating.value = true;
@@ -53,6 +63,7 @@ watch(
   () => props.isOpen,
   (open) => {
     if (open) {
+      shareMode.value = 'code';
       void loadInvitation();
     } else {
       invitation.value = null;
@@ -66,39 +77,49 @@ const handleClose = (): void => {
   emit('update:isOpen', false);
 };
 
-const copyTextFallback = (text: string): boolean => {
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.setAttribute('readonly', '');
-  textarea.style.position = 'fixed';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.focus();
-  textarea.select();
-  textarea.setSelectionRange(0, text.length);
+const copyToClipboard = async (text: string): Promise<boolean> => {
+  if (!navigator.clipboard?.writeText) return false;
 
   try {
-    return document.execCommand('copy');
-  } finally {
-    textarea.remove();
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
   }
 };
 
-const handleCopyCode = async (): Promise<void> => {
-  if (!invitation.value) return;
-  const code = invitation.value.formatted_code;
+const isShareCancelled = (err: unknown): boolean => {
+  if (!(err instanceof Error)) return false;
+  return err.name === 'AbortError' || err.message.toLowerCase().includes('cancel');
+};
 
+const tryNativeShare = async (text: string): Promise<boolean> => {
   try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(code);
-      notify({ variant: 'primary', message: t('adminUsers.linkedColles.copiedMessage') });
-      return;
-    }
-  } catch {
-    // Fall back to execCommand when Clipboard API is blocked (e.g. non-HTTPS local origin)
-  }
+    const { value: canShare } = await Share.canShare();
+    if (!canShare) return false;
 
-  if (copyTextFallback(code)) {
+    await Share.share({
+      title: t('adminUsers.linkedColles.invitationModalTitle'),
+      text,
+      dialogTitle: t('adminUsers.linkedColles.shareCodeAction'),
+    });
+    return true;
+  } catch (err: unknown) {
+    return isShareCancelled(err);
+  }
+};
+
+const handleShareCode = async (): Promise<void> => {
+  if (!invitation.value) return;
+
+  const shareText = t('adminUsers.linkedColles.shareCodeText', {
+    url: invitation.value.api_url,
+    code: invitation.value.formatted_code,
+  });
+
+  if (await tryNativeShare(shareText)) return;
+
+  if (await copyToClipboard(shareText)) {
     notify({ variant: 'primary', message: t('adminUsers.linkedColles.copiedMessage') });
     return;
   }
@@ -138,36 +159,88 @@ const handleCopyCode = async (): Promise<void> => {
             </ol>
           </section>
 
+          <div
+            v-if="!hasError"
+            class="c-link-invitation-modal__tabs"
+            role="tablist"
+            :aria-label="t('adminUsers.linkedColles.shareModeAriaLabel')"
+          >
+            <button
+              type="button"
+              role="tab"
+              class="c-link-invitation-modal__tab"
+              :class="{ 'c-link-invitation-modal__tab--active': shareMode === 'code' }"
+              :aria-selected="shareMode === 'code'"
+              data-testid="invitation-tab-code"
+              @click="shareMode = 'code'"
+            >
+              {{ t('adminUsers.linkedColles.tabCode') }}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="c-link-invitation-modal__tab"
+              :class="{ 'c-link-invitation-modal__tab--active': shareMode === 'qr' }"
+              :aria-selected="shareMode === 'qr'"
+              data-testid="invitation-tab-qr"
+              @click="shareMode = 'qr'"
+            >
+              {{ t('adminUsers.linkedColles.tabQr') }}
+            </button>
+          </div>
+
           <section class="c-link-invitation-modal__code-section">
-            <div v-if="isGenerating" class="c-link-invitation-modal__loading">
-              <ion-spinner name="crescent" />
-              <span>{{ t('adminUsers.linkedColles.generatingCode') }}</span>
-            </div>
-
-            <div v-else-if="invitation" class="c-link-invitation-modal__code-block" data-testid="invitation-code-box">
-              <p class="c-link-invitation-modal__code-label">{{ t('adminUsers.linkedColles.codeTitle') }}</p>
-
-              <p class="c-link-invitation-modal__code" data-testid="invitation-code-value">
-                {{ invitation.formatted_code }}
-              </p>
-
-              <AppButton
-                type="button"
-                variant="outline-light"
-                class="c-link-invitation-modal__copy-btn"
-                data-testid="copy-invitation-code-btn"
-                @click="handleCopyCode"
-              >
-                <ion-icon :icon="iconContentCopy" aria-hidden="true" />
-                <span>{{ t('adminUsers.linkedColles.copyCodeAction') }}</span>
-              </AppButton>
-
-              <p class="c-link-invitation-modal__url">{{ invitation.api_url }}</p>
-              <p class="c-link-invitation-modal__hint">{{ t('adminUsers.linkedColles.codeHint') }}</p>
-            </div>
-
-            <div v-else-if="errorMessage" class="c-link-invitation-modal__error">
+            <div v-if="hasError" class="c-link-invitation-modal__error">
               <p>{{ errorMessage }}</p>
+            </div>
+
+            <div v-else class="c-link-invitation-modal__code-block" data-testid="invitation-code-box">
+              <template v-if="shareMode === 'code'">
+                <p class="c-link-invitation-modal__code-label">{{ t('adminUsers.linkedColles.codeTitle') }}</p>
+
+                <div v-if="isGenerating || !invitation" class="c-link-invitation-modal__code-spinner">
+                  <ion-spinner name="crescent" />
+                </div>
+
+                <p v-else class="c-link-invitation-modal__code" data-testid="invitation-code-value">
+                  {{ invitation.formatted_code }}
+                </p>
+
+                <AppButton
+                  type="button"
+                  variant="outline-light"
+                  class="c-link-invitation-modal__share-btn"
+                  data-testid="share-invitation-code-btn"
+                  :disabled="isGenerating || !invitation"
+                  @click="handleShareCode"
+                >
+                  <ion-icon :icon="iconShare" aria-hidden="true" />
+                  <span>{{ t('adminUsers.linkedColles.shareCodeAction') }}</span>
+                </AppButton>
+
+                <p v-if="invitation" class="c-link-invitation-modal__url">{{ invitation.api_url }}</p>
+              </template>
+
+              <template v-else>
+                <p class="c-link-invitation-modal__code-label">{{ t('adminUsers.linkedColles.qrTitle') }}</p>
+
+                <div class="c-link-invitation-modal__qr-frame">
+                  <ion-spinner
+                    v-if="isGenerating || !invitation"
+                    name="crescent"
+                    class="c-link-invitation-modal__qr-spinner"
+                  />
+                  <img
+                    v-else
+                    :src="qrDataUrl"
+                    :alt="t('adminUsers.linkedColles.qrAlt')"
+                    class="c-link-invitation-modal__qr-image"
+                    data-testid="invitation-qr-image"
+                  />
+                </div>
+              </template>
+
+              <p class="c-link-invitation-modal__hint">{{ t('adminUsers.linkedColles.codeHint') }}</p>
             </div>
           </section>
         </div>

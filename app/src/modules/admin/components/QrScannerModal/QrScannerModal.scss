@@ -1,0 +1,134 @@
+@use '@shared/styles' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-qr-scanner-modal {
+  @include fullscreen-modal(flex-end, to-rem(12), var(--cl-dark));
+
+  &__title {
+    width: 100%;
+    text-align: start;
+  }
+
+  &__body {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: to-rem(20);
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: to-rem(440);
+    padding-block: 0 to-rem(28);
+    padding-inline: to-rem(20);
+    margin-inline: auto;
+  }
+
+  &__viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background-color: rgb(255 255 255 / 6%);
+    border: to-rem(2) solid rgb(255 255 255 / 20%);
+    border-radius: to-rem(16);
+  }
+
+  &__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__reticle {
+    position: absolute;
+    inset: to-rem(36);
+    pointer-events: none;
+    border: to-rem(2) solid var(--cl-light);
+    border-radius: to-rem(12);
+    box-shadow: 0 0 0 to-rem(100) rgb(0 0 0 / 35%);
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: to-rem(24);
+    text-align: center;
+  }
+
+  &__error {
+    margin: 0;
+    color: rgb(255 255 255 / 88%);
+
+    @include font('text-sm');
+  }
+
+  &__hint {
+    width: 100%;
+    margin: 0;
+    color: rgb(255 255 255 / 80%);
+    text-align: start;
+
+    @include font('text-sm');
+  }
+
+  &__divider {
+    display: flex;
+    gap: to-rem(12);
+    align-items: center;
+    width: 100%;
+    color: rgb(255 255 255 / 80%);
+
+    @include font('text-sm');
+
+    &::before,
+    &::after {
+      flex: 1;
+      height: to-rem(1);
+      content: '';
+      background-color: rgb(255 255 255 / 35%);
+    }
+  }
+
+  &__gallery-btn {
+    width: 100%;
+
+    &.c-btn {
+      min-height: to-rem(62);
+      padding-inline: to-rem(16);
+      font-weight: var(--fw-regular);
+      border-radius: to-rem(8);
+    }
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(22);
+      height: to-rem(22);
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-shrink: 0;
+    margin-block-start: auto;
+  }
+
+  &__cancel-btn {
+    width: 100%;
+    min-height: to-rem(48);
+    padding: to-rem(10) to-rem(16);
+
+    @include font('text-sm');
+
+    color: var(--cl-dark);
+    cursor: pointer;
+    background-color: var(--cl-light);
+    border: none;
+    border-start-start-radius: to-rem(8);
+    border-start-end-radius: to-rem(8);
+  }
+}

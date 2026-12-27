@@ -12,8 +12,17 @@ const mockPreviewTrustedColla = vi.fn();
 const mockConnectTrustedColla = vi.fn();
 const mockUnlinkTrustedColla = vi.fn();
 const mockNotify = vi.fn();
+const mockCanShare = vi.fn().mockResolvedValue({ value: false });
+const mockShare = vi.fn().mockResolvedValue({});
 const mockTrustedCollas = ref<TrustedColla[]>([]);
 const mockCollaLinksEnabled = ref(true);
+
+vi.mock('@capacitor/share', () => ({
+  Share: {
+    canShare: () => mockCanShare(),
+    share: (options: unknown) => mockShare(options),
+  },
+}));
 
 vi.mock('@shared', async () => {
   const actual = await vi.importActual<typeof import('@shared')>('@shared');
@@ -93,14 +102,14 @@ describe('LinkedCollesModal', () => {
 
     expect(wrapper.find('[data-testid="invitation-code-value"]').text()).toBe('K7M-4PX');
 
-    const execCommandSpy = vi.fn().mockReturnValue(true);
-    Object.defineProperty(document, 'execCommand', { value: execCommandSpy, configurable: true });
-    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    const writeTextSpy = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: writeTextSpy }, configurable: true });
+    mockCanShare.mockResolvedValueOnce({ value: false });
 
-    await wrapper.find('[data-testid="copy-invitation-code-btn"]').trigger('click');
+    await wrapper.find('[data-testid="share-invitation-code-btn"]').trigger('click');
     await flushPromises();
 
-    expect(execCommandSpy).toHaveBeenCalledWith('copy');
+    expect(writeTextSpy).toHaveBeenCalledWith(expect.stringContaining('K7M-4PX'));
     expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({ variant: 'primary' }));
   });
 

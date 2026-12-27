@@ -114,13 +114,17 @@
   }
 }
 
-@mixin primary-fullscreen-modal($header-justify: space-between, $header-margin-bottom: to-rem(28)) {
+@mixin fullscreen-modal(
+  $header-justify: space-between,
+  $header-margin-bottom: to-rem(28),
+  $bg: var(--cl-primary)
+) {
   --width: 100%;
   --height: 100%;
-  --background: var(--cl-primary);
+  --background: #{$bg};
 
   &__content {
-    --background: var(--cl-primary);
+    --background: #{$bg};
   }
 
   &__inner {
@@ -131,7 +135,7 @@
     padding-block: to-rem(40) 0;
     padding-inline: 0;
     color: var(--cl-light);
-    background-color: var(--cl-primary);
+    background-color: #{$bg};
   }
 
   &__header {

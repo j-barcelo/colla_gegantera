@@ -2,7 +2,7 @@
 @use '@/styles/modal-layouts' as *;
 
 .c-connect-colla-link-modal {
-  @include primary-fullscreen-modal(flex-end, to-rem(12));
+  @include fullscreen-modal(flex-end, to-rem(12));
 
   &__form {
     display: flex;
@@ -28,6 +28,41 @@
     color: rgb(255 255 255 / 88%);
 
     @include font('text-sm');
+  }
+
+  &__divider {
+    display: flex;
+    gap: to-rem(12);
+    align-items: center;
+    margin-block: to-rem(4);
+    color: rgb(255 255 255 / 80%);
+
+    @include font('text-sm');
+
+    &::before,
+    &::after {
+      flex: 1;
+      height: to-rem(1);
+      content: '';
+      background-color: rgb(255 255 255 / 35%);
+    }
+  }
+
+  &__scan-btn {
+    width: 100%;
+
+    &.c-btn {
+      min-height: to-rem(62);
+      padding-inline: to-rem(16);
+      font-weight: var(--fw-regular);
+      border-radius: to-rem(8);
+    }
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(22);
+      height: to-rem(22);
+    }
   }
 
   &__preview {

@@ -3,12 +3,16 @@ import ModalActionFooter from '@/core/components/ModalActionFooter/ModalActionFo
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
+import { parseCollaLinkQrPayload } from '@/core/utils/collaLinkQr';
+import QrScannerModal from '@/modules/admin/components/QrScannerModal/QrScannerModal.vue';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import {
+  AppButton,
   AppInput,
   extractApiError,
   iconClose,
   iconEdit,
+  iconQrCodeScanner,
   useNotification,
   useTrustedCollas,
   type TrustedCollaPreview,
@@ -39,6 +43,7 @@ const preview = ref<TrustedCollaPreview | null>(null);
 const linkCode = ref('');
 const linkCodeError = ref('');
 const isConnecting = ref(false);
+const isScannerOpen = ref(false);
 
 const isBusy = computed(() => isVerifyingUrl.value || isConnecting.value);
 
@@ -56,6 +61,7 @@ const resetForm = (): void => {
   preview.value = null;
   linkCode.value = '';
   linkCodeError.value = '';
+  isScannerOpen.value = false;
 };
 
 watch(
@@ -118,6 +124,20 @@ const handleConnect = async (): Promise<void> => {
   }
 };
 
+const handleQrScanned = async (rawValue: string): Promise<void> => {
+  const parsed = parseCollaLinkQrPayload(rawValue);
+  if (!parsed) {
+    notify({ variant: 'danger', message: t('adminUsers.linkedColles.scannerInvalidQr') });
+    return;
+  }
+
+  remoteUrl.value = parsed.api_url;
+  linkCode.value = '';
+  linkCodeError.value = '';
+  await handleVerifyUrl();
+  if (preview.value) linkCode.value = parsed.code;
+};
+
 const handleSubmit = (): void => {
   if (preview.value) {
     void handleConnect();
@@ -165,6 +185,22 @@ const handleSubmit = (): void => {
                 :placeholder="t('adminUsers.linkedColles.urlPlaceholder')"
                 :disabled="isBusy"
               />
+
+              <div class="c-connect-colla-link-modal__divider" aria-hidden="true">
+                <span>{{ t('adminUsers.linkedColles.scanQrDivider') }}</span>
+              </div>
+
+              <AppButton
+                type="button"
+                variant="outline-light"
+                class="c-connect-colla-link-modal__scan-btn"
+                data-testid="open-qr-scanner-btn"
+                :disabled="isBusy"
+                @click="isScannerOpen = true"
+              >
+                <ion-icon :icon="iconQrCodeScanner" aria-hidden="true" />
+                <span>{{ t('adminUsers.linkedColles.scanQrAction') }}</span>
+              </AppButton>
             </template>
 
             <template v-else>
@@ -212,6 +248,8 @@ const handleSubmit = (): void => {
     </ion-content>
 
     <SafeAreaStrip position="bottom" variant="primary" />
+
+    <QrScannerModal v-model:is-open="isScannerOpen" @scanned="handleQrScanned" />
   </ion-modal>
 </template>
 
