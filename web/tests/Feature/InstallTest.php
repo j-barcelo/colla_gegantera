@@ -45,7 +45,7 @@ class InstallTest extends TestCase {
         $response->assertOk()
             ->assertViewIs('install')
             ->assertViewHas('detectedAppUrl')
-            ->assertSee('Instal·lació inicial')
+            ->assertSee(__('web::install.heading'))
             ->assertSee('data-app-url=', false);
     }
 

@@ -1,4 +1,4 @@
-import { appCa } from '@/locales';
+import { t } from '@shared/modules/i18n/instance';
 import QrScannerModal from '@/modules/admin/components/QrScannerModal/QrScannerModal.vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,7 +54,7 @@ describe('QrScannerModal.vue', () => {
     await flushPromises();
 
     expect(wrapper.find('[data-testid="qr-camera-error"]').text()).toBe(
-      appCa.adminUsers.linkedColles.scannerCameraError,
+      t('adminUsers.linkedColles.scannerCameraError'),
     );
   });
 
@@ -71,7 +71,7 @@ describe('QrScannerModal.vue', () => {
     await flushPromises();
 
     expect(wrapper.find('[data-testid="qr-camera-error"]').text()).toBe(
-      appCa.adminUsers.linkedColles.scannerCameraError,
+      t('adminUsers.linkedColles.scannerCameraError'),
     );
   });
 
@@ -137,7 +137,7 @@ describe('QrScannerModal.vue', () => {
     await flushPromises();
     expect(mockNotify).toHaveBeenCalledWith({
       variant: 'danger',
-      message: appCa.adminUsers.linkedColles.scannerNoQrFound,
+      message: t('adminUsers.linkedColles.scannerNoQrFound'),
     });
 
     // Picker throws notifies danger

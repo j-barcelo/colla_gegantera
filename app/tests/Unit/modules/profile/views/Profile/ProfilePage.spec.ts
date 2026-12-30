@@ -1,4 +1,4 @@
-import { ApiError } from '@shared';
+import { ApiError, t } from '@shared';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
@@ -42,6 +42,8 @@ vi.mock('@/modules/auth/composables/useAuth', () => ({
 
 const notifyMock = vi.fn();
 const optimizeAvatarMock = vi.fn();
+const setLocaleMock = vi.fn().mockResolvedValue(undefined);
+const userLocaleMock = ref<string | null>(null);
 
 vi.mock('@shared', async () => {
   const actual = await vi.importActual('@shared');
@@ -50,6 +52,18 @@ vi.mock('@shared', async () => {
     useNotification: () => ({
       notify: notifyMock,
     }),
+    useLocales: () => ({
+      availableLocales: ref([
+        { code: 'ca', name: 'Català', version: 'v1' },
+        { code: 'es', name: 'Español', version: 'v1' },
+      ]),
+      defaultLocale: ref('ca'),
+      userLocale: userLocaleMock,
+      currentLocale: ref('ca'),
+      isLoading: ref(false),
+      error: ref(null),
+      setLocale: setLocaleMock,
+    }),
     optimizeAvatarToWebp: (f: File) => optimizeAvatarMock(f),
   };
 });
@@ -57,6 +71,7 @@ vi.mock('@shared', async () => {
 describe('ProfilePage.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    userLocaleMock.value = null;
     optimizeAvatarMock.mockResolvedValue({
       file: new File(['fake-webp'], 'avatar.webp', { type: 'image/webp' }),
       previewUrl: 'blob:http://localhost/fake-webp',
@@ -89,8 +104,9 @@ describe('ProfilePage.vue', () => {
           },
           ProfileSecurity: {
             name: 'ProfileSecurity',
+            props: ['disabled', 'showLanguage', 'selectedLocale', 'localeOptions', 'isLoadingLocales'],
             template: '<div />',
-            emits: ['changePassword'],
+            emits: ['changePassword', 'changeLocale'],
           },
           EditUserModal: {
             name: 'EditUserModal',
@@ -312,5 +328,30 @@ describe('ProfilePage.vue', () => {
     await avatarModal.vm.$emit('close');
     await flushPromises();
     expect(avatarModal.props('isOpen')).toBe(false);
+  });
+
+  it('passes colla default and locale options to ProfileSecurity and handles changeLocale', async () => {
+    const wrapper = mountProfilePage();
+    const security = wrapper.findComponent({ name: 'ProfileSecurity' });
+
+    expect(security.props('showLanguage')).toBe(true);
+    expect(security.props('selectedLocale')).toBe('default');
+    expect(security.props('localeOptions')).toEqual([
+      { value: 'default', label: t('profile.language.collaDefault'), note: 'Català' },
+      { value: 'ca', label: 'Català' },
+      { value: 'es', label: 'Español' },
+    ]);
+
+    security.vm.$emit('changeLocale', 'es');
+    await flushPromises();
+    expect(setLocaleMock).toHaveBeenCalledWith('es');
+
+    userLocaleMock.value = 'es';
+    await flushPromises();
+    expect(security.props('selectedLocale')).toBe('es');
+
+    security.vm.$emit('changeLocale', 'default');
+    await flushPromises();
+    expect(setLocaleMock).toHaveBeenLastCalledWith(null);
   });
 });

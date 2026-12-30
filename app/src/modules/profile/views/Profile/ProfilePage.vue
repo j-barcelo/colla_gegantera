@@ -1,25 +1,70 @@
 <script setup lang="ts">
 import AvatarPreviewModal from '@/core/components/AvatarPreviewModal/AvatarPreviewModal.vue';
-import ChangePasswordModal from '@/modules/profile/components/ChangePasswordModal/ChangePasswordModal.vue';
 import EditUserModal from '@/core/components/EditUserModal/EditUserModal.vue';
-import ProfileDetails from '@/modules/profile/components/ProfileDetails/ProfileDetails.vue';
-import ProfileRoles from '@/modules/profile/components/ProfileRoles/ProfileRoles.vue';
-import ProfileSecurity from '@/modules/profile/components/ProfileSecurity/ProfileSecurity.vue';
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/core/components/UserAvatar/UserAvatar.vue';
 import { useAvatarUpload } from '@/core/composables/useAvatarUpload';
-import { IonContent, IonIcon, IonPage, onIonViewWillEnter } from '@ionic/vue';
-import type { UpdatePasswordData, UpdateProfileData } from '@/modules/auth/types/auth';
-import { ApiError, FORM_MESSAGES, iconLogout, useNotification } from '@shared';
 import { useAuth } from '@/modules/auth/composables/useAuth';
+import type { UpdatePasswordData, UpdateProfileData } from '@/modules/auth/types/auth';
+import ChangePasswordModal from '@/modules/profile/components/ChangePasswordModal/ChangePasswordModal.vue';
+import ProfileDetails from '@/modules/profile/components/ProfileDetails/ProfileDetails.vue';
+import ProfileRoles from '@/modules/profile/components/ProfileRoles/ProfileRoles.vue';
+import ProfileSecurity from '@/modules/profile/components/ProfileSecurity/ProfileSecurity.vue';
+import { IonContent, IonIcon, IonPage, onIonViewWillEnter } from '@ionic/vue';
+import {
+  ApiError,
+  iconLogout,
+  t,
+  useLocales,
+  useNotification,
+  type SelectOption,
+} from '@shared';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
+const COLLA_DEFAULT_LOCALE_OPTION = 'default';
+
 const router = useRouter();
-const { t } = useI18n();
 const { user, token, isLoading, fetchUser, updateProfile, updatePassword, updateAvatar, logout } = useAuth();
+const { availableLocales, defaultLocale, userLocale, isLoading: isLoadingLocales, setLocale } = useLocales();
 const { notify } = useNotification();
+
+const defaultLocaleName = computed(
+  () => availableLocales.value.find((item) => item.code === defaultLocale.value)?.name ?? defaultLocale.value,
+);
+
+const selectedLocaleOption = computed(() => userLocale.value ?? COLLA_DEFAULT_LOCALE_OPTION);
+
+const localeOptions = computed<SelectOption[]>(() => [
+  {
+    value: COLLA_DEFAULT_LOCALE_OPTION,
+    label: t('profile.language.collaDefault'),
+    note: defaultLocaleName.value,
+  },
+  ...availableLocales.value.map((item) => ({
+    value: item.code,
+    label: item.name,
+  })),
+]);
+
+const handleLocaleChange = async (nextLocale: string): Promise<void> => {
+  if (!nextLocale || nextLocale === selectedLocaleOption.value) return;
+
+  try {
+    await setLocale(nextLocale === COLLA_DEFAULT_LOCALE_OPTION ? null : nextLocale);
+    notify({
+      title: t('profile.language.updatedTitle'),
+      message: t('profile.language.updatedMessage'),
+      variant: 'primary',
+    });
+  } catch (err: unknown) {
+    notify({
+      title: t('profile.language.title'),
+      message: err instanceof Error ? err.message : t('feedback.localeFetchError'),
+      variant: 'danger',
+    });
+  }
+};
 
 const showEditModal = ref(false);
 const showPasswordModal = ref(false);
@@ -33,7 +78,7 @@ const { showAvatarModal, avatarPreviewUrl, handleAvatarSelected, cancelAvatarPre
     await updateAvatar(file);
     notify({
       title: t('profile.notifications.avatarTitle'),
-      message: FORM_MESSAGES.avatarUpdateSuccess,
+      message: t('feedback.avatarUpdateSuccess'),
       variant: 'primary',
     });
   });
@@ -45,22 +90,22 @@ const triggerAvatarSelection = (): void => {
 const handleProfileServerError = (err: unknown): void => {
   if (err instanceof ApiError && err.errors) {
     const firstMsg = Object.values(err.errors)[0]?.[0];
-    profileError.value = firstMsg || FORM_MESSAGES.profileUpdateFallback;
+    profileError.value = firstMsg || t('feedback.profileUpdateFallback');
   } else if (err instanceof Error) {
     profileError.value = err.message;
   } else {
-    profileError.value = FORM_MESSAGES.profileUpdateFallback;
+    profileError.value = t('feedback.profileUpdateFallback');
   }
 };
 
 const handlePasswordServerError = (err: unknown): void => {
   if (err instanceof ApiError && err.errors) {
     const firstMsg = Object.values(err.errors)[0]?.[0];
-    passwordError.value = firstMsg || FORM_MESSAGES.passwordUpdateFallback;
+    passwordError.value = firstMsg || t('feedback.passwordUpdateFallback');
   } else if (err instanceof Error) {
     passwordError.value = err.message;
   } else {
-    passwordError.value = FORM_MESSAGES.passwordUpdateFallback;
+    passwordError.value = t('feedback.passwordUpdateFallback');
   }
 };
 
@@ -91,7 +136,7 @@ const saveProfile = async (data: UpdateProfileData): Promise<void> => {
     showEditModal.value = false;
     notify({
       title: t('profile.notifications.detailsTitle'),
-      message: FORM_MESSAGES.profileUpdateSuccess,
+      message: t('feedback.profileUpdateSuccess'),
       variant: 'primary',
     });
   } catch (err: unknown) {
@@ -116,7 +161,7 @@ const handlePasswordChange = async (data: UpdatePasswordData): Promise<void> => 
     showPasswordModal.value = false;
     notify({
       title: t('profile.notifications.passwordTitle'),
-      message: FORM_MESSAGES.passwordUpdateSuccess,
+      message: t('feedback.passwordUpdateSuccess'),
       variant: 'primary',
     });
   } catch (err: unknown) {
@@ -134,7 +179,7 @@ const handleLogout = async (): Promise<void> => {
   <ion-page>
     <SafeAreaStrip position="top" variant="primary" />
 
-    <ion-content>
+    <ion-content class="c-profile-content">
       <main class="c-profile-view">
         <!-- Cyan Hero Header -->
         <header class="c-profile-header">
@@ -175,8 +220,16 @@ const handleLogout = async (): Promise<void> => {
         <!-- Roles & Permissions Section (Full Cyan Background) -->
         <ProfileRoles :user="user" :editable="false" />
 
-        <!-- Security / Password Section (Black Background) -->
-        <ProfileSecurity :disabled="isLoading" @change-password="openPasswordModal" />
+        <!-- Security & Preferences Section (Black Background) -->
+        <ProfileSecurity
+          :disabled="isLoading"
+          :show-language="availableLocales.length > 1"
+          :selected-locale="selectedLocaleOption"
+          :locale-options="localeOptions"
+          :is-loading-locales="isLoadingLocales"
+          @change-password="openPasswordModal"
+          @change-locale="handleLocaleChange"
+        />
 
         <!-- Modal d'edició de dades personals -->
         <EditUserModal

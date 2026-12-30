@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FORM_MESSAGES } from '../../../../src/core/constants/messages';
+import { t } from '../../../../src/modules/i18n/instance';
 import { ApiError } from '../../../../src/core/utils/api';
 import { useForm } from '../../../../src/forms/composables/useForm';
 
@@ -107,7 +107,7 @@ describe('useForm composable', () => {
     expect(defaultForm.generalError.value).toBe('Server error');
 
     defaultForm.handleServerErrors(new ApiError('', 500));
-    expect(defaultForm.generalError.value).toBe(FORM_MESSAGES.genericError);
+    expect(defaultForm.generalError.value).toBe(t('feedback.genericError'));
 
     defaultForm.handleServerErrors(new ApiError('', 500), 'Override fallback');
     expect(defaultForm.generalError.value).toBe('Override fallback');
@@ -128,10 +128,10 @@ describe('useForm composable', () => {
     expect(form.generalError.value).toBe('Unexpected failure');
 
     form.handleServerErrors(new Error(''));
-    expect(form.generalError.value).toBe(FORM_MESSAGES.connectionError);
+    expect(form.generalError.value).toBe(t('feedback.connectionError'));
 
     form.handleServerErrors({ message: 'Not an Error instance' });
-    expect(form.generalError.value).toBe(FORM_MESSAGES.connectionError);
+    expect(form.generalError.value).toBe(t('feedback.connectionError'));
   });
 });
 

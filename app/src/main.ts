@@ -24,7 +24,7 @@ import '@ionic/vue/css/typography.css';
 import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
-import { getApiBaseUrl, useBranding } from '@shared';
+import { getApiBaseUrl, useBranding, useLocales } from '@shared';
 import '@shared/styles/index.scss';
 import { i18n } from './core/i18n';
 import { isGenericCollaMode } from './core/services/collas';
@@ -36,9 +36,12 @@ const app = createApp(App).use(IonicVue).use(router).use(i18n);
 
 await initAppStorage();
 const { hydrateBranding, fetchBranding } = useBranding();
+const { hydrateLocales, fetchLocalesConfig } = useLocales();
 hydrateBranding();
+hydrateLocales();
 if (!isGenericCollaMode() || Boolean(getApiBaseUrl())) {
   void fetchBranding();
+  void fetchLocalesConfig();
 }
 await router.isReady();
 void syncRouteSystemBars(router.currentRoute.value.path);

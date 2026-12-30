@@ -1,6 +1,7 @@
-import { VALIDATION_MESSAGES } from '../../core/constants/messages';
+import { t } from '../../modules/i18n/instance';
 
 export type FieldValidator = (value: string) => string;
+export type ValidationMessage = string | (() => string);
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[0-9\s+()-]{6,20}$/;
@@ -13,85 +14,108 @@ const ALLOWED_LOGO_EXTENSIONS = /\.(jpe?g|png|webp|svg)$/i;
 const MAX_AVATAR_BYTES = 10 * 1024 * 1024;
 const MAX_POSTER_BYTES = 5 * 1024 * 1024;
 
-export const createRequiredValidator = (message: string = VALIDATION_MESSAGES.required): FieldValidator => {
+const resolveMessage = (message: ValidationMessage | undefined, fallbackKey: string): string => {
+  if (typeof message === 'function') return message();
+  return message ?? t(fallbackKey);
+};
+
+export const createRequiredValidator = (message?: ValidationMessage): FieldValidator => {
   return (val: string): string => {
-    return !val.trim() ? message : '';
+    return !val.trim() ? resolveMessage(message, 'validation.required') : '';
   };
 };
 
-export const createPhoneValidator = (invalidMessage: string = VALIDATION_MESSAGES.phoneInvalid): FieldValidator => {
+export const createPhoneValidator = (invalidMessage?: ValidationMessage): FieldValidator => {
   return (val: string): string => {
     const trimmed = val.trim();
     if (!trimmed) return '';
-    if (!PHONE_REGEX.test(trimmed)) return invalidMessage;
+    if (!PHONE_REGEX.test(trimmed)) return resolveMessage(invalidMessage, 'validation.phoneInvalid');
     return '';
   };
 };
 
 export const createEmailValidator = (
-  emptyMessage: string = VALIDATION_MESSAGES.emailRequired,
-  invalidMessage: string = VALIDATION_MESSAGES.emailInvalid,
+  emptyMessage?: ValidationMessage,
+  invalidMessage?: ValidationMessage,
 ): FieldValidator => {
   return (val: string): string => {
     const trimmed = val.trim();
-    if (!trimmed) return emptyMessage;
-    if (!EMAIL_REGEX.test(trimmed)) return invalidMessage;
+    if (!trimmed) return resolveMessage(emptyMessage, 'validation.emailRequired');
+    if (!EMAIL_REGEX.test(trimmed)) return resolveMessage(invalidMessage, 'validation.emailInvalid');
     return '';
   };
 };
 
-export const createPasswordValidator = (
-  minLengthMessage: string = VALIDATION_MESSAGES.passwordMinLength,
-): FieldValidator => {
+export const createPasswordValidator = (minLengthMessage?: ValidationMessage): FieldValidator => {
   return (val: string): string => {
-    return val.length < MIN_PASSWORD_LENGTH ? minLengthMessage : '';
+    return val.length < MIN_PASSWORD_LENGTH ? resolveMessage(minLengthMessage, 'validation.passwordMinLength') : '';
   };
 };
 
 export const createPasswordConfirmationValidator = (
   getPassword: () => string,
-  emptyMessage: string = VALIDATION_MESSAGES.passwordConfirmRequired,
-  mismatchMessage: string = VALIDATION_MESSAGES.passwordMismatch,
+  emptyMessage?: ValidationMessage,
+  mismatchMessage?: ValidationMessage,
 ): FieldValidator => {
   return (val: string): string => {
-    if (!val) return emptyMessage;
-    if (getPassword() !== val) return mismatchMessage;
+    if (!val) return resolveMessage(emptyMessage, 'validation.passwordConfirmRequired');
+    if (getPassword() !== val) return resolveMessage(mismatchMessage, 'validation.passwordMismatch');
     return '';
   };
 };
 
 const createImageFileValidator = (
   maxBytes: number,
-  invalidTypeMessage: string,
-  maxSizeMessage: string,
+  invalidTypeFallbackKey: string,
+  maxSizeFallbackKey: string,
+  invalidTypeMessage?: ValidationMessage,
+  maxSizeMessage?: ValidationMessage,
   allowedTypes: ReadonlySet<string> = ALLOWED_IMAGE_TYPES,
   allowedExtensions: RegExp = ALLOWED_IMAGE_EXTENSIONS,
 ) => {
   return (file: File): string => {
     const hasAllowedType = allowedTypes.has(file.type);
     const hasAllowedExtensionFallback = file.type === '' && allowedExtensions.test(file.name);
-    if (!hasAllowedType && !hasAllowedExtensionFallback) return invalidTypeMessage;
-    if (file.size > maxBytes) return maxSizeMessage;
+    if (!hasAllowedType && !hasAllowedExtensionFallback) {
+      return resolveMessage(invalidTypeMessage, invalidTypeFallbackKey);
+    }
+    if (file.size > maxBytes) return resolveMessage(maxSizeMessage, maxSizeFallbackKey);
     return '';
   };
 };
 
 export const createAvatarFileValidator = (
-  invalidTypeMessage: string = VALIDATION_MESSAGES.avatarInvalidType,
-  maxSizeMessage: string = VALIDATION_MESSAGES.avatarMaxSize,
-) => createImageFileValidator(MAX_AVATAR_BYTES, invalidTypeMessage, maxSizeMessage);
+  invalidTypeMessage?: ValidationMessage,
+  maxSizeMessage?: ValidationMessage,
+) =>
+  createImageFileValidator(
+    MAX_AVATAR_BYTES,
+    'validation.avatarInvalidType',
+    'validation.avatarMaxSize',
+    invalidTypeMessage,
+    maxSizeMessage,
+  );
 
 export const createPosterFileValidator = (
-  invalidTypeMessage: string = VALIDATION_MESSAGES.avatarInvalidType,
-  maxSizeMessage: string = VALIDATION_MESSAGES.posterMaxSize,
-) => createImageFileValidator(MAX_POSTER_BYTES, invalidTypeMessage, maxSizeMessage);
-
-export const createLogoFileValidator = (
-  invalidTypeMessage: string = VALIDATION_MESSAGES.logoInvalidType,
-  maxSizeMessage: string = VALIDATION_MESSAGES.posterMaxSize,
+  invalidTypeMessage?: ValidationMessage,
+  maxSizeMessage?: ValidationMessage,
 ) =>
   createImageFileValidator(
     MAX_POSTER_BYTES,
+    'validation.avatarInvalidType',
+    'validation.posterMaxSize',
+    invalidTypeMessage,
+    maxSizeMessage,
+  );
+
+export const createLogoFileValidator = (
+  invalidTypeMessage?: ValidationMessage,
+  maxSizeMessage?: ValidationMessage,
+) =>
+  createImageFileValidator(
+    MAX_POSTER_BYTES,
+    'validation.logoInvalidType',
+    'validation.posterMaxSize',
     invalidTypeMessage,
     maxSizeMessage,
     ALLOWED_LOGO_TYPES,
@@ -99,18 +123,25 @@ export const createLogoFileValidator = (
   );
 
 export const createGalleryFileValidator = (
-  invalidTypeMessage: string = VALIDATION_MESSAGES.avatarInvalidType,
-  maxSizeMessage: string = VALIDATION_MESSAGES.avatarMaxSize,
-) => createImageFileValidator(MAX_AVATAR_BYTES, invalidTypeMessage, maxSizeMessage);
+  invalidTypeMessage?: ValidationMessage,
+  maxSizeMessage?: ValidationMessage,
+) =>
+  createImageFileValidator(
+    MAX_AVATAR_BYTES,
+    'validation.avatarInvalidType',
+    'validation.avatarMaxSize',
+    invalidTypeMessage,
+    maxSizeMessage,
+  );
 
 export const createHexColorValidator = (
-  emptyMessage: string = VALIDATION_MESSAGES.required,
-  invalidMessage: string = VALIDATION_MESSAGES.hexColorInvalid,
+  emptyMessage?: ValidationMessage,
+  invalidMessage?: ValidationMessage,
 ): FieldValidator => {
   return (val: string): string => {
     const trimmed = val.trim();
-    if (!trimmed) return emptyMessage;
-    if (!HEX_COLOR_REGEX.test(trimmed)) return invalidMessage;
+    if (!trimmed) return resolveMessage(emptyMessage, 'validation.required');
+    if (!HEX_COLOR_REGEX.test(trimmed)) return resolveMessage(invalidMessage, 'validation.hexColorInvalid');
     return '';
   };
 };
@@ -125,13 +156,13 @@ const isHttpUrl = (value: string): boolean => {
 };
 
 export const createHttpUrlValidator = (
-  emptyMessage: string = VALIDATION_MESSAGES.urlRequired,
-  invalidMessage: string = VALIDATION_MESSAGES.urlInvalid,
+  emptyMessage?: ValidationMessage,
+  invalidMessage?: ValidationMessage,
 ): FieldValidator => {
   return (val: string): string => {
     const trimmed = val.trim();
-    if (!trimmed) return emptyMessage;
-    return isHttpUrl(trimmed) ? '' : invalidMessage;
+    if (!trimmed) return resolveMessage(emptyMessage, 'validation.urlRequired');
+    return isHttpUrl(trimmed) ? '' : resolveMessage(invalidMessage, 'validation.urlInvalid');
   };
 };
 

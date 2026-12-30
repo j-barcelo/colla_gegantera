@@ -1,4 +1,4 @@
-import { appCa } from '@/locales';
+import { t } from '@shared/modules/i18n/instance';
 import EventsCalendar from '@/modules/events/components/EventsCalendar/EventsCalendar.vue';
 import type { EventItem } from '@shared';
 import { mount } from '@vue/test-utils';
@@ -26,7 +26,7 @@ describe('EventsCalendar.vue', () => {
       props: { isLoading: true, items: [] },
       global: { stubs: calendarStubs },
     });
-    expect(loadingWrapper.text()).toContain(appCa.events.loading);
+    expect(loadingWrapper.text()).toContain(t('events.loading'));
 
     const errorWrapper = mount(EventsCalendar, {
       props: { error: 'Error de xarxa', items: [] },
@@ -40,7 +40,7 @@ describe('EventsCalendar.vue', () => {
       props: { items: [] },
       global: { stubs: calendarStubs },
     });
-    expect(emptyWrapper.text()).toContain(appCa.events.calendar.emptyMonth);
+    expect(emptyWrapper.text()).toContain(t('events.calendar.emptyMonth'));
   });
 
   it('lists events sorted by start_date and emits select-event on click', async () => {
@@ -83,7 +83,7 @@ describe('EventsCalendar.vue', () => {
     // Select a day with no events -> emptyDay message
     calendar.vm.$emit('update:modelValue', `${year}-${month}-05`);
     await wrapper.vm.$nextTick();
-    expect(wrapper.text()).toContain(appCa.events.calendar.emptyDay);
+    expect(wrapper.text()).toContain(t('events.calendar.emptyDay'));
 
     // Clear day filter -> both events visible again
     await wrapper.find('[data-testid="clear-day-filter"]').trigger('click');

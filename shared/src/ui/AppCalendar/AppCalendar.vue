@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { t } from '../../modules/i18n/instance';
 import { computed, watch } from 'vue';
 import { pathChevronLeft, pathChevronRight } from '../../core/icons';
-import { sharedCa } from '../../locales/ca';
 import {
   buildMonthGrid,
   formatMonthHeader,
@@ -22,9 +22,9 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   eventDates: () => [],
   locale: 'ca-ES',
-  prevMonthLabel: sharedCa.common.prevMonth,
-  nextMonthLabel: sharedCa.common.nextMonth,
-  selectMonthYearLabel: sharedCa.common.selectMonthYear,
+  prevMonthLabel: '',
+  nextMonthLabel: '',
+  selectMonthYearLabel: '',
 });
 
 const emit = defineEmits<{
@@ -74,7 +74,7 @@ const selectDay = (cell: CalendarDay): void => {
         type="button"
         class="c-calendar__nav-btn"
         data-testid="calendar-prev-month"
-        :aria-label="prevMonthLabel"
+        :aria-label="prevMonthLabel || t('common.prevMonth')"
         @click="navigateMonth(-1)"
       >
         <svg class="c-calendar__nav-icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
@@ -86,7 +86,7 @@ const selectDay = (cell: CalendarDay): void => {
         type="button"
         class="c-calendar__title-btn"
         data-testid="calendar-month-picker-toggle"
-        :aria-label="selectMonthYearLabel"
+        :aria-label="selectMonthYearLabel || t('common.selectMonthYear')"
         @click="emit('header-click')"
       >
         <span class="c-calendar__month">{{ monthHeader.monthName }}</span>
@@ -97,7 +97,7 @@ const selectDay = (cell: CalendarDay): void => {
         type="button"
         class="c-calendar__nav-btn"
         data-testid="calendar-next-month"
-        :aria-label="nextMonthLabel"
+        :aria-label="nextMonthLabel || t('common.nextMonth')"
         @click="navigateMonth(1)"
       >
         <svg class="c-calendar__nav-icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">

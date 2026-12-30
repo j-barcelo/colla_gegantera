@@ -1,7 +1,7 @@
-import { computed, ref } from 'vue';
-import { sharedCa } from '@shared/locales/ca';
 import type { RoleOption, User, UserRole } from '@/modules/auth/types/auth';
 import { apiFetch } from '@shared/core/utils/api';
+import { t } from '@shared/modules/i18n/instance';
+import { computed, ref } from 'vue';
 
 const adminUsers = ref<User[]>([]);
 const availableRoles = ref<RoleOption[]>([]);
@@ -23,7 +23,7 @@ async function fetchAdminUsers(): Promise<User[]> {
     adminUsers.value = response.data;
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersFetchError;
+    const message = err instanceof Error ? err.message : t('feedback.adminUsersFetchError');
     usersError.value = message;
     throw err;
   } finally {
@@ -44,7 +44,7 @@ async function addAllowedEmail(email: string): Promise<User> {
     adminUsers.value = [...adminUsers.value, response.data];
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersInviteError;
+    const message = err instanceof Error ? err.message : t('feedback.adminUsersInviteError');
     usersError.value = message;
     throw err;
   } finally {
@@ -65,7 +65,7 @@ async function updateUser(userId: number | string, data: Partial<User>): Promise
     adminUsers.value = adminUsers.value.map((u) => (String(u.id) === String(userId) ? { ...u, ...response.data } : u));
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersUpdateError;
+    const message = err instanceof Error ? err.message : t('feedback.adminUsersUpdateError');
     usersError.value = message;
     throw err;
   } finally {
@@ -93,7 +93,7 @@ async function updateUserAvatar(userId: number | string, file: File): Promise<Us
     adminUsers.value = adminUsers.value.map((u) => (String(u.id) === String(userId) ? { ...u, ...response.data } : u));
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.avatarUpdateErrorFallback;
+    const message = err instanceof Error ? err.message : t('feedback.avatarUpdateErrorFallback');
     usersError.value = message;
     throw err;
   } finally {
@@ -110,7 +110,7 @@ async function removeUserOrInvitation(userId: number | string): Promise<void> {
 
     adminUsers.value = adminUsers.value.filter((u) => String(u.id) !== String(userId));
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.adminUsersDeleteError;
+    const message = err instanceof Error ? err.message : t('feedback.adminUsersDeleteError');
     usersError.value = message;
     throw err;
   } finally {

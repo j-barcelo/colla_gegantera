@@ -5,9 +5,8 @@ import { pickSingleImage } from '@/core/services/imagePicker';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { decodeQrFromImageData, decodeQrFromImageFile } from '@/core/utils/collaLinkQr';
 import { IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/vue';
-import { AppButton, iconClose, iconPhotoLibrary, useNotification } from '@shared';
+import { AppButton, iconClose, iconPhotoLibrary, useNotification, t } from '@shared';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -22,7 +21,6 @@ const emit = defineEmits<{
   scanned: [value: string];
 }>();
 
-const { t } = useI18n();
 const { notify } = useNotification();
 useModalSystemBars(() => props.isOpen, 'qr-scanner-modal', SYSTEM_BAR_THEMES.profileBars);
 

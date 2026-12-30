@@ -1,9 +1,12 @@
 import { syncAuthToken } from '@/modules/auth/composables/useAuth';
 import { Preferences } from '@capacitor/preferences';
 import {
+  LOCALE_STORAGE_KEY,
   registerBrandingSyncAdapter,
+  registerLocaleSyncAdapter,
   registerStorageSyncAdapter,
   restoreCachedBranding,
+  restoreStoredLocaleState,
   setStoredApiBaseUrl,
   setStoredToken,
 } from '@shared';
@@ -28,13 +31,19 @@ async function syncPreferenceKey(key: string, value: string | null): Promise<voi
 
 async function hydrateStorageFromPreferences(): Promise<void> {
   try {
-    const [{ value: token }, { value: apiUrl }, { value: brandingJson }, { value: savedCollasJson }] =
-      await Promise.all([
-        Preferences.get({ key: TOKEN_KEY }),
-        Preferences.get({ key: API_URL_KEY }),
-        Preferences.get({ key: BRANDING_KEY }),
-        Preferences.get({ key: SAVED_COLLAS_KEY }),
-      ]);
+    const [
+      { value: token },
+      { value: apiUrl },
+      { value: brandingJson },
+      { value: savedCollasJson },
+      { value: localeStateJson },
+    ] = await Promise.all([
+      Preferences.get({ key: TOKEN_KEY }),
+      Preferences.get({ key: API_URL_KEY }),
+      Preferences.get({ key: BRANDING_KEY }),
+      Preferences.get({ key: SAVED_COLLAS_KEY }),
+      Preferences.get({ key: LOCALE_STORAGE_KEY }),
+    ]);
 
     if (token) {
       setStoredToken(token);
@@ -46,6 +55,8 @@ async function hydrateStorageFromPreferences(): Promise<void> {
     if (brandingJson) restoreCachedBranding(brandingJson);
 
     if (savedCollasJson) hydrateSavedCollas(savedCollasJson);
+
+    if (localeStateJson) restoreStoredLocaleState(localeStateJson);
   } catch {
     // Fallback silenciós si Preferences no està disponible
   }
@@ -65,5 +76,9 @@ export async function initAppStorage(): Promise<void> {
 
   registerCollasSyncAdapter({
     onCollasChange: (serializedCollas) => syncPreferenceKey(SAVED_COLLAS_KEY, serializedCollas),
+  });
+
+  registerLocaleSyncAdapter({
+    onLocaleStateChange: (serializedState) => syncPreferenceKey(LOCALE_STORAGE_KEY, serializedState),
   });
 }

@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
-import { sharedCa } from '../../../locales/ca';
-import type { GalleryListResponse, GalleryPhoto, GalleryUploadResponse } from '../types/gallery';
 import { apiFetch } from '../../../core/utils/api';
+import { t } from '../../i18n/instance';
+import type { GalleryListResponse, GalleryPhoto, GalleryUploadResponse } from '../types/gallery';
 
 const photos = ref<GalleryPhoto[]>([]);
 const availableYears = ref<number[]>([]);
@@ -23,7 +23,7 @@ async function fetchPhotos(year?: number): Promise<GalleryListResponse> {
     availableYears.value = response.available_years;
     return response;
   } catch (err: unknown) {
-    galleryError.value = err instanceof Error ? err.message : sharedCa.feedback.galleryFetchError;
+    galleryError.value = err instanceof Error ? err.message : t('feedback.galleryFetchError');
     throw err;
   } finally {
     isLoading.value = false;
@@ -62,7 +62,7 @@ async function uploadPhoto(file: File, thumbnail?: File): Promise<GalleryPhoto> 
     prependUploadedPhoto(response.data);
     return response.data;
   } catch (err: unknown) {
-    galleryError.value = err instanceof Error ? err.message : sharedCa.feedback.galleryUploadError;
+    galleryError.value = err instanceof Error ? err.message : t('feedback.galleryUploadError');
     throw err;
   } finally {
     isUploading.value = false;
@@ -85,7 +85,7 @@ async function deletePhoto(id: number): Promise<void> {
       );
     }
   } catch (err: unknown) {
-    galleryError.value = err instanceof Error ? err.message : sharedCa.feedback.galleryDeleteError;
+    galleryError.value = err instanceof Error ? err.message : t('feedback.galleryDeleteError');
     throw err;
   } finally {
     isDeleting.value = false;

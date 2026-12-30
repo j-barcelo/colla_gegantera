@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import EventCard from '@/modules/events/components/EventCard/EventCard.vue';
-import { AppButton, formatEventDateParts, type AttendanceStatus, type EventItem } from '@shared';
+import { AppButton, formatEventDateParts, type AttendanceStatus, type EventItem, locale, t } from '@shared';
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   items?: EventItem[];
@@ -23,7 +22,6 @@ const emit = defineEmits<{
   (e: 'retry'): void;
 }>();
 
-const { t, locale } = useI18n();
 
 const formattedEvents = computed(() =>
   props.items.map((event) => ({

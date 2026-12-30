@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { pickSingleImage } from '@/core/services/imagePicker';
 import { IonIcon } from '@ionic/vue';
-import { AppButton, iconPhotoCamera, sharedCa, useNotification } from '@shared';
-import { useI18n } from 'vue-i18n';
+import { AppButton, iconPhotoCamera, useNotification, t } from '@shared';
 
 interface Props {
   id?: string;
@@ -22,7 +21,6 @@ const emit = defineEmits<{
   remove: [];
 }>();
 
-const { t } = useI18n();
 const { notify } = useNotification();
 
 const triggerPicker = async (): Promise<void> => {
@@ -32,7 +30,7 @@ const triggerPicker = async (): Promise<void> => {
   } catch (err: unknown) {
     notify({
       variant: 'danger',
-      message: err instanceof Error ? err.message : sharedCa.feedback.imageLoadError,
+      message: err instanceof Error ? err.message : t('feedback.imageLoadError'),
     });
   }
 };

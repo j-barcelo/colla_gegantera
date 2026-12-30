@@ -9,16 +9,14 @@ import {
   useBranding,
   useForm,
   useNotification,
-  VALIDATION_MESSAGES,
   validators,
+  t,
 } from '@shared';
 import defaultLogoUrl from '@shared/assets/images/logo-colla.svg';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const { t } = useI18n();
 const { forgotPassword, resetPassword, isLoading } = useAuth();
 const { branding } = useBranding();
 const { notify } = useNotification();
@@ -35,7 +33,7 @@ const passwordConfirmation = ref('');
 const requestForm = useForm(['email'] as const);
 const resetForm = useForm(['code', 'password', 'password_confirmation'] as const);
 
-const validateEmail = validators.email(VALIDATION_MESSAGES.emailRequired);
+const validateEmail = validators.email();
 const validateCode = (value: string): string =>
   /^\d{6}$/.test(value.trim()) ? '' : t('auth.forgotPassword.codeInvalid');
 const validatePassword = validators.password();

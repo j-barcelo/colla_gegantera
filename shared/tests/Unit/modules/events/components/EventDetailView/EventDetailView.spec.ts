@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '../../../../../../src/locales/ca';
+import { t } from '../../../../../../src/modules/i18n/instance';
 import type { EventItem } from '../../../../../../src/modules/events/types/events';
 import EventDetailView from '../../../../../../src/modules/events/components/EventDetailView/EventDetailView.vue';
 
@@ -99,19 +99,19 @@ describe('EventDetailView.vue', () => {
       props: { event, showAttendance: true, initialAttendeesLimit: 6 },
     });
 
-    expect(wrapper.text()).toContain(sharedCa.events.pendingMessage);
+    expect(wrapper.text()).toContain(t('events.pendingMessage'));
     expect(wrapper.find('.c-event-detail__count-line strong').text()).toBe('15');
     expect(wrapper.find('.c-event-detail__count-line').text()).toBe(
-      `${sharedCa.events.attendeesCount} 15 ${sharedCa.events.peopleLabel}`,
+      `${t('events.attendeesCount')} 15 ${t('events.peopleLabel')}`,
     );
     expect(wrapper.findAll('.c-event-detail__attendee')).toHaveLength(6);
     expect(wrapper.find('.c-event-detail__attendees').classes()).not.toContain('c-event-detail__attendees--expanded');
-    expect(wrapper.find('[data-testid="toggle-full-attendees-btn"]').text()).toBe(sharedCa.events.fullList);
+    expect(wrapper.find('[data-testid="toggle-full-attendees-btn"]').text()).toBe(t('events.fullList'));
 
     await wrapper.find('[data-testid="toggle-full-attendees-btn"]').trigger('click');
     expect(wrapper.findAll('.c-event-detail__attendee')).toHaveLength(8);
     expect(wrapper.find('.c-event-detail__attendees').classes()).toContain('c-event-detail__attendees--expanded');
-    expect(wrapper.find('[data-testid="toggle-full-attendees-btn"]').text()).toBe(sharedCa.events.showLessList);
+    expect(wrapper.find('[data-testid="toggle-full-attendees-btn"]').text()).toBe(t('events.showLessList'));
 
     await wrapper.find('[data-testid="toggle-full-attendees-btn"]').trigger('click');
     expect(wrapper.findAll('.c-event-detail__attendee')).toHaveLength(6);
@@ -147,8 +147,8 @@ describe('EventDetailView.vue', () => {
     });
 
     const statusText = confirmedWrapper.find('.c-event-detail__status-text').text();
-    expect(statusText).toContain(sharedCa.events.confirmedMessage);
-    expect(statusText).toContain(sharedCa.events.companionsMessage.replace('{count}', '2'));
+    expect(statusText).toContain(t('events.confirmedMessage'));
+    expect(statusText).toContain(t('events.companionsMessage', { count: 2 }));
 
     await confirmedWrapper.find('[data-testid="detail-attendance-toggle"]').trigger('click');
     expect(confirmedWrapper.emitted('update-status')?.[0]?.[1]).toBe('pending');
@@ -163,7 +163,7 @@ describe('EventDetailView.vue', () => {
       },
     });
 
-    expect(declinedWrapper.find('.c-event-detail__status-text').text()).toBe(sharedCa.events.declinedMessage);
+    expect(declinedWrapper.find('.c-event-detail__status-text').text()).toBe(t('events.declinedMessage'));
     await declinedWrapper.find('[data-testid="detail-attendance-toggle"]').trigger('click');
     expect(declinedWrapper.emitted('update-status')?.[0]?.[1]).toBe('pending');
   });
@@ -199,7 +199,7 @@ describe('EventDetailView.vue', () => {
     const toggle = wrapper.find('[data-testid="detail-attendance-toggle"]');
     expect(toggle.attributes('disabled')).toBeDefined();
     expect(wrapper.find('[data-testid="past-event-attendance-notice"]').text()).toBe(
-      sharedCa.events.pastEventAttendanceLocked,
+      t('events.pastEventAttendanceLocked'),
     );
 
     await toggle.trigger('click');

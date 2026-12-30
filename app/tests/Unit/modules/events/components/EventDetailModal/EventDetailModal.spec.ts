@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import type { EventItem } from '@shared';
 import { describe, expect, it } from 'vitest';
-import { i18n } from '@/core/i18n';
+import { t } from '@shared/modules/i18n/instance';
 import EventDetailModal from '@/modules/events/components/EventDetailModal/EventDetailModal.vue';
 
 const sampleEvent: EventItem = {
@@ -48,7 +48,7 @@ describe('EventDetailModal.vue', () => {
     const wrapper = mountModal(true, sampleEvent);
 
     expect(wrapper.findComponent({ name: 'EventDetailView' }).props('showAttendance')).toBe(true);
-    const closeBtn = wrapper.find(`[aria-label="${i18n.global.t('common.close')}"]`);
+    const closeBtn = wrapper.find(`[aria-label="${t('common.close')}"]`);
     await closeBtn.trigger('click');
 
     expect(wrapper.emitted('close')).toHaveLength(1);

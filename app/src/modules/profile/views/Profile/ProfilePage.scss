@@ -1,5 +1,9 @@
 @use '@shared/styles' as *;
 
+.c-profile-content {
+  --background: var(--cl-dark);
+}
+
 .c-profile-view {
   display: flex;
   flex-direction: column;

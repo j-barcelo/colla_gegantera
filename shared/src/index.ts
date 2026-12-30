@@ -1,14 +1,12 @@
 // Core
 export * from './core/composables/useNotification';
 export * from './core/composables/useOverlayClose';
-export * from './core/constants/messages';
 export * from './core/icons';
 export * from './core/types/common';
 export * from './core/types/http';
 export * from './core/utils/api';
 export * from './core/utils/date';
 export * from './core/utils/image';
-export * from './locales';
 
 // UI
 export { default as AppAlert } from './ui/AppAlert/AppAlert.vue';
@@ -53,4 +51,8 @@ export * from './modules/events/types/events';
 export * from './modules/events/utils/events';
 export * from './modules/gallery/composables/useGallery';
 export * from './modules/gallery/types/gallery';
+export * from './modules/i18n/composables/useLocales';
+export * from './modules/i18n/instance';
+export * from './modules/i18n/types/i18n';
+export * from './modules/i18n/utils/i18n';
 

@@ -3,10 +3,34 @@
 .c-profile-security {
   flex: 1;
   padding-block: to-rem(40) to-rem(48);
-  padding-inline: to-rem(20);
+  padding-inline: 0;
+  color: var(--cl-light);
   background-color: var(--cl-dark);
+
+  &__actions {
+    padding-inline: to-rem(20);
+  }
 
   &__btn {
     min-width: to-rem(260);
+  }
+
+  &__preferences {
+    margin-block-start: to-rem(40);
+  }
+
+  &__title {
+    padding-inline: to-rem(20);
+    margin: 0;
+    margin-block-end: to-rem(12);
+
+    @include font('text-lg');
+
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+  }
+
+  &__row {
+    border-block: to-rem(1) solid rgb(255 255 255 / 15%);
   }
 }

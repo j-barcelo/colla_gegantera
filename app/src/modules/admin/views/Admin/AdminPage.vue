@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
+import SettingsSelectRow from '@/core/components/SettingsSelectRow/SettingsSelectRow.vue';
 import { slideFromLeftTransition } from '@/core/utils/pageTransitions';
 import AdminUsersSection from '@/modules/admin/components/AdminUsersSection/AdminUsersSection.vue';
 import EditBrandingModal from '@/modules/admin/components/EditBrandingModal/EditBrandingModal.vue';
@@ -7,19 +8,46 @@ import LinkedCollesModal from '@/modules/admin/components/LinkedCollesModal/Link
 import { createGesture, IonContent, IonPage, useIonRouter } from '@ionic/vue';
 import {
   ApiError,
-  FORM_MESSAGES,
   pathChevronRight,
+  t,
   useBranding,
+  useLocales,
   useNotification,
+  type SelectOption,
   type UpdateBrandingPayload,
 } from '@shared';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 
-const { t } = useI18n();
 const ionRouter = useIonRouter();
 const { branding, isLoading: isSavingBranding, updateBranding } = useBranding();
+const { availableLocales, defaultLocale, isLoading: isSavingLocale, updateDefaultLocale } = useLocales();
 const { notify } = useNotification();
+
+const localeOptions = computed<SelectOption[]>(() =>
+  availableLocales.value.map((item) => ({
+    value: item.code,
+    label: item.name,
+  })),
+);
+
+const handleDefaultLocaleChange = async (nextLocale: string): Promise<void> => {
+  if (!nextLocale || nextLocale === defaultLocale.value) return;
+
+  try {
+    await updateDefaultLocale(nextLocale);
+    notify({
+      title: t('adminUsers.locale.updatedTitle'),
+      message: t('adminUsers.locale.updatedMessage'),
+      variant: 'primary',
+    });
+  } catch (err: unknown) {
+    notify({
+      title: t('adminUsers.locale.updatedTitle'),
+      message: err instanceof Error ? err.message : t('adminUsers.locale.updateError'),
+      variant: 'danger',
+    });
+  }
+};
 
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 const isUsersModalOpen = ref(false);
@@ -62,7 +90,7 @@ const handleSaveBranding = async (payload: UpdateBrandingPayload): Promise<void>
         return;
       }
     }
-    brandingModalError.value = err instanceof Error ? err.message : FORM_MESSAGES.brandingUpdateError;
+    brandingModalError.value = err instanceof Error ? err.message : t('feedback.brandingUpdateError');
   }
 };
 
@@ -133,6 +161,19 @@ onUnmounted(() => {
                 <path :d="pathChevronRight" />
               </svg>
             </button>
+          </li>
+
+          <li v-if="localeOptions.length > 0" class="c-admin-page__settings-item">
+            <SettingsSelectRow
+              id="admin-default-locale-select"
+              :model-value="defaultLocale"
+              :options="localeOptions"
+              :label="t('adminUsers.locale.label')"
+              variant="light"
+              :disabled="isSavingLocale"
+              data-testid="admin-default-locale-select"
+              @update:model-value="handleDefaultLocaleChange"
+            />
           </li>
         </ul>
       </section>

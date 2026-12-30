@@ -1,10 +1,10 @@
 import { pickMultipleImages } from '@/core/services/imagePicker';
 import { alertController } from '@ionic/vue';
-import { optimizeGalleryPhotoToWebp, useNotification, VALIDATION_MESSAGES } from '@shared';
+import { optimizeGalleryPhotoToWebp, useNotification } from '@shared';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed, ref } from 'vue';
-import { i18n } from '@/core/i18n';
+import { t } from '@shared/modules/i18n/instance';
 import GalleryPage from '@/modules/gallery/views/Gallery/GalleryPage.vue';
 
 vi.mock('@ionic/vue', async () => {
@@ -100,7 +100,6 @@ describe('GalleryPage.vue', () => {
   const mountGalleryPage = () =>
     mount(GalleryPage, {
       global: {
-        plugins: [i18n],
         stubs: {
           'ion-page': { template: '<div><slot /></div>' },
           'ion-content': { template: '<main><slot /></main>' },
@@ -163,7 +162,7 @@ describe('GalleryPage.vue', () => {
     expect(useNotification().notifications.value).toContainEqual(
       expect.objectContaining({
         variant: 'danger',
-        message: VALIDATION_MESSAGES.avatarInvalidType,
+        message: t('validation.avatarInvalidType'),
       }),
     );
 
@@ -180,7 +179,7 @@ describe('GalleryPage.vue', () => {
     expect(useNotification().notifications.value).toContainEqual(
       expect.objectContaining({
         variant: 'primary',
-        message: i18n.global.t('gallery.uploadSuccess'),
+        message: t('gallery.uploadSuccess'),
       }),
     );
   });
@@ -205,13 +204,13 @@ describe('GalleryPage.vue', () => {
     expect(useNotification().notifications.value).toContainEqual(
       expect.objectContaining({
         variant: 'primary',
-        message: i18n.global.t('gallery.uploadMultipleSuccess', { count: 2 }),
+        message: t('gallery.uploadMultipleSuccess', { count: 2 }),
       }),
     );
     expect(useNotification().notifications.value).toContainEqual(
       expect.objectContaining({
         variant: 'danger',
-        message: VALIDATION_MESSAGES.avatarInvalidType,
+        message: t('validation.avatarInvalidType'),
       }),
     );
   });
@@ -276,7 +275,7 @@ describe('GalleryPage.vue', () => {
     expect(useNotification().notifications.value).toContainEqual(
       expect.objectContaining({
         variant: 'primary',
-        message: i18n.global.t('gallery.deleteSuccess'),
+        message: t('gallery.deleteSuccess'),
       }),
     );
 

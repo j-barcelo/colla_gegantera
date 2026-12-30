@@ -7,9 +7,8 @@ import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import type { User } from '@/modules/auth/types/auth';
-import { AppButton, iconClose } from '@shared';
+import { AppButton, iconClose, t } from '@shared';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -17,7 +16,6 @@ interface Props {
   isSavingAvatar?: boolean;
 }
 
-const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   isSavingAvatar: false,

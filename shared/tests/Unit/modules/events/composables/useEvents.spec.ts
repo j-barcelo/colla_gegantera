@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '../../../../../src/locales/ca';
+import { t } from '../../../../../src/modules/i18n/instance';
 import type { EventItem } from '../../../../../src/modules/events/types/events';
 import * as apiModule from '../../../../../src/core/utils/api';
 import { applyOptimisticAttendance, useEvents } from '../../../../../src/modules/events/composables/useEvents';
@@ -187,7 +187,7 @@ describe('useEvents composable', () => {
   });
 
   it('sets error state when fetchEvents fails', async () => {
-    const errorMessage = sharedCa.feedback.eventsFetchError;
+    const errorMessage = t('feedback.eventsFetchError');
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce(new Error(errorMessage));
 
     const { fetchEvents, error, isLoading } = useEvents();
@@ -234,7 +234,7 @@ describe('useEvents composable', () => {
   it('rolls back optimistic attendance update only for the matching event on failure', async () => {
     const other = buildMockEvent({ id: 1, confirmed: true, user_attendance_status: 'confirmed' });
     const target = buildMockEvent({ id: 2, confirmed: true, user_attendance_status: 'confirmed' });
-    const errorMessage = sharedCa.feedback.eventAttendanceUpdateError;
+    const errorMessage = t('feedback.eventAttendanceUpdateError');
 
     vi.mocked(apiModule.apiFetch).mockResolvedValueOnce({ data: [other, target] });
     const { fetchEvents, updateAttendance, events, error } = useEvents();
@@ -459,7 +459,7 @@ describe('useEvents composable', () => {
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce('raw-create-error');
     await expect(createEvent(payload)).rejects.toBe('raw-create-error');
-    expect(error.value).toBe(sharedCa.feedback.eventCreateError);
+    expect(error.value).toBe(t('feedback.eventCreateError'));
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce(new Error('Update boom'));
     await expect(updateEvent(1, payload)).rejects.toThrow('Update boom');
@@ -467,7 +467,7 @@ describe('useEvents composable', () => {
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce('raw-update-error');
     await expect(updateEvent(1, payload)).rejects.toBe('raw-update-error');
-    expect(error.value).toBe(sharedCa.feedback.eventUpdateError);
+    expect(error.value).toBe(t('feedback.eventUpdateError'));
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce(new Error('Delete boom'));
     await expect(deleteEvent(1)).rejects.toThrow('Delete boom');
@@ -475,7 +475,7 @@ describe('useEvents composable', () => {
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce('raw-delete-error');
     await expect(deleteEvent(1)).rejects.toBe('raw-delete-error');
-    expect(error.value).toBe(sharedCa.feedback.eventDeleteError);
+    expect(error.value).toBe(t('feedback.eventDeleteError'));
   });
 
   it('filters created and updated events by active type, confirmed, pending, and start-of-today boundary', async () => {

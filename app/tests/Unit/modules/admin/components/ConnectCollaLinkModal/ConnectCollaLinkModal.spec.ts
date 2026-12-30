@@ -1,5 +1,5 @@
+import { t } from '@shared/modules/i18n/instance';
 import { buildCollaLinkQrPayload } from '@/core/utils/collaLinkQr';
-import { appCa } from '@/locales';
 import ConnectCollaLinkModal from '@/modules/admin/components/ConnectCollaLinkModal/ConnectCollaLinkModal.vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,7 +89,7 @@ describe('ConnectCollaLinkModal.vue', () => {
     expect(mockPreviewTrustedColla).not.toHaveBeenCalled();
     expect(mockNotify).toHaveBeenCalledWith({
       variant: 'danger',
-      message: appCa.adminUsers.linkedColles.scannerInvalidQr,
+      message: t('adminUsers.linkedColles.scannerInvalidQr'),
     });
   });
 

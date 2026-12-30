@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { VALIDATION_MESSAGES } from '../../../core/constants/messages';
 import { useForm } from '../../composables/useForm';
 import { validators } from '../../utils/validators';
 import AppInput from '../AppInput/AppInput.vue';
@@ -73,7 +72,7 @@ const { errors, registerInput, validate, applyFieldErrors } = useForm([
 ] as const);
 
 const validateRequired = validators.required();
-const validateEmail = validators.email(VALIDATION_MESSAGES.emailRequired);
+const validateEmail = validators.email();
 
 const onSchemeChange = (value: string): void => {
   scheme.value = value;

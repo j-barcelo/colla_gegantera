@@ -1,4 +1,4 @@
-import { appCa } from '@/locales';
+import { t } from '@shared/modules/i18n/instance';
 import LinkInvitationModal from '@/modules/admin/components/LinkInvitationModal/LinkInvitationModal.vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -103,7 +103,7 @@ describe('LinkInvitationModal.vue', () => {
 
     expect(mockNotify).toHaveBeenCalledWith({
       variant: 'danger',
-      message: appCa.adminUsers.linkedColles.genericError,
+      message: t('adminUsers.linkedColles.genericError'),
     });
   });
 

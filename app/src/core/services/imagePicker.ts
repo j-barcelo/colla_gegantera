@@ -1,5 +1,5 @@
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
-import { sharedCa } from '@shared';
+import { t } from '@shared';
 
 const FORMAT_MIME_MAP: Record<string, string> = {
   jpeg: 'image/jpeg',
@@ -35,13 +35,13 @@ async function photoUriToFile(
   namePrefix: string,
 ): Promise<File> {
   if (!webPath) {
-    throw new Error(sharedCa.feedback.imageLoadError);
+    throw new Error(t('feedback.imageLoadError'));
   }
 
   try {
     const response = await fetch(webPath);
     if (!response.ok) {
-      throw new Error(sharedCa.feedback.imageLoadError);
+      throw new Error(t('feedback.imageLoadError'));
     }
 
     const blob = await response.blob();
@@ -70,7 +70,7 @@ export async function pickSingleImage(namePrefix: string = 'image'): Promise<Fil
     return await photoUriToFile(photo.webPath, photo.format, namePrefix);
   } catch (err: unknown) {
     if (isPickerCancelledError(err)) return null;
-    throw err instanceof Error ? err : new Error(sharedCa.feedback.imageLoadError);
+    throw err instanceof Error ? err : new Error(t('feedback.imageLoadError'));
   }
 }
 
@@ -90,6 +90,6 @@ export async function pickMultipleImages(namePrefix: string = 'gallery'): Promis
     );
   } catch (err: unknown) {
     if (isPickerCancelledError(err)) return [];
-    throw err instanceof Error ? err : new Error(sharedCa.feedback.imageLoadError);
+    throw err instanceof Error ? err : new Error(t('feedback.imageLoadError'));
   }
 }

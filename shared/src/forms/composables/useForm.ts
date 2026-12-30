@@ -1,6 +1,6 @@
 import { reactive, ref, type ComponentPublicInstance } from 'vue';
-import { FORM_MESSAGES } from '../../core/constants/messages';
 import { ApiError } from '../../core/utils/api';
+import { t } from '../../modules/i18n/instance';
 
 export interface ValidatableInput {
   validate: () => boolean;
@@ -72,8 +72,8 @@ export function useForm<T extends string>(fields: readonly T[], options: UseForm
   };
 
   const handleServerErrors = (err: unknown, overrideFallback?: string): void => {
-    const fallback = overrideFallback || options.fallbackMessage || FORM_MESSAGES.genericError;
-    const connectionMsg = options.connectionMessage || FORM_MESSAGES.connectionError;
+    const fallback = overrideFallback || options.fallbackMessage || t('feedback.genericError');
+    const connectionMsg = options.connectionMessage || t('feedback.connectionError');
 
     if (!(err instanceof ApiError)) {
       if (err instanceof Error && err.message && !options.connectionMessage) {

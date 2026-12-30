@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\BrandingController as AdminBrandingController;
 use App\Http\Controllers\Api\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Api\Admin\LocaleController as AdminLocaleController;
 use App\Http\Controllers\Api\Admin\RoleController;
 use App\Http\Controllers\Api\Admin\TrustedCollaController;
 use App\Http\Controllers\Api\Admin\UserController;
@@ -11,10 +12,13 @@ use App\Http\Controllers\Api\CollaLinkController;
 use App\Http\Controllers\Api\EventAttendanceController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\GalleryController;
+use App\Http\Controllers\Api\LocaleController;
 use Illuminate\Support\Facades\Route;
 
-// Public authentication and branding routes
+// Public authentication, branding, and locale routes
 Route::get('/branding', BrandingController::class);
+Route::get('/locales', [LocaleController::class, 'index']);
+Route::get('/locales/{locale}', [LocaleController::class, 'show']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
@@ -50,6 +54,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::put('/branding', [AdminBrandingController::class, 'update']);
+        Route::put('/locale', [AdminLocaleController::class, 'update']);
         Route::post('/events', [AdminEventController::class, 'store']);
         Route::put('/events/{event}', [AdminEventController::class, 'update']);
         Route::delete('/events/{event}', [AdminEventController::class, 'destroy']);

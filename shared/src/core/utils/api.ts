@@ -1,4 +1,4 @@
-import { sharedCa } from '../../locales/ca';
+import { t } from '../../modules/i18n/instance';
 import type { ApiErrorResponse } from '../types/http';
 
 const TOKEN_KEY = 'colla_auth_token';
@@ -152,7 +152,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
       // Ignorar si no és JSON
     }
 
-    const message = errorData?.message || sharedCa.feedback.httpError.replace('{status}', String(response.status));
+    const message = errorData?.message || t('feedback.httpError', { status: response.status });
     throw new ApiError(message, response.status, errorData?.errors);
   }
 

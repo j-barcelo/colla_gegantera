@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { VALIDATION_MESSAGES } from '../../../core/constants/messages';
+import { t } from '../../../modules/i18n/instance';
 import { useForm } from '../../composables/useForm';
 import { validators } from '../../utils/validators';
 import AppInput from '../AppInput/AppInput.vue';
@@ -42,8 +42,8 @@ const { errors, registerInput, validate, validateFieldIfTouched, applyFieldError
   'admin_password_confirmation',
 ] as const);
 
-const validateName = validators.required(VALIDATION_MESSAGES.nameRequired);
-const validateEmail = validators.email(VALIDATION_MESSAGES.emailRequired);
+const validateName = validators.required(() => t('validation.nameRequired'));
+const validateEmail = validators.email();
 const validatePassword = validators.password();
 const validateConfirmation = validators.passwordConfirmation(() => password.value);
 

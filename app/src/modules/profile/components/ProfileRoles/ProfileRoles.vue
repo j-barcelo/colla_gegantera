@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { IonIcon } from '@ionic/vue';
-import { iconEdit } from '@shared';
+import { translateRoleLabel } from '@/core/i18n';
 import type { User, UserRole } from '@/modules/auth/types/auth';
+import { IonIcon } from '@ionic/vue';
+import { iconEdit, t } from '@shared';
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   user?: User | null;
   editable?: boolean;
 }
 
-const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   user: null,
@@ -22,16 +21,15 @@ const emit = defineEmits<{
   edit: [];
 }>();
 
-const DEFAULT_ROLE_LABELS: Record<UserRole, string[]> = {
-  admin: ['Administració'],
-  member: ['Portadors'],
-};
-
 const assignedRoles = computed<string[]>(() => {
   const user = props.user;
   if (!user) return [];
-  if (Array.isArray(user.roles) && user.roles.length > 0) return user.roles;
-  return (user.role && DEFAULT_ROLE_LABELS[user.role]) ?? [];
+
+  if (Array.isArray(user.roles) && user.roles.length > 0) {
+    return user.roles.map((role, index) => translateRoleLabel(role, user.role_slugs?.[index]));
+  }
+
+  return user.role ? [translateRoleLabel(user.role, user.role)] : [];
 });
 </script>
 

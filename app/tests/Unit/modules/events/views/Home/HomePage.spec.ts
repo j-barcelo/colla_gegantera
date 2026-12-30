@@ -2,7 +2,7 @@ import type { EventItem } from '@shared';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
-import { i18n } from '@/core/i18n';
+import { t } from '@shared/modules/i18n/instance';
 import HomePage from '@/modules/events/views/Home/HomePage.vue';
 
 const alertPresentMock = vi.fn().mockResolvedValue(undefined);
@@ -129,11 +129,11 @@ describe('HomePage.vue', () => {
     const wrapper = mountHomePage();
     const expectedDay = String(new Date().getDate()).padStart(2, '0');
 
-    expect(wrapper.find('h1').text()).toBe(i18n.global.t('home.title'));
-    expect(wrapper.find('.c-filter-dropdown__trigger').text()).toContain(i18n.global.t('home.filters.all'));
+    expect(wrapper.find('h1').text()).toBe(t('home.title'));
+    expect(wrapper.find('.c-filter-dropdown__trigger').text()).toContain(t('home.filters.all'));
     expect(wrapper.find('.c-home-page__cal-num').text()).toBe(expectedDay);
     expect(wrapper.findComponent({ name: 'EventsList' }).exists()).toBe(true);
-    expect(wrapper.find(`button[aria-label="${i18n.global.t('home.adminPanelAriaLabel')}"]`).exists()).toBe(false);
+    expect(wrapper.find(`button[aria-label="${t('home.adminPanelAriaLabel')}"]`).exists()).toBe(false);
     expect(fetchEventsMock).toHaveBeenCalledWith('all', undefined);
   });
 
@@ -141,7 +141,7 @@ describe('HomePage.vue', () => {
     isAdminMock.value = true;
     const wrapper = mountHomePage();
 
-    const adminBtn = wrapper.find(`button[aria-label="${i18n.global.t('home.adminPanelAriaLabel')}"]`);
+    const adminBtn = wrapper.find(`button[aria-label="${t('home.adminPanelAriaLabel')}"]`);
     expect(adminBtn.exists()).toBe(true);
 
     await adminBtn.trigger('click');
@@ -157,11 +157,11 @@ describe('HomePage.vue', () => {
     const rehearsalOption = wrapper.find('button[data-filter-id="assaig"]');
 
     expect(rehearsalOption.exists()).toBe(true);
-    expect(rehearsalOption.text()).toBe(i18n.global.t('home.filters.assaig'));
+    expect(rehearsalOption.text()).toBe(t('home.filters.assaig'));
     await rehearsalOption.trigger('click');
 
     expect(wrapper.find('ul').exists()).toBe(false);
-    expect(filterBtn.text()).toContain(i18n.global.t('home.filters.assaig'));
+    expect(filterBtn.text()).toContain(t('home.filters.assaig'));
     expect(fetchEventsMock).toHaveBeenLastCalledWith('all', 'assaig');
   });
 

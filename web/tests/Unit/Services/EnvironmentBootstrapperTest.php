@@ -59,10 +59,9 @@ class EnvironmentBootstrapperTest extends TestCase {
 
     public function test_throws_translated_error_when_env_example_is_missing(): void {
         $backendDir = $this->tempDir . DIRECTORY_SEPARATOR . 'backend';
-        $langDir = $this->tempDir . DIRECTORY_SEPARATOR . 'web' . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . 'ca';
-        mkdir($backendDir, 0755, true);
-        mkdir($langDir, 0755, true);
-        copy(base_path('../web/lang/ca/install.php'), $langDir . DIRECTORY_SEPARATOR . 'install.php');
+        $localesDir = $backendDir . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . 'locales';
+        mkdir($localesDir, 0755, true);
+        copy(lang_path('locales/ca.json'), $localesDir . DIRECTORY_SEPARATOR . 'ca.json');
 
         $this->expectException(EnvironmentBootstrapException::class);
         $this->expectExceptionMessage(__('web::install.env_example_missing'));

@@ -1,7 +1,7 @@
-import { sharedCa, type EventItem } from '@shared';
+import type { EventItem } from '@shared';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import { i18n } from '@/core/i18n';
+import { locale, t } from '@shared/modules/i18n/instance';
 import EventsList from '@/modules/events/components/EventsList/EventsList.vue';
 
 const buildEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
@@ -43,17 +43,17 @@ describe('EventsList.vue', () => {
     const wrapper = mountEventsList({ items: [] });
 
     expect(wrapper.findAllComponents({ name: 'EventCard' })).toHaveLength(0);
-    expect(wrapper.text()).toContain(i18n.global.t('events.empty'));
+    expect(wrapper.text()).toContain(t('events.empty'));
   });
 
   it('renders loading state when loading with empty list', () => {
     const wrapper = mountEventsList({ items: [], isLoading: true });
 
-    expect(wrapper.text()).toContain(i18n.global.t('events.loading'));
+    expect(wrapper.text()).toContain(t('events.loading'));
   });
 
   it('renders error state and emits retry when clicked', async () => {
-    const errorMessage = sharedCa.feedback.connectionError;
+    const errorMessage = t('feedback.connectionError');
     const wrapper = mountEventsList({ items: [], error: errorMessage });
 
     expect(wrapper.text()).toContain(errorMessage);
@@ -63,9 +63,7 @@ describe('EventsList.vue', () => {
 
   it('renders EventCard components with formatted date parts', () => {
     const customItems = [buildEvent()];
-    const activeLocale =
-      typeof i18n.global.locale === 'string' ? i18n.global.locale : (i18n.global.locale as { value: string }).value;
-    const expectedMonth = new Intl.DateTimeFormat(activeLocale, { month: 'long' })
+    const expectedMonth = new Intl.DateTimeFormat(locale.value, { month: 'long' })
       .format(new Date(customItems[0].start_date))
       .toUpperCase();
     const wrapper = mountEventsList({ items: customItems });

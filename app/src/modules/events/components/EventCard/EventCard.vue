@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
-import { AppButton, AttendanceToggle, iconLocationOn, iconSchedule, type AttendanceStatus } from '@shared';
+import { AppButton, AttendanceToggle, iconLocationOn, iconSchedule, type AttendanceStatus, t } from '@shared';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   title: string;
@@ -31,7 +30,6 @@ const emit = defineEmits<{
   (e: 'update-status', status: AttendanceStatus): void;
 }>();
 
-const { t } = useI18n();
 const isChoosing = ref(false);
 
 const effectiveStatus = computed<AttendanceStatus>(() => props.status ?? (props.confirmed ? 'confirmed' : 'pending'));

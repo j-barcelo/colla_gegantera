@@ -1,14 +1,13 @@
 <script setup lang="ts">
+import { t } from '@shared';
 import { useSavedCollas, type SavedColla } from '@/core/services/collas';
 import { alertController } from '@ionic/vue';
 import { useOverlayClose } from '@shared/core/composables/useOverlayClose';
 import { pathAdd, pathChevronRight, pathDelete } from '@shared/core/icons';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const { t } = useI18n();
 const { savedCollas, activeCollaUrl, activeColla, selectColla, removeColla, refreshSavedCollas } = useSavedCollas();
 
 const rootRef = ref<HTMLElement | null>(null);

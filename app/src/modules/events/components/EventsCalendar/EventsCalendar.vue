@@ -15,9 +15,10 @@ import {
   toMonthKey,
   useOverlayClose,
   type EventItem,
+  locale,
+  t,
 } from '@shared';
 import { computed, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   items?: EventItem[];
@@ -37,7 +38,6 @@ const emit = defineEmits<{
   (e: 'retry'): void;
 }>();
 
-const { t, locale } = useI18n();
 const calendarHeaderRef = ref<HTMLElement | null>(null);
 const now = new Date();
 const monthKey = ref(toMonthKey(now.getFullYear(), now.getMonth()));

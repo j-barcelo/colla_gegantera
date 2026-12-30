@@ -1,14 +1,13 @@
 <script setup lang="ts">
+import { t } from '../../../i18n/instance';
 import { computed, nextTick, onUnmounted, ref } from 'vue';
 import defaultLogoUrl from '../../../../../assets/images/logo-colla.svg';
-import { useForm } from '../../../../forms/composables/useForm';
-import { VALIDATION_MESSAGES } from '../../../../core/constants/messages';
-import { sharedCa } from '../../../../locales/ca';
 import { resolveStorageUrl } from '../../../../core/utils/api';
-import { BRANDING_COLOR_PRESETS, DEFAULT_BRANDING, isValidHexColor } from '../../utils/branding';
-import { validators } from '../../../../forms/utils/validators';
 import AppFileInput from '../../../../forms/components/AppFileInput/AppFileInput.vue';
 import AppInput from '../../../../forms/components/AppInput/AppInput.vue';
+import { useForm } from '../../../../forms/composables/useForm';
+import { validators } from '../../../../forms/utils/validators';
+import { BRANDING_COLOR_PRESETS, DEFAULT_BRANDING, isValidHexColor } from '../../utils/branding';
 
 interface Props {
   existingLogoUrl?: string | null;
@@ -29,13 +28,13 @@ const props = withDefaults(defineProps<Props>(), {
   idPrefix: 'branding',
   disabled: false,
   showPreview: true,
-  changeLogoLabel: sharedCa.branding.changeLogo,
-  logoInputLabel: sharedCa.branding.logoInputLabel,
-  collaNameLabel: sharedCa.branding.collaNameLabel,
-  collaNamePlaceholder: sharedCa.branding.collaNamePlaceholder,
-  presetsAriaLabel: sharedCa.branding.presetsAriaLabel,
-  hexInputLabel: sharedCa.branding.hexInputLabel,
-  colorPickerAriaLabel: sharedCa.branding.colorPickerAriaLabel,
+  changeLogoLabel: '',
+  logoInputLabel: '',
+  collaNameLabel: '',
+  collaNamePlaceholder: '',
+  presetsAriaLabel: '',
+  hexInputLabel: '',
+  colorPickerAriaLabel: '',
 });
 
 const collaName = defineModel<string>('collaName', { required: true });
@@ -61,8 +60,8 @@ const {
   validateFieldIfTouched,
 } = useForm(['colla_name', 'primary_color'] as const);
 
-const validateCollaName = validators.required(VALIDATION_MESSAGES.collaNameRequired);
-const validatePrimaryColor = validators.hexColor(VALIDATION_MESSAGES.required, VALIDATION_MESSAGES.hexColorInvalid);
+const validateCollaName = validators.required(() => t('validation.collaNameRequired'));
+const validatePrimaryColor = validators.hexColor();
 const validateLogoFile = validators.logoFile();
 
 const normalizedPreviewColor = computed(() =>
@@ -154,8 +153,8 @@ defineExpose({
             :id="`${idPrefix}-colla-logo`"
             ref="logoInputRef"
             name="colla_logo"
-            :label="logoInputLabel"
-            :button-label="changeLogoLabel"
+            :label="logoInputLabel || t('branding.logoInputLabel')"
+            :button-label="changeLogoLabel || t('branding.changeLogo')"
             :accept="LOGO_ACCEPT"
             :disabled="disabled"
             @change="onLogoFileChange"
@@ -172,8 +171,8 @@ defineExpose({
         v-model:error="collaNameError"
         type="text"
         name="colla_name"
-        :label="collaNameLabel"
-        :placeholder="collaNamePlaceholder"
+        :label="collaNameLabel || t('branding.collaNameLabel')"
+        :placeholder="collaNamePlaceholder || t('branding.collaNamePlaceholder')"
         required
         :disabled="disabled"
         :validator="validateCollaName"
@@ -181,7 +180,7 @@ defineExpose({
 
       <div class="c-branding-form__color-field">
         <fieldset class="c-branding-form__color-presets">
-          <legend class="u-visually-hidden">{{ presetsAriaLabel }}</legend>
+          <legend class="u-visually-hidden">{{ presetsAriaLabel || t('branding.presetsAriaLabel') }}</legend>
           <button
             v-for="preset in BRANDING_COLOR_PRESETS"
             :key="preset.hex"
@@ -205,7 +204,7 @@ defineExpose({
           v-model:error="primaryColorError"
           type="text"
           name="primary_color"
-          :label="hexInputLabel"
+          :label="hexInputLabel || t('branding.hexInputLabel')"
           :placeholder="DEFAULT_BRANDING.primary_color"
           required
           :disabled="disabled"
@@ -218,7 +217,7 @@ defineExpose({
               class="c-branding-form__color-picker"
               :value="normalizedPreviewColor"
               :disabled="disabled"
-              :aria-label="colorPickerAriaLabel"
+              :aria-label="colorPickerAriaLabel || t('branding.colorPickerAriaLabel')"
               @input="onColorPickerInput"
             />
           </template>

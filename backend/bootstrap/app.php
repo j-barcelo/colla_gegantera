@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT);
+        $middleware->encryptCookies(except: ['colla_locale']);
         $middleware->prependToGroup('web', EnsureApplicationIsInstalled::class);
         $middleware->prependToGroup('api', EnsureApplicationIsInstalled::class);
         $middleware->appendToGroup('api', SetLocaleFromHeader::class);

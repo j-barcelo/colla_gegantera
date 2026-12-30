@@ -6,10 +6,9 @@ import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import type { UpdatePasswordData } from '@/modules/auth/types/auth';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
-import { AppInput, iconClose } from '@shared';
+import { AppInput, iconClose, t } from '@shared';
 import { validators } from '@shared/forms/utils/validators';
 import { ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -17,7 +16,6 @@ interface Props {
   errorMessage?: string;
 }
 
-const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   isSaving: false,
@@ -37,16 +35,16 @@ const oldPassword = ref('');
 const newPassword = ref('');
 const confirmPassword = ref('');
 
-const validateOldPassword = (value: string) => validators.required(t('validation.currentPasswordRequired'))(value);
+const validateOldPassword = validators.required(() => t('validation.currentPasswordRequired'));
+const validateNewPasswordRequired = validators.required(() => t('validation.passwordRequired'));
+const validateNewPasswordMinLength = validators.password(() => t('validation.passwordMinLength'));
 const validateNewPassword = (value: string) =>
-  validators.required(t('validation.passwordRequired'))(value) ||
-  validators.password(t('validation.passwordMinLength'))(value);
-const validateConfirmPassword = (value: string) =>
-  validators.passwordConfirmation(
-    () => newPassword.value,
-    t('validation.passwordConfirmRequired'),
-    t('validation.passwordMismatch'),
-  )(value);
+  validateNewPasswordRequired(value) || validateNewPasswordMinLength(value);
+const validateConfirmPassword = validators.passwordConfirmation(
+  () => newPassword.value,
+  () => t('validation.passwordConfirmRequired'),
+  () => t('validation.passwordMismatch'),
+);
 
 const resetForm = (): void => {
   oldPassword.value = '';

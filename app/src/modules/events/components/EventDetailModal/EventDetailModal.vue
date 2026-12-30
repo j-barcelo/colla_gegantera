@@ -11,9 +11,10 @@ import {
   iconMoreVert,
   type AttendanceStatus,
   type EventItem,
+  locale,
+  t,
 } from '@shared';
 import { ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -35,7 +36,6 @@ const emit = defineEmits<{
   'copy-attendees': [summary: string];
 }>();
 
-const { t, locale } = useI18n();
 const isActionsOpen = ref(false);
 
 const closeActions = (): void => {

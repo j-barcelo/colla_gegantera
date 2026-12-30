@@ -16,9 +16,9 @@ import {
   useNotification,
   useTrustedCollas,
   type TrustedCollaPreview,
+  t,
 } from '@shared';
 import { computed, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -30,7 +30,6 @@ const emit = defineEmits<{
   'update:isOpen': [value: boolean];
 }>();
 
-const { t } = useI18n();
 const { notify } = useNotification();
 const { previewTrustedColla, connectTrustedColla } = useTrustedCollas();
 useModalSystemBars(() => props.isOpen, 'connect-colla-link-modal', SYSTEM_BAR_THEMES.profileBars);

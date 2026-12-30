@@ -3,14 +3,12 @@ import ModalActionFooter from '@/core/components/ModalActionFooter/ModalActionFo
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { normalizeCollaUrl, useSavedCollas } from '@/core/services/collas';
 import { IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/vue';
-import { AppInput, DEFAULT_BRANDING, iconCheck, iconClose, useNotification } from '@shared';
+import { AppInput, DEFAULT_BRANDING, iconCheck, iconClose, useNotification, t } from '@shared';
 import defaultLogoUrl from '@shared/assets/images/logo-colla.svg';
 import { ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const { t } = useI18n();
 const { savedCollas, connectAndSaveColla } = useSavedCollas();
 const { notify } = useNotification();
 

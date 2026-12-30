@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '../../../../src/locales/ca';
+import { t } from '../../../../src/modules/i18n/instance';
 import AppNotification from '../../../../src/ui/AppNotification/AppNotification.vue';
 
 describe('AppNotification.vue', () => {
@@ -29,7 +29,7 @@ describe('AppNotification.vue', () => {
 
     const closeButton = wrapper.find('.c-notification__close');
     expect(closeButton.exists()).toBe(true);
-    expect(closeButton.attributes('aria-label')).toBe(sharedCa.common.closeNotification);
+    expect(closeButton.attributes('aria-label')).toBe(t('common.closeNotification'));
     expect(wrapper.find('.c-notification__progress-track').exists()).toBe(true);
   });
 

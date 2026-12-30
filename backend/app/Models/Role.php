@@ -15,6 +15,7 @@ class Role extends Model {
     public const string ADMIN_SLUG = 'administracio';
     public const string HEAD_ROLE = 'Cap de colla';
     public const string DEFAULT_MEMBER_ROLE = 'Portadors';
+    public const string DEFAULT_MEMBER_SLUG = 'portadors';
     public const string MUSICIAN_ROLE = 'Músics';
     public const string SOCIAL_ROLE = 'Xarxes socials';
 

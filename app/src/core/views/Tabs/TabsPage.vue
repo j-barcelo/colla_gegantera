@@ -2,13 +2,11 @@
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/core/components/UserAvatar/UserAvatar.vue';
 import { IonIcon, IonPage, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/vue';
-import { iconHome, iconHomeFilled, iconPhotoLibrary, iconPhotoLibraryFilled } from '@shared';
+import { iconHome, iconHomeFilled, iconPhotoLibrary, iconPhotoLibraryFilled, t } from '@shared';
 import { useAuth } from '@/modules/auth/composables/useAuth';
 import { ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
-const { t } = useI18n();
 const { user } = useAuth();
 const route = useRoute();
 const currentTab = ref('home');

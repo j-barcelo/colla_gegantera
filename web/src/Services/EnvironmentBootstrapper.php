@@ -142,14 +142,16 @@ class EnvironmentBootstrapper {
     }
 
     /**
-     * Read a pre-boot error message from web/lang/ca/install.php.
+     * Read a pre-boot error message from backend/lang/locales/ca.json (web.install section).
      */
     private static function message(string $backendPath, string $key): string {
-        $filePath = dirname($backendPath) . DIRECTORY_SEPARATOR . 'web' . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . 'ca' . DIRECTORY_SEPARATOR . 'install.php';
+        $filePath = $backendPath . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . 'locales' . DIRECTORY_SEPARATOR . 'ca.json';
 
         if (!isset(self::$messagesCache[$filePath])) {
-            $loaded = is_file($filePath) ? require_once $filePath : [];
-            self::$messagesCache[$filePath] = is_array($loaded) ? $loaded : [];
+            $raw = is_file($filePath) ? file_get_contents($filePath) : false;
+            $decoded = is_string($raw) ? json_decode($raw, true) : null;
+            $installMessages = is_array($decoded['web']['install'] ?? null) ? $decoded['web']['install'] : [];
+            self::$messagesCache[$filePath] = $installMessages;
         }
 
         $messages = self::$messagesCache[$filePath];

@@ -6,22 +6,19 @@ import { IonContent, IonPage } from '@ionic/vue';
 import {
   AppButton,
   AppInput,
-  FORM_MESSAGES,
   resolveStorageUrl,
   useBranding,
   useForm,
   useNotification,
-  VALIDATION_MESSAGES,
   validators,
+  t,
 } from '@shared';
 import defaultLogoUrl from '@shared/assets/images/logo-colla.svg';
 import { useAuth } from '@/modules/auth/composables/useAuth';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const { t } = useI18n();
 const { login, isLoading } = useAuth();
 const { branding } = useBranding();
 const { notify } = useNotification();
@@ -36,12 +33,12 @@ const email = ref('');
 const password = ref('');
 
 const { errors, generalError, registerInput, validate, handleServerErrors } = useForm(['email', 'password'] as const, {
-  fallbackMessage: FORM_MESSAGES.invalidCredentials,
-  credentialsMessage: FORM_MESSAGES.invalidCredentials,
+  fallbackMessage: t('feedback.invalidCredentials'),
+  credentialsMessage: t('feedback.invalidCredentials'),
 });
 
-const validateEmail = validators.required(VALIDATION_MESSAGES.userRequired);
-const validatePassword = validators.required(VALIDATION_MESSAGES.passwordRequired);
+const validateEmail = validators.required(() => t('validation.userRequired'));
+const validatePassword = validators.required(() => t('validation.passwordRequired'));
 
 const handleLogin = async (): Promise<void> => {
   if (!validate()) return;

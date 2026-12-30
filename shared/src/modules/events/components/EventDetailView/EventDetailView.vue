@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import { t } from '../../../i18n/instance';
+import { computed, ref } from 'vue';
 import defaultAvatar from '../../../../../assets/images/default-avatar.svg';
-import AppButton from '../../../../ui/AppButton/AppButton.vue';
-import AttendanceToggle from '../AttendanceToggle/AttendanceToggle.vue';
 import { pathContentCopy, pathLocationOnFilled, pathMyLocation, pathSchedule } from '../../../../core/icons';
-import { sharedCa } from '../../../../locales/ca';
-import type { AttendanceStatus, EventAttendeeSummary, EventItem } from '../../types/events';
 import { resolveStorageUrl } from '../../../../core/utils/api';
 import { formatEventDateParts, formatEventFullDate } from '../../../../core/utils/date';
+import AppButton from '../../../../ui/AppButton/AppButton.vue';
+import type { AttendanceStatus, EventAttendeeSummary, EventItem } from '../../types/events';
 import { formatAttendeesClipboardText, splitEventLocation } from '../../utils/events';
-import { computed, ref } from 'vue';
+import AttendanceToggle from '../AttendanceToggle/AttendanceToggle.vue';
 
 interface Props {
   event: EventItem;
@@ -36,9 +36,9 @@ const attendanceStatus = computed<AttendanceStatus>(
 );
 
 const statusMessage = computed(() => {
-  if (attendanceStatus.value === 'confirmed') return sharedCa.events.confirmedMessage;
-  if (attendanceStatus.value === 'declined') return sharedCa.events.declinedMessage;
-  return sharedCa.events.pendingMessage;
+  if (attendanceStatus.value === 'confirmed') return t('events.confirmedMessage');
+  if (attendanceStatus.value === 'declined') return t('events.declinedMessage');
+  return t('events.pendingMessage');
 });
 
 const companionsMessage = computed(() => {
@@ -48,8 +48,8 @@ const companionsMessage = computed(() => {
   if (count <= 0) return '';
 
   return count === 1
-    ? sharedCa.events.companionSingleMessage
-    : sharedCa.events.companionsMessage.replace('{count}', String(count));
+    ? t('events.companionSingleMessage')
+    : t('events.companionsMessage', { count });
 });
 
 const resolvedImage = computed(() => resolveStorageUrl(props.event.image));
@@ -117,7 +117,7 @@ const copyAttendeesList = async (): Promise<void> => {
     <div v-if="resolvedImage" class="c-event-detail__hero">
       <img
         :src="resolvedImage"
-        :alt="sharedCa.events.posterAlt.replace('{title}', event.title)"
+        :alt="t('events.posterAlt', { title: event.title })"
         class="c-event-detail__poster"
       />
     </div>
@@ -161,7 +161,7 @@ const copyAttendeesList = async (): Promise<void> => {
         <svg class="c-event-detail__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
           <path :d="pathMyLocation" />
         </svg>
-        <span>{{ sharedCa.events.viewMap }}</span>
+        <span>{{ t('events.viewMap') }}</span>
       </AppButton>
     </section>
 
@@ -170,7 +170,7 @@ const copyAttendeesList = async (): Promise<void> => {
     </section>
 
     <section v-if="event.itinerary.length > 0" class="c-event-detail__itinerary-section">
-      <h2 class="c-event-detail__section-title">{{ sharedCa.events.itineraryTitle }}</h2>
+      <h2 class="c-event-detail__section-title">{{ t('events.itineraryTitle') }}</h2>
 
       <ul class="c-event-detail__itinerary">
         <li
@@ -188,7 +188,7 @@ const copyAttendeesList = async (): Promise<void> => {
 
     <section v-if="showAttendance" class="c-event-detail__attendance-section">
       <h2 class="c-event-detail__section-title c-event-detail__section-title--light">
-        {{ sharedCa.events.attendanceTitle }}
+        {{ t('events.attendanceTitle') }}
       </h2>
 
       <div class="c-event-detail__status-row">
@@ -210,25 +210,25 @@ const copyAttendeesList = async (): Promise<void> => {
       </div>
 
       <p v-if="isPastEvent" class="c-event-detail__deadline" data-testid="past-event-attendance-notice">
-        {{ sharedCa.events.pastEventAttendanceLocked }}
+        {{ t('events.pastEventAttendanceLocked') }}
       </p>
 
       <p v-else-if="formattedDeadline" class="c-event-detail__deadline">
-        <strong>{{ sharedCa.events.deadlinePrefix }}</strong> {{ formattedDeadline }}
+        <strong>{{ t('events.deadlinePrefix') }}</strong> {{ formattedDeadline }}
       </p>
 
       <div class="c-event-detail__counts">
         <p class="c-event-detail__count-line">
-          {{ sharedCa.events.attendeesCount }}
+          {{ t('events.attendeesCount') }}
           <strong>{{ event.attendees_count }}</strong>
-          {{ sharedCa.events.peopleLabel }}
+          {{ t('events.peopleLabel') }}
         </p>
         <p class="c-event-detail__roles-line">
           <span>
-            <strong>{{ event.musicians_count }}</strong> {{ sharedCa.events.musiciansLabel }}
+            <strong>{{ event.musicians_count }}</strong> {{ t('events.musiciansLabel') }}
           </span>
           <span>
-            <strong>{{ event.carriers_count }}</strong> {{ sharedCa.events.carriersLabel }}
+            <strong>{{ event.carriers_count }}</strong> {{ t('events.carriersLabel') }}
           </span>
         </p>
       </div>
@@ -238,7 +238,7 @@ const copyAttendeesList = async (): Promise<void> => {
           type="button"
           class="c-event-detail__copy-btn"
           data-testid="copy-attendees-btn"
-          :aria-label="sharedCa.events.copyAttendeesAriaLabel"
+          :aria-label="t('events.copyAttendeesAriaLabel')"
           @click="copyAttendeesList"
         >
           <svg class="c-event-detail__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
@@ -250,7 +250,7 @@ const copyAttendeesList = async (): Promise<void> => {
           <li v-for="attendee in visibleAttendees" :key="attendee.id" class="c-event-detail__attendee">
             <img
               :src="attendeeAvatar(attendee.avatar)"
-              :alt="attendee.name || sharedCa.events.defaultAvatarAlt"
+              :alt="attendee.name || t('events.defaultAvatarAlt')"
               class="c-event-detail__avatar"
             />
             <span class="c-event-detail__attendee-name">
@@ -268,7 +268,7 @@ const copyAttendeesList = async (): Promise<void> => {
           data-testid="toggle-full-attendees-btn"
           @click="showAllAttendees = !showAllAttendees"
         >
-          {{ isAttendeesExpanded ? sharedCa.events.showLessList : sharedCa.events.fullList }}
+          {{ isAttendeesExpanded ? t('events.showLessList') : t('events.fullList') }}
         </button>
       </div>
     </section>

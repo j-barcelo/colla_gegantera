@@ -1,6 +1,7 @@
+import { getApiBaseUrl, setStoredApiBaseUrl } from '@shared/core/utils/api';
 import { useBranding } from '@shared/modules/branding/composables/useBranding';
 import type { BrandingConfig } from '@shared/modules/branding/types/branding';
-import { getApiBaseUrl, setStoredApiBaseUrl } from '@shared/core/utils/api';
+import { useLocales } from '@shared/modules/i18n/composables/useLocales';
 import { computed, ref, watch } from 'vue';
 
 export interface SavedColla {
@@ -199,6 +200,7 @@ export function resetSavedCollasState(): void {
 
 export function useSavedCollas() {
   const { setBranding, fetchBranding, resetBranding } = useBranding();
+  const { clearLocaleCache, fetchLocalesConfig } = useLocales();
 
   const savedCollas = computed(() => savedCollasRef.value);
   const activeCollaUrl = computed(() => activeCollaUrlRef.value || getApiBaseUrl());
@@ -217,7 +219,9 @@ export function useSavedCollas() {
       logo_url: target.logo_url ?? null,
       primary_color: target.primary_color,
     });
+    clearLocaleCache();
     void fetchBranding();
+    void fetchLocalesConfig();
   };
 
   const connectAndSaveColla = async (rawUrl: string): Promise<SavedColla> => {
@@ -238,6 +242,8 @@ export function useSavedCollas() {
     setStoredApiBaseUrl(normalizedUrl);
     activeCollaUrlRef.value = normalizedUrl;
     setBranding(brandingData);
+    clearLocaleCache();
+    void fetchLocalesConfig();
 
     return newColla;
   };
@@ -256,6 +262,7 @@ export function useSavedCollas() {
       setStoredApiBaseUrl(null);
       activeCollaUrlRef.value = '';
       resetBranding();
+      clearLocaleCache();
       return false;
     }
 

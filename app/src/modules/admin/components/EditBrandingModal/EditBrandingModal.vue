@@ -12,9 +12,9 @@ import {
   isValidHexColor,
   type BrandingConfig,
   type UpdateBrandingPayload,
+  t,
 } from '@shared';
 import { computed, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -34,7 +34,6 @@ const emit = defineEmits<{
   save: [payload: UpdateBrandingPayload];
 }>();
 
-const { t } = useI18n();
 useModalSystemBars(() => props.isOpen, 'edit-branding-modal', SYSTEM_BAR_THEMES.profileBars);
 const { showErrorToast } = useErrorToast(() => props.errorMessage);
 

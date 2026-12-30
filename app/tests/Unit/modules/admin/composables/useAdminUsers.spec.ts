@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '@shared/locales/ca';
+import { t } from '@shared/modules/i18n/instance';
 import type { RoleOption, User } from '@/modules/auth/types/auth';
 import * as apiModule from '@shared/core/utils/api';
 import { useAdminUsers } from '@/modules/admin/composables/useAdminUsers';
@@ -67,7 +67,7 @@ describe('useAdminUsers composable', () => {
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce('unexpected');
     await expect(fetchUsers()).rejects.toBe('unexpected');
-    expect(error.value).toBe(sharedCa.feedback.adminUsersFetchError);
+    expect(error.value).toBe(t('feedback.adminUsersFetchError'));
     expect(isLoading.value).toBe(false);
   });
 
@@ -114,7 +114,7 @@ describe('useAdminUsers composable', () => {
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce('raw failure');
     await expect(addAllowedEmail('dup@example.com')).rejects.toBe('raw failure');
-    expect(error.value).toBe(sharedCa.feedback.adminUsersInviteError);
+    expect(error.value).toBe(t('feedback.adminUsersInviteError'));
     expect(isLoading.value).toBe(false);
   });
 
@@ -211,7 +211,7 @@ describe('useAdminUsers composable', () => {
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce('raw failure');
     await expect(updateUser(1, { name: '' })).rejects.toBe('raw failure');
-    expect(error.value).toBe(sharedCa.feedback.adminUsersUpdateError);
+    expect(error.value).toBe(t('feedback.adminUsersUpdateError'));
     expect(isLoading.value).toBe(false);
   });
 
@@ -279,7 +279,7 @@ describe('useAdminUsers composable', () => {
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce('raw failure');
     await expect(updateUserAvatar(1, file)).rejects.toBe('raw failure');
-    expect(error.value).toBe(sharedCa.feedback.avatarUpdateErrorFallback);
+    expect(error.value).toBe(t('feedback.avatarUpdateErrorFallback'));
     expect(isLoading.value).toBe(false);
   });
 
@@ -320,7 +320,7 @@ describe('useAdminUsers composable', () => {
 
     vi.mocked(apiModule.apiFetch).mockRejectedValueOnce('raw failure');
     await expect(removeUserOrInvitation(1)).rejects.toBe('raw failure');
-    expect(error.value).toBe(sharedCa.feedback.adminUsersDeleteError);
+    expect(error.value).toBe(t('feedback.adminUsersDeleteError'));
     expect(isLoading.value).toBe(false);
   });
 });

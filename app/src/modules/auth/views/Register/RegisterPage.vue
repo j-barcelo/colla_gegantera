@@ -7,22 +7,19 @@ import {
   ApiError,
   AppButton,
   AppInput,
-  FORM_MESSAGES,
   resolveStorageUrl,
   useBranding,
   useForm,
   useNotification,
-  VALIDATION_MESSAGES,
   validators,
+  t,
 } from '@shared';
 import defaultLogoUrl from '@shared/assets/images/logo-colla.svg';
 import { useAuth } from '@/modules/auth/composables/useAuth';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const { t } = useI18n();
 const { register, isLoading } = useAuth();
 const { notify } = useNotification();
 const { branding } = useBranding();
@@ -41,12 +38,12 @@ const passwordConfirmation = ref('');
 
 const { errors, generalError, registerInput, validate, validateFieldIfTouched, handleServerErrors } = useForm(
   ['name', 'surname', 'email', 'password', 'password_confirmation'] as const,
-  { fallbackMessage: FORM_MESSAGES.registerFallback },
+  { fallbackMessage: t('feedback.registerFallback') },
 );
 
-const validateName = validators.required(VALIDATION_MESSAGES.nameRequired);
-const validateSurname = validators.required(VALIDATION_MESSAGES.surnameRequired);
-const validateEmail = validators.email(VALIDATION_MESSAGES.userRequired);
+const validateName = validators.required(() => t('validation.nameRequired'));
+const validateSurname = validators.required(() => t('validation.surnameRequired'));
+const validateEmail = validators.email(() => t('validation.userRequired'));
 const validatePassword = validators.password();
 const validateConfirmation = validators.passwordConfirmation(() => password.value);
 

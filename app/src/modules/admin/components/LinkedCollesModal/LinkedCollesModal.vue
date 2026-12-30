@@ -15,9 +15,9 @@ import {
   useNotification,
   useTrustedCollas,
   type TrustedColla,
+  t,
 } from '@shared';
 import { ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -29,7 +29,6 @@ const emit = defineEmits<{
   'update:isOpen': [value: boolean];
 }>();
 
-const { t } = useI18n();
 const { notify } = useNotification();
 useModalSystemBars(() => props.isOpen, 'linked-colles-modal', SYSTEM_BAR_THEMES.lightBars);
 

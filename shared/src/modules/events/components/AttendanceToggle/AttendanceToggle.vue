@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { t } from '../../../i18n/instance';
 import { computed, ref, watch } from 'vue';
 import { useOverlayClose } from '../../../../core/composables/useOverlayClose';
 import { pathCheck, pathClose, pathRemove } from '../../../../core/icons';
-import { sharedCa } from '../../../../locales/ca';
 import type { AttendanceStatus } from '../../types/events';
 
 interface Props {
@@ -54,9 +54,9 @@ const primaryIconPath = computed(() => {
 });
 
 const primaryAriaLabel = computed(() => {
-  if (props.status === 'confirmed') return sharedCa.events.confirmedAriaLabel;
-  if (props.status === 'declined') return sharedCa.events.declinedAriaLabel;
-  return sharedCa.events.pendingAriaLabel;
+  if (props.status === 'confirmed') return t('events.confirmedAriaLabel');
+  if (props.status === 'declined') return t('events.declinedAriaLabel');
+  return t('events.pendingAriaLabel');
 });
 
 const handlePrimaryClick = (): void => {
@@ -103,7 +103,7 @@ useOverlayClose(rootRef, isChoosing, () => setChoosing(false), { capture: true }
         type="button"
         class="c-attendance-toggle__btn c-attendance-toggle__btn--option"
         data-testid="attendance-confirm-btn"
-        :aria-label="sharedCa.events.confirmOptionAriaLabel"
+        :aria-label="t('events.confirmOptionAriaLabel')"
         @click.stop="handleOptionSelect('confirmed')"
       >
         <svg class="c-attendance-toggle__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
@@ -115,7 +115,7 @@ useOverlayClose(rootRef, isChoosing, () => setChoosing(false), { capture: true }
         type="button"
         class="c-attendance-toggle__btn c-attendance-toggle__btn--option"
         data-testid="attendance-decline-btn"
-        :aria-label="sharedCa.events.declineOptionAriaLabel"
+        :aria-label="t('events.declineOptionAriaLabel')"
         @click.stop="handleOptionSelect('declined')"
       >
         <svg class="c-attendance-toggle__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">

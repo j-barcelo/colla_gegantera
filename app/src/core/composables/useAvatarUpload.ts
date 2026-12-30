@@ -1,4 +1,4 @@
-import { ApiError, FORM_MESSAGES, optimizeAvatarToWebp, useNotification, validators } from '@shared';
+import { ApiError, optimizeAvatarToWebp, t, useNotification, validators } from '@shared';
 import { onUnmounted, ref } from 'vue';
 
 function resolveAvatarErrorMessage(err: unknown): string {
@@ -8,7 +8,7 @@ function resolveAvatarErrorMessage(err: unknown): string {
   if (err instanceof Error && err.message) {
     return err.message;
   }
-  return FORM_MESSAGES.avatarUpdateFallback;
+  return t('feedback.avatarUpdateFallback');
 }
 
 /**

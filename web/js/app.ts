@@ -2,6 +2,7 @@
 import faviconSvg from '@shared/assets/icons/favicon.svg';
 import logoCollaSvg from '@shared/assets/images/logo-colla.svg';
 import { apiFetch } from '@shared/core/utils/api';
+import { i18n } from '@shared/modules/i18n/instance';
 import { createApp } from 'vue';
 import InstallWizard from './components/InstallWizard/InstallWizard.vue';
 
@@ -41,7 +42,9 @@ if (installMountEl) {
     initialOld,
     initialErrors,
     messages,
-  }).mount(installMountEl);
+  })
+    .use(i18n)
+    .mount(installMountEl);
 }
 
 // Carregar missatge de l'API de prova a la pàgina d'inici

@@ -2,7 +2,7 @@ import type { RoleOption, User } from '@/modules/auth/types/auth';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
-import { i18n } from '@/core/i18n';
+import { t } from '@shared/modules/i18n/instance';
 import AdminUsersSection from '@/modules/admin/components/AdminUsersSection/AdminUsersSection.vue';
 
 interface MockAlertButton {
@@ -317,7 +317,7 @@ describe('AdminUsersSection.vue', () => {
     const wrapper = mountSection();
     const filterTrigger = wrapper.find('.c-filter-dropdown__trigger');
 
-    expect(filterTrigger.text()).toBe(i18n.global.t('adminUsers.filterAll'));
+    expect(filterTrigger.text()).toBe(t('adminUsers.filterAll'));
     expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(3);
 
     await filterTrigger.trigger('click');
@@ -332,7 +332,7 @@ describe('AdminUsersSection.vue', () => {
     await filterTrigger.trigger('click');
     await wrapper.find('button[data-filter-id="pending"]').trigger('click');
 
-    expect(filterTrigger.text()).toBe(i18n.global.t('domain.attendance.tentative'));
+    expect(filterTrigger.text()).toBe(t('domain.attendance.tentative'));
     expect(wrapper.find('.c-admin-users-section__count-value').text()).toBe('1');
     expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(1);
     expect(wrapper.text()).toContain('pending@colla.cat');
@@ -340,7 +340,7 @@ describe('AdminUsersSection.vue', () => {
     await filterTrigger.trigger('click');
     await wrapper.find('button[data-filter-id="all"]').trigger('click');
 
-    expect(filterTrigger.text()).toBe(i18n.global.t('adminUsers.filterAll'));
+    expect(filterTrigger.text()).toBe(t('adminUsers.filterAll'));
     expect(wrapper.find('.c-admin-users-section__count-value').text()).toBe('3');
     expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(3);
   });
@@ -371,13 +371,13 @@ describe('AdminUsersSection.vue', () => {
     expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(6);
     expect(list.classes()).not.toContain('c-admin-users-section__list--expanded');
     expect(toggleBtn.exists()).toBe(true);
-    expect(toggleBtn.text()).toBe(i18n.global.t('adminUsers.fullList'));
+    expect(toggleBtn.text()).toBe(t('adminUsers.fullList'));
 
     await toggleBtn.trigger('click');
 
     expect(wrapper.findAll('.c-admin-users-section__item')).toHaveLength(8);
     expect(wrapper.find('.c-admin-users-section__list').classes()).toContain('c-admin-users-section__list--expanded');
-    expect(toggleBtn.text()).toBe(i18n.global.t('adminUsers.showLessList'));
+    expect(toggleBtn.text()).toBe(t('adminUsers.showLessList'));
 
     await toggleBtn.trigger('click');
 
@@ -385,7 +385,7 @@ describe('AdminUsersSection.vue', () => {
     expect(wrapper.find('.c-admin-users-section__list').classes()).not.toContain(
       'c-admin-users-section__list--expanded',
     );
-    expect(toggleBtn.text()).toBe(i18n.global.t('adminUsers.fullList'));
+    expect(toggleBtn.text()).toBe(t('adminUsers.fullList'));
   });
 
   it('handles editing user avatar via UserDetailModal and AvatarPreviewModal', async () => {

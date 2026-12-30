@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '../../../../src/locales/ca';
+import { t } from '../../../../src/modules/i18n/instance';
 import {
   ApiError,
   apiFetch,
@@ -280,7 +280,7 @@ describe('api.ts utils', () => {
       await expect(apiFetch('/unavailable')).rejects.toMatchObject({
         name: 'ApiError',
         status: 503,
-        message: sharedCa.feedback.httpError.replace('{status}', '503'),
+        message: t('feedback.httpError', { status: 503 }),
         errors: undefined,
       });
     });

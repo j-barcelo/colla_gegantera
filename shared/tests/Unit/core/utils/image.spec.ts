@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '../../../../src/locales/ca';
+import { t } from '../../../../src/modules/i18n/instance';
 import { optimizeAvatarToWebp, optimizeGalleryPhotoToWebp, optimizePosterToWebp } from '../../../../src/core/utils/image';
 
 interface MockCanvasRecord {
@@ -196,7 +196,7 @@ describe('image.ts optimization', () => {
       setupCanvasMock({ ctxNull: true });
 
       const source = new File(['avatar'], 'avatar.jpg', { type: 'image/jpeg' });
-      await expect(optimizeAvatarToWebp(source)).rejects.toThrow(sharedCa.feedback.imageCanvasError);
+      await expect(optimizeAvatarToWebp(source)).rejects.toThrow(t('feedback.imageCanvasError'));
       expect(closeMock).toHaveBeenCalled();
     });
   });
@@ -226,7 +226,7 @@ describe('image.ts optimization', () => {
       setupCanvasMock({ ctxNull: true });
 
       const source = new File(['poster'], 'poster.jpg', { type: 'image/jpeg' });
-      await expect(optimizePosterToWebp(source)).rejects.toThrow(sharedCa.feedback.imageCanvasError);
+      await expect(optimizePosterToWebp(source)).rejects.toThrow(t('feedback.imageCanvasError'));
       expect(closeMock).toHaveBeenCalled();
     });
   });
@@ -363,7 +363,7 @@ describe('image.ts optimization', () => {
       vi.stubGlobal('Image', FailingImage);
 
       vi.stubGlobal('FileReader', undefined);
-      await expect(optimizePosterToWebp(new File(['a'], 'a.jpg'))).rejects.toThrow(sharedCa.feedback.imageLoadError);
+      await expect(optimizePosterToWebp(new File(['a'], 'a.jpg'))).rejects.toThrow(t('feedback.imageLoadError'));
       expect(imageAttempts).toBe(1);
 
       imageAttempts = 0;
@@ -376,7 +376,7 @@ describe('image.ts optimization', () => {
         }
       }
       vi.stubGlobal('FileReader', NonStringFileReader);
-      await expect(optimizePosterToWebp(new File(['b'], 'b.jpg'))).rejects.toThrow(sharedCa.feedback.imageLoadError);
+      await expect(optimizePosterToWebp(new File(['b'], 'b.jpg'))).rejects.toThrow(t('feedback.imageLoadError'));
       expect(imageAttempts).toBe(1);
 
       class ErrorFileReader {
@@ -387,14 +387,14 @@ describe('image.ts optimization', () => {
         }
       }
       vi.stubGlobal('FileReader', ErrorFileReader);
-      await expect(optimizePosterToWebp(new File(['c'], 'c.jpg'))).rejects.toThrow(sharedCa.feedback.imageLoadError);
+      await expect(optimizePosterToWebp(new File(['c'], 'c.jpg'))).rejects.toThrow(t('feedback.imageLoadError'));
     });
 
     it('handles null blob, empty blob MIME type, and image/png fallback', async () => {
       vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 400, height: 300, close: vi.fn() }));
 
       setupCanvasMock({ blob: null });
-      await expect(optimizePosterToWebp(new File(['a'], 'a.jpg'))).rejects.toThrow(sharedCa.feedback.imageWebpError);
+      await expect(optimizePosterToWebp(new File(['a'], 'a.jpg'))).rejects.toThrow(t('feedback.imageWebpError'));
 
       vi.restoreAllMocks();
       vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 400, height: 300, close: vi.fn() }));

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { pickSingleImage } from '@/core/services/imagePicker';
 import { IonIcon } from '@ionic/vue';
-import { iconEdit, resolveStorageUrl, sharedCa, useNotification } from '@shared';
+import { iconEdit, resolveStorageUrl, useNotification, t } from '@shared';
 import defaultAvatar from '@shared/assets/images/default-avatar.svg';
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   src?: string | null;
@@ -14,7 +13,6 @@ interface Props {
   disabled?: boolean;
 }
 
-const { t } = useI18n();
 const { notify } = useNotification();
 
 const props = withDefaults(defineProps<Props>(), {
@@ -42,7 +40,7 @@ const openFilePicker = async (): Promise<void> => {
   } catch (err: unknown) {
     notify({
       variant: 'danger',
-      message: err instanceof Error ? err.message : sharedCa.feedback.imageLoadError,
+      message: err instanceof Error ? err.message : t('feedback.imageLoadError'),
     });
   }
 };

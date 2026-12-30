@@ -1,7 +1,7 @@
 import { pickSingleImage } from '@/core/services/imagePicker';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { i18n } from '@/core/i18n';
+import { t } from '@shared/modules/i18n/instance';
 import EventPosterField from '@/modules/events/components/EventPosterField/EventPosterField.vue';
 
 vi.mock('@/core/services/imagePicker', () => ({
@@ -48,7 +48,7 @@ describe('EventPosterField.vue', () => {
     const wrapper = mountField({ previewUrl: 'blob:http://localhost/poster' });
 
     expect(wrapper.find('img').attributes('src')).toBe('blob:http://localhost/poster');
-    expect(wrapper.text()).toContain(i18n.global.t('events.createModal.changePoster'));
+    expect(wrapper.text()).toContain(t('events.createModal.changePoster'));
 
     await wrapper.find('[data-testid="remove-poster-btn"]').trigger('click');
     expect(wrapper.emitted('remove')).toHaveLength(1);

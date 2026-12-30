@@ -6,9 +6,8 @@ import { useErrorToast } from '@/core/composables/useErrorToast';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
-import { AppButton, iconClose } from '@shared';
+import { AppButton, iconClose, t } from '@shared';
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -18,7 +17,6 @@ interface Props {
   errorMessage?: string;
 }
 
-const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   altText: '',

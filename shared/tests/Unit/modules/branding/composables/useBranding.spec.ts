@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '../../../../../src/locales/ca';
+import { t } from '../../../../../src/modules/i18n/instance';
 import * as apiModule from '../../../../../src/core/utils/api';
 import { DEFAULT_BRANDING, setCachedBranding } from '../../../../../src/modules/branding/utils/branding';
 import { useBranding } from '../../../../../src/modules/branding/composables/useBranding';
@@ -212,7 +212,7 @@ describe('useBranding composable', () => {
         primary_color: '#15803d',
       }),
     ).rejects.toBe('raw failure');
-    expect(error.value).toBe(sharedCa.feedback.brandingUpdateError);
+    expect(error.value).toBe(t('feedback.brandingUpdateError'));
     expect(isLoading.value).toBe(false);
 
     resetBranding();

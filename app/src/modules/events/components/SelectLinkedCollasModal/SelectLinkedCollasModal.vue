@@ -5,9 +5,8 @@ import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
-import { AppCheckbox, iconClose, type TrustedColla } from '@shared';
+import { AppCheckbox, iconClose, type TrustedColla, t } from '@shared';
 import { computed, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -21,7 +20,6 @@ const emit = defineEmits<{
   confirm: [selectedIds: number[]];
 }>();
 
-const { t } = useI18n();
 useModalSystemBars(() => props.isOpen, 'select-linked-collas-modal', SYSTEM_BAR_THEMES.lightBars);
 
 const draftIds = ref<number[]>([]);

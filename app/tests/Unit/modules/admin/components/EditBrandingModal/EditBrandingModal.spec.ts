@@ -1,6 +1,5 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { i18n } from '@/core/i18n';
 import EditBrandingModal from '@/modules/admin/components/EditBrandingModal/EditBrandingModal.vue';
 
 vi.mock('@/core/composables/useModalSystemBars', () => ({
@@ -24,7 +23,6 @@ describe('EditBrandingModal.vue', () => {
         ...overrides,
       },
       global: {
-        plugins: [i18n],
         stubs: {
           'ion-modal': { template: '<div v-if="isOpen"><slot /></div>', props: ['isOpen'] },
           'ion-content': { template: '<div><slot /></div>' },

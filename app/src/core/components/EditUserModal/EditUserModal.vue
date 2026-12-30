@@ -5,11 +5,10 @@ import { useErrorToast } from '@/core/composables/useErrorToast';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
-import { AppInput, iconClose, pathCall, pathLocationOn } from '@shared';
+import { AppInput, iconClose, pathCall, pathLocationOn, t } from '@shared';
 import type { UpdateProfileData, User } from '@/modules/auth/types/auth';
 import { validators } from '@shared/forms/utils/validators';
 import { computed, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -18,8 +17,6 @@ interface Props {
   errorMessage?: string;
   title?: string;
 }
-
-const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   user: null,
@@ -54,11 +51,13 @@ const formData = ref<FormFields>({
   address: '',
 });
 
-const validateName = (value: string) => validators.required(t('validation.nameRequired'))(value);
-const validateSurname = (value: string) => validators.required(t('validation.surnameRequired'))(value);
-const validateEmail = (value: string) =>
-  validators.email(t('validation.emailRequired'), t('validation.emailInvalid'))(value);
-const validatePhone = (value: string) => validators.phone(t('validation.phoneInvalid'))(value);
+const validateName = validators.required(() => t('validation.nameRequired'));
+const validateSurname = validators.required(() => t('validation.surnameRequired'));
+const validateEmail = validators.email(
+  () => t('validation.emailRequired'),
+  () => t('validation.emailInvalid'),
+);
+const validatePhone = validators.phone(() => t('validation.phoneInvalid'));
 
 const initFormData = (): void => {
   if (!props.user) {

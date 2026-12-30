@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
-import { AppButton, iconEdit } from '@shared';
+import { AppButton, iconEdit, t } from '@shared';
 import type { User } from '@/modules/auth/types/auth';
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   user?: User | null;
   editable?: boolean;
 }
 
-const { t } = useI18n();
 
 const props = withDefaults(defineProps<Props>(), {
   user: null,

@@ -9,9 +9,8 @@ import { useAuth } from '@/modules/auth/composables/useAuth';
 import type { UpdateProfileData, User } from '@/modules/auth/types/auth';
 import { alertController, IonButton, IonIcon, IonSpinner } from '@ionic/vue';
 import type { FilterDropdownOption } from '@shared';
-import { AppFilterDropdown, FORM_MESSAGES, iconArrowBack, iconPersonAdd, useNotification } from '@shared';
+import { AppFilterDropdown, iconArrowBack, iconPersonAdd, useNotification, t } from '@shared';
 import { computed, onMounted, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 const ALL_FILTER_ID = 'all';
 const PENDING_FILTER_ID = 'pending';
@@ -24,7 +23,6 @@ const props = withDefaults(defineProps<Props>(), {
   initialUsersLimit: 6,
 });
 
-const { t } = useI18n();
 
 const emit = defineEmits<{
   'modal-open': [isOpen: boolean];
@@ -120,7 +118,7 @@ const { showAvatarModal, avatarPreviewUrl, handleAvatarSelected, cancelAvatarPre
 
       notify({
         title: t('profile.notifications.avatarTitle'),
-        message: FORM_MESSAGES.avatarUpdateSuccess,
+        message: t('feedback.avatarUpdateSuccess'),
         variant: 'primary',
       });
     } finally {

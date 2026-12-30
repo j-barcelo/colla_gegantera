@@ -25,9 +25,9 @@ import {
   type EventType,
   type TrustedColla,
   type UpdateEventPayload,
+  t,
 } from '@shared';
 import { computed, onUnmounted, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   isOpen: boolean;
@@ -52,7 +52,6 @@ const emit = defineEmits<{
   submit: [payload: CreateEventPayload | UpdateEventPayload];
 }>();
 
-const { t } = useI18n();
 useModalSystemBars(() => props.isOpen, 'create-event-modal', SYSTEM_BAR_THEMES.profileBars);
 const { showErrorToast } = useErrorToast(() => props.errorMessage);
 

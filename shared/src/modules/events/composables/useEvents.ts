@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { apiFetch } from '../../../core/utils/api';
-import { sharedCa } from '../../../locales/ca';
+import { t } from '../../i18n/instance';
 import type {
   AttendanceStatus,
   CreateEventPayload,
@@ -53,7 +53,7 @@ async function fetchEvents(filter: EventFilter = 'all', type?: EventType): Promi
     events.value = response.data;
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.eventsFetchError;
+    const message = err instanceof Error ? err.message : t('feedback.eventsFetchError');
     eventsError.value = message;
     throw err;
   } finally {
@@ -95,7 +95,7 @@ async function fetchCalendarYear(year: number, type?: EventType): Promise<EventI
 
     return calendarEvents.value;
   } catch (err: unknown) {
-    calendarError.value = err instanceof Error ? err.message : sharedCa.feedback.eventsFetchError;
+    calendarError.value = err instanceof Error ? err.message : t('feedback.eventsFetchError');
     throw err;
   } finally {
     isLoadingCalendar.value = false;
@@ -159,7 +159,7 @@ async function updateAttendance(eventId: number, payload: UpdateEventAttendanceP
       calendarEvents.value = replaceInList(calendarEvents.value, eventId, previousCalendarEvent);
     }
 
-    const message = err instanceof Error ? err.message : sharedCa.feedback.eventAttendanceUpdateError;
+    const message = err instanceof Error ? err.message : t('feedback.eventAttendanceUpdateError');
     eventsError.value = message;
     throw err;
   }
@@ -231,7 +231,7 @@ async function createEvent(payload: CreateEventPayload): Promise<EventItem> {
 
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.eventCreateError;
+    const message = err instanceof Error ? err.message : t('feedback.eventCreateError');
     eventsError.value = message;
     throw err;
   }
@@ -267,7 +267,7 @@ async function updateEvent(eventId: number, payload: UpdateEventPayload): Promis
 
     return response.data;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.eventUpdateError;
+    const message = err instanceof Error ? err.message : t('feedback.eventUpdateError');
     eventsError.value = message;
     throw err;
   }
@@ -282,7 +282,7 @@ async function deleteEvent(eventId: number): Promise<void> {
     events.value = events.value.filter((item) => item.id !== eventId);
     calendarEvents.value = calendarEvents.value.filter((item) => item.id !== eventId);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : sharedCa.feedback.eventDeleteError;
+    const message = err instanceof Error ? err.message : t('feedback.eventDeleteError');
     eventsError.value = message;
     throw err;
   }

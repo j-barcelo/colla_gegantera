@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '@shared/locales/ca';
+import { t } from '@shared/modules/i18n/instance';
 import type { AuthResponse, User } from '@/modules/auth/types/auth';
 import * as apiModule from '@shared/core/utils/api';
 import { syncAuthToken, syncCurrentUser, useAuth } from '@/modules/auth/composables/useAuth';
@@ -62,7 +62,7 @@ describe('useAuth composable', () => {
 
     await expect(login({ email: 'miquel@gegantsinca.com', password: 'bad' })).rejects.toBe('network failure');
 
-    expect(error.value).toBe(sharedCa.feedback.loginFallback);
+    expect(error.value).toBe(t('feedback.loginFallback'));
     expect(isLoading.value).toBe(false);
   });
 
@@ -114,7 +114,7 @@ describe('useAuth composable', () => {
       }),
     ).rejects.toBe('register failed');
 
-    expect(error.value).toBe(sharedCa.feedback.registerErrorFallback);
+    expect(error.value).toBe(t('feedback.registerErrorFallback'));
     expect(isLoading.value).toBe(false);
   });
 

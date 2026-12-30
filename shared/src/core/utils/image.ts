@@ -1,4 +1,4 @@
-import { sharedCa } from '../../locales/ca';
+import { t } from '../../modules/i18n/instance';
 
 export interface OptimizedImageResult {
   file: File;
@@ -27,7 +27,7 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(sharedCa.feedback.imageLoadError));
+    img.onerror = () => reject(new Error(t('feedback.imageLoadError')));
     img.src = src;
   });
 }
@@ -35,7 +35,7 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     if (typeof FileReader === 'undefined') {
-      reject(new Error(sharedCa.feedback.imageLoadError));
+      reject(new Error(t('feedback.imageLoadError')));
       return;
     }
 
@@ -44,10 +44,10 @@ function readFileAsDataUrl(file: File): Promise<string> {
       if (typeof reader.result === 'string') {
         resolve(reader.result);
       } else {
-        reject(new Error(sharedCa.feedback.imageLoadError));
+        reject(new Error(t('feedback.imageLoadError')));
       }
     };
-    reader.onerror = () => reject(new Error(sharedCa.feedback.imageLoadError));
+    reader.onerror = () => reject(new Error(t('feedback.imageLoadError')));
     reader.readAsDataURL(file);
   });
 }
@@ -103,7 +103,7 @@ async function canvasToWebpFile(
     canvas.toBlob((result) => resolve(result), 'image/webp', quality);
   });
 
-  if (!blob) throw new Error(sharedCa.feedback.imageWebpError);
+  if (!blob) throw new Error(t('feedback.imageWebpError'));
 
   const mimeType = blob.type || 'image/webp';
   const ext = mimeType === 'image/png' ? 'png' : 'webp';
@@ -136,7 +136,7 @@ export async function optimizeAvatarToWebp(
 
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      throw new Error(sharedCa.feedback.imageCanvasError);
+      throw new Error(t('feedback.imageCanvasError'));
     }
 
     ctx.drawImage(drawable.source, sx, sy, cropSide, cropSide, 0, 0, outputSide, outputSide);
@@ -162,7 +162,7 @@ async function renderDrawableProportionalToWebp(
   canvas.height = Math.max(1, Math.round(drawable.height * scale));
 
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error(sharedCa.feedback.imageCanvasError);
+  if (!ctx) throw new Error(t('feedback.imageCanvasError'));
 
   ctx.drawImage(drawable.source, 0, 0, canvas.width, canvas.height);
 

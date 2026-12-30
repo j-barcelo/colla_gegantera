@@ -15,6 +15,7 @@ export interface User {
   status?: 'pending' | 'active' | 'suspended';
   role?: UserRole;
   roles?: string[];
+  role_slugs?: string[];
   phone?: string | null;
   address?: string | null;
   avatar?: string | null;

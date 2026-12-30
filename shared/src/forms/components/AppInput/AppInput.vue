@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { t } from '../../../modules/i18n/instance';
 import { computed, ref } from 'vue';
 import { pathVisibility, pathVisibilityOff } from '../../../core/icons';
-import { sharedCa } from '../../../locales/ca';
 
 const AUTOCOMPLETE_MAP: Record<string, string> = {
   name: 'given-name',
@@ -188,7 +188,7 @@ defineExpose({
         class="c-input__toggle-pw"
         :class="{ 'c-input__toggle-pw--centered': isFloatingResting }"
         data-testid="toggle-password-visibility"
-        :aria-label="showPassword ? sharedCa.common.hidePassword : sharedCa.common.showPassword"
+        :aria-label="showPassword ? t('common.hidePassword') : t('common.showPassword')"
         @click="showPassword = !showPassword"
       >
         <svg class="c-input__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
-import { iconLocationOn, iconRemove, iconSchedule, type EventItineraryItem } from '@shared';
+import { iconLocationOn, iconRemove, iconSchedule, type EventItineraryItem, t } from '@shared';
 import { ref, toRaw, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   modelValue: EventItineraryItem[];
@@ -25,7 +24,6 @@ const emit = defineEmits<{
   'update:modelValue': [items: EventItineraryItem[]];
 }>();
 
-const { t } = useI18n();
 
 let nextRowKey = 0;
 const createRow = (item?: Partial<EventItineraryItem>): EditableItineraryRow => ({

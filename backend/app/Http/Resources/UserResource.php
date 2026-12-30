@@ -18,14 +18,23 @@ class UserResource extends JsonResource {
      */
     public function toArray(Request $request): array {
         $rolesList = [];
+        $roleSlugs = [];
+
         if ($this->exists && $this->relationLoaded('roles')) {
             $rolesList = $this->roles->pluck('name')->values()->all();
+            $roleSlugs = $this->roles->pluck('slug')->filter()->values()->all();
         } elseif ($this->exists) {
-            $rolesList = $this->roles()->pluck('name')->values()->all();
+            $roles = $this->roles()->get(['name', 'slug']);
+            $rolesList = $roles->pluck('name')->values()->all();
+            $roleSlugs = $roles->pluck('slug')->filter()->values()->all();
         }
 
         if (empty($rolesList)) {
             $rolesList = $this->isAdmin() ? [Role::ADMIN_NAME] : [Role::DEFAULT_MEMBER_ROLE];
+        }
+
+        if (empty($roleSlugs)) {
+            $roleSlugs = $this->isAdmin() ? [Role::ADMIN_SLUG] : [Role::DEFAULT_MEMBER_SLUG];
         }
 
         return [
@@ -38,6 +47,7 @@ class UserResource extends JsonResource {
             'is_pending' => $this->isPending(),
             'role' => $this->isAdmin() ? 'admin' : 'member',
             'roles' => $rolesList,
+            'role_slugs' => $roleSlugs,
             'phone' => $this->phone,
             'address' => $this->address,
             'avatar' => $this->avatar,

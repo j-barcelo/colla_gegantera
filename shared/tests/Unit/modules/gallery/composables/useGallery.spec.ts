@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedCa } from '../../../../../src/locales/ca';
+import { t } from '../../../../../src/modules/i18n/instance';
 import { useGallery } from '../../../../../src/modules/gallery/composables/useGallery';
 
 describe('useGallery', () => {
@@ -68,7 +68,7 @@ describe('useGallery', () => {
     expect(isLoading.value).toBe(false);
 
     await expect(fetchPhotos()).rejects.toBe('raw fetch failure');
-    expect(error.value).toBe(sharedCa.feedback.galleryFetchError);
+    expect(error.value).toBe(t('feedback.galleryFetchError'));
     expect(isLoading.value).toBe(false);
   });
 
@@ -211,7 +211,7 @@ describe('useGallery', () => {
     expect(isUploading.value).toBe(false);
 
     await expect(uploadPhoto(file)).rejects.toBe('raw upload failure');
-    expect(error.value).toBe(sharedCa.feedback.galleryUploadError);
+    expect(error.value).toBe(t('feedback.galleryUploadError'));
     expect(isUploading.value).toBe(false);
   });
 
@@ -298,7 +298,7 @@ describe('useGallery', () => {
     expect(isDeleting.value).toBe(false);
 
     await expect(deletePhoto(99)).rejects.toBe('raw delete failure');
-    expect(error.value).toBe(sharedCa.feedback.galleryDeleteError);
+    expect(error.value).toBe(t('feedback.galleryDeleteError'));
     expect(isDeleting.value).toBe(false);
   });
 });

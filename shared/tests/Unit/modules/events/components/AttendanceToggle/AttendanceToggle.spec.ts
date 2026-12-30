@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import { sharedCa } from '../../../../../../src/locales/ca';
+import { t } from '../../../../../../src/modules/i18n/instance';
 import AttendanceToggle from '../../../../../../src/modules/events/components/AttendanceToggle/AttendanceToggle.vue';
 
 describe('AttendanceToggle.vue', () => {
@@ -9,7 +9,7 @@ describe('AttendanceToggle.vue', () => {
 
     const pendingBtn = wrapper.find('[data-testid="attendance-toggle-btn"]');
     expect(pendingBtn.classes()).toContain('c-attendance-toggle__btn--pending');
-    expect(pendingBtn.attributes('aria-label')).toBe(sharedCa.events.pendingAriaLabel);
+    expect(pendingBtn.attributes('aria-label')).toBe(t('events.pendingAriaLabel'));
 
     await pendingBtn.trigger('click');
 

@@ -1,5 +1,6 @@
+import { apiFetch, getStoredToken, removeStoredToken, setStoredToken } from '@shared/core/utils/api';
+import { t } from '@shared/modules/i18n/instance';
 import { computed, ref } from 'vue';
-import { sharedCa } from '@shared/locales/ca';
 import type {
   AuthResponse,
   LoginCredentials,
@@ -9,7 +10,6 @@ import type {
   UpdateProfileData,
   User,
 } from '../types/auth';
-import { apiFetch, getStoredToken, removeStoredToken, setStoredToken } from '@shared/core/utils/api';
 
 const currentUser = ref<User | null>(null);
 const currentToken = ref<string | null>(getStoredToken());
@@ -47,7 +47,7 @@ async function withAuthLoading<T>(fallbackMessage: string, action: () => Promise
 }
 
 async function login(credentials: LoginCredentials): Promise<AuthResponse> {
-  return withAuthLoading(sharedCa.feedback.loginFallback, async () => {
+  return withAuthLoading(t('feedback.loginFallback'), async () => {
     const response = await apiFetch<AuthResponse>('/api/login', {
       method: 'POST',
       body: JSON.stringify(credentials),
@@ -59,7 +59,7 @@ async function login(credentials: LoginCredentials): Promise<AuthResponse> {
 }
 
 async function register(data: RegisterData): Promise<AuthResponse> {
-  return withAuthLoading(sharedCa.feedback.registerErrorFallback, async () => {
+  return withAuthLoading(t('feedback.registerErrorFallback'), async () => {
     const response = await apiFetch<AuthResponse>('/api/register', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -104,7 +104,7 @@ async function fetchUser(): Promise<User | null> {
 }
 
 async function updateProfile(data: UpdateProfileData): Promise<User> {
-  return withAuthLoading(sharedCa.feedback.profileUpdateErrorFallback, async () => {
+  return withAuthLoading(t('feedback.profileUpdateErrorFallback'), async () => {
     const response = await apiFetch<{ user: User }>('/api/user', {
       method: 'PUT',
       body: JSON.stringify(data),
@@ -116,7 +116,7 @@ async function updateProfile(data: UpdateProfileData): Promise<User> {
 }
 
 async function updatePassword(data: UpdatePasswordData): Promise<{ message: string }> {
-  return withAuthLoading(sharedCa.feedback.passwordUpdateErrorFallback, async () => {
+  return withAuthLoading(t('feedback.passwordUpdateErrorFallback'), async () => {
     return apiFetch<{ message: string }>('/api/user/password', {
       method: 'PUT',
       body: JSON.stringify(data),
@@ -125,7 +125,7 @@ async function updatePassword(data: UpdatePasswordData): Promise<{ message: stri
 }
 
 async function forgotPassword(email: string): Promise<{ message: string }> {
-  return withAuthLoading(sharedCa.feedback.passwordUpdateErrorFallback, async () => {
+  return withAuthLoading(t('feedback.passwordUpdateErrorFallback'), async () => {
     return apiFetch<{ message: string }>('/api/forgot-password', {
       method: 'POST',
       body: JSON.stringify({ email }),
@@ -134,7 +134,7 @@ async function forgotPassword(email: string): Promise<{ message: string }> {
 }
 
 async function resetPassword(data: ResetPasswordData): Promise<{ message: string }> {
-  return withAuthLoading(sharedCa.feedback.passwordUpdateErrorFallback, async () => {
+  return withAuthLoading(t('feedback.passwordUpdateErrorFallback'), async () => {
     return apiFetch<{ message: string }>('/api/reset-password', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -143,7 +143,7 @@ async function resetPassword(data: ResetPasswordData): Promise<{ message: string
 }
 
 async function updateAvatar(file: File): Promise<User> {
-  return withAuthLoading(sharedCa.feedback.avatarUpdateErrorFallback, async () => {
+  return withAuthLoading(t('feedback.avatarUpdateErrorFallback'), async () => {
     const formData = new FormData();
     formData.append('avatar', file);
 

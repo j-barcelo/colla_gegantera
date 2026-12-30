@@ -1,10 +1,9 @@
-import { i18n } from '@/core/i18n';
+import { t } from '@shared/modules/i18n/instance';
 import { pickSingleImage } from '@/core/services/imagePicker';
 import CreateEventModal from '@/modules/events/components/CreateEventModal/CreateEventModal.vue';
 import {
   optimizePosterToWebp,
   useNotification,
-  VALIDATION_MESSAGES,
   type EventItem,
   type EventType,
   type TrustedColla,
@@ -68,18 +67,18 @@ describe('CreateEventModal.vue', () => {
   it('adapts form fields and title directly from initialType prop', async () => {
     const assaigWrapper = mountModal({ initialType: 'assaig' });
 
-    expect(assaigWrapper.text()).toContain(i18n.global.t('events.createModal.types.assaig.modalTitle'));
+    expect(assaigWrapper.text()).toContain(t('events.createModal.types.assaig.modalTitle'));
     expect(assaigWrapper.find('#create-event-title').exists()).toBe(true);
     expect(assaigWrapper.find('#create-event-deadline').exists()).toBe(false);
     expect(assaigWrapper.find('[data-testid="upload-poster-btn"]').exists()).toBe(false);
     expect(assaigWrapper.find('[data-testid="add-itinerary-btn"]').exists()).toBe(false);
 
     const reunioWrapper = mountModal({ initialType: 'reunio' });
-    expect(reunioWrapper.text()).toContain(i18n.global.t('events.createModal.types.reunio.modalTitle'));
+    expect(reunioWrapper.text()).toContain(t('events.createModal.types.reunio.modalTitle'));
 
     const trobadaWrapper = mountModal({ initialType: 'trobada' });
 
-    expect(trobadaWrapper.text()).toContain(i18n.global.t('events.createModal.types.trobada.modalTitle'));
+    expect(trobadaWrapper.text()).toContain(t('events.createModal.types.trobada.modalTitle'));
     expect(trobadaWrapper.find('#create-event-deadline').exists()).toBe(true);
     expect(trobadaWrapper.find('[data-testid="upload-poster-btn"]').exists()).toBe(true);
     expect(trobadaWrapper.find('[data-testid="add-itinerary-btn"]').exists()).toBe(true);
@@ -94,7 +93,7 @@ describe('CreateEventModal.vue', () => {
     await wrapper.find('form').trigger('submit');
     expect(useNotification().notifications.value).toContainEqual(
       expect.objectContaining({
-        message: i18n.global.t('events.createModal.requiredFieldsError'),
+        message: t('events.createModal.requiredFieldsError'),
         variant: 'danger',
       }),
     );
@@ -169,8 +168,8 @@ describe('CreateEventModal.vue', () => {
 
     const wrapper = mountModal({ event: existingEvent });
 
-    expect(wrapper.text()).toContain(i18n.global.t('events.createModal.types.trobada.editModalTitle'));
-    expect(wrapper.find('[data-testid="create-event-submit-btn"]').text()).toContain(i18n.global.t('common.save'));
+    expect(wrapper.text()).toContain(t('events.createModal.types.trobada.editModalTitle'));
+    expect(wrapper.find('[data-testid="create-event-submit-btn"]').text()).toContain(t('common.save'));
     expect((wrapper.find('#create-event-title').element as HTMLInputElement).value).toBe('24ª Trobada existent');
     expect((wrapper.find('#create-event-location').element as HTMLInputElement).value).toBe('Inca');
 
@@ -220,7 +219,7 @@ describe('CreateEventModal.vue', () => {
 
     expect(useNotification().notifications.value).toContainEqual(
       expect.objectContaining({
-        message: i18n.global.t('events.createModal.requiredFieldsError'),
+        message: t('events.createModal.requiredFieldsError'),
         variant: 'danger',
       }),
     );
@@ -237,7 +236,7 @@ describe('CreateEventModal.vue', () => {
     expect(optimizePosterToWebp).not.toHaveBeenCalled();
     expect(useNotification().notifications.value).toContainEqual(
       expect.objectContaining({
-        message: VALIDATION_MESSAGES.posterMaxSize,
+        message: t('validation.posterMaxSize'),
         variant: 'danger',
       }),
     );

@@ -2,9 +2,11 @@ import { Preferences } from '@capacitor/preferences';
 import {
   getApiBaseUrl,
   getCachedBranding,
+  getStoredLocaleState,
   getStoredToken,
   setCachedBranding,
   setStoredApiBaseUrl,
+  setStoredLocaleState,
   setStoredToken,
 } from '@shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,6 +39,19 @@ describe('storage.ts service', () => {
           }),
         };
       }
+      if (key === 'colla_i18n') {
+        return {
+          value: JSON.stringify({
+            userLocale: 'es',
+            cached: {
+              code: 'es',
+              name: 'Español',
+              version: 'v12345678901',
+              messages: { common: { save: 'Guardar' } },
+            },
+          }),
+        };
+      }
       return { value: null };
     });
 
@@ -44,6 +59,15 @@ describe('storage.ts service', () => {
 
     expect(getStoredToken()).toBe('saved-token');
     expect(getApiBaseUrl()).toBe('https://saved-api.cat');
+    expect(getStoredLocaleState()).toEqual({
+      userLocale: 'es',
+      cached: {
+        code: 'es',
+        name: 'Español',
+        version: 'v12345678901',
+        messages: { common: { save: 'Guardar' } },
+      },
+    });
     expect(getCachedBranding()).toEqual({
       colla_name: 'Gegants Offline',
       primary_color: '#15803d',
@@ -104,6 +128,21 @@ describe('storage.ts service', () => {
     setCachedBranding(null);
     expect(Preferences.remove).toHaveBeenCalledWith({
       key: 'colla_branding',
+    });
+  });
+
+  it('syncs locale state changes back to preferences and removes when cleared', async () => {
+    await initAppStorage();
+
+    setStoredLocaleState({ userLocale: 'en', cached: null });
+    expect(Preferences.set).toHaveBeenCalledWith({
+      key: 'colla_i18n',
+      value: JSON.stringify({ userLocale: 'en', cached: null }),
+    });
+
+    setStoredLocaleState({ userLocale: null, cached: null });
+    expect(Preferences.remove).toHaveBeenCalledWith({
+      key: 'colla_i18n',
     });
   });
 });

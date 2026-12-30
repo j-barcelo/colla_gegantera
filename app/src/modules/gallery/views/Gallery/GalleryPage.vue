@@ -17,6 +17,8 @@ import {
   useNotification,
   validators,
   type GalleryPhoto,
+  locale,
+  t,
 } from '@shared';
 import 'swiper/css';
 import 'swiper/css/zoom';
@@ -24,7 +26,6 @@ import { Keyboard, Zoom } from 'swiper/modules';
 import type { Swiper as SwiperInstance } from 'swiper/types';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 interface GalleryDisplayPhoto {
   id: number;
@@ -52,7 +53,6 @@ interface MonthGroup {
   days: DayGroup[];
 }
 
-const { t } = useI18n();
 const { notify } = useNotification();
 const { user, isAdmin } = useAuth();
 const { photos, availableYears, isLoading, isUploading, fetchPhotos, uploadPhoto, deletePhoto } = useGallery();
@@ -74,16 +74,20 @@ const filterOptions = computed(() => [
   { id: 'all', label: t('gallery.filters.all') },
 ]);
 
-const monthFormatter = new Intl.DateTimeFormat('ca-ES', { month: 'long' });
-const dayFormatter = new Intl.DateTimeFormat('ca-ES', { weekday: 'short', day: 'numeric', month: 'short' });
-const fullDayFormatter = new Intl.DateTimeFormat('ca-ES', { weekday: 'short', day: 'numeric', month: 'long' });
+const monthFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'long' }));
+const dayFormatter = computed(
+  () => new Intl.DateTimeFormat(locale.value, { weekday: 'short', day: 'numeric', month: 'short' }),
+);
+const fullDayFormatter = computed(
+  () => new Intl.DateTimeFormat(locale.value, { weekday: 'short', day: 'numeric', month: 'long' }),
+);
 
 function capitalizeFirst(value: string): string {
   return value ? value.charAt(0).toUpperCase() + value.slice(1) : '';
 }
 
 function formatDayLabel(date: Date): string {
-  return dayFormatter.format(date).replace(/^([^,]+),\s*/, '$1 ');
+  return dayFormatter.value.format(date).replace(/^([^,]+),\s*/, '$1 ');
 }
 
 function capitalizeMonthPart(value: string): string {
@@ -96,7 +100,7 @@ function capitalizeMonthPart(value: string): string {
 }
 
 function formatFullDateLabel(date: Date, year: number): string {
-  const parts = fullDayFormatter.formatToParts(date);
+  const parts = fullDayFormatter.value.formatToParts(date);
   const weekday = parts.find((part) => part.type === 'weekday')?.value.replace(/,$/, '') ?? '';
   const day = parts.find((part) => part.type === 'day')?.value ?? '';
   const monthPart = parts.find((part) => part.type === 'month')?.value ?? '';
@@ -124,7 +128,7 @@ function buildPhotoDateFields(takenAt: string, fallbackYear: number) {
 
   return {
     year,
-    monthLabel: capitalizeFirst(monthFormatter.format(date)),
+    monthLabel: capitalizeFirst(monthFormatter.value.format(date)),
     dayLabel: formatDayLabel(date),
     fullDateLabel: formatFullDateLabel(date, year),
     monthKey: `${year}-${monthIndex}`,

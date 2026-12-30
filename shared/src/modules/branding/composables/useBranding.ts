@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
-import { sharedCa } from '../../../locales/ca';
-import type { BrandingConfig, UpdateBrandingPayload } from '../types/branding';
 import { apiFetch } from '../../../core/utils/api';
+import { t } from '../../i18n/instance';
+import type { BrandingConfig, UpdateBrandingPayload } from '../types/branding';
 import {
   applyBrandingTheme,
   DEFAULT_BRANDING,
@@ -74,7 +74,7 @@ async function updateBranding(payload: UpdateBrandingPayload): Promise<BrandingC
 
     return setBranding(response.data);
   } catch (err: unknown) {
-    brandingError.value = err instanceof Error ? err.message : sharedCa.feedback.brandingUpdateError;
+    brandingError.value = err instanceof Error ? err.message : t('feedback.brandingUpdateError');
     throw err;
   } finally {
     isLoadingBranding.value = false;

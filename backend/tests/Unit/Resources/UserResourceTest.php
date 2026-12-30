@@ -25,7 +25,7 @@ class UserResourceTest extends TestCase {
         $data = (new UserResource($user))->toArray(Request::create('/'));
 
         $this->assertSame(['id', 'name', 'surname', 'username', 'email',
-            'status', 'is_pending', 'role', 'roles', 'phone', 'address', 'avatar', 'created_at', 'updated_at',
+            'status', 'is_pending', 'role', 'roles', 'role_slugs', 'phone', 'address', 'avatar', 'created_at', 'updated_at',
         ], array_keys($data));
         $this->assertSame(7, $data['id']);
         $this->assertSame('Miquel', $data['name']);
@@ -33,6 +33,7 @@ class UserResourceTest extends TestCase {
         $this->assertSame('mpons', $data['username']);
         $this->assertSame('miquel@geganters.cat', $data['email']);
         $this->assertSame('member', $data['role']);
+        $this->assertSame(['portadors'], $data['role_slugs']);
         $this->assertSame('600123456', $data['phone']);
         $this->assertSame('Carrer Major 1', $data['address']);
         $this->assertSame('avatars/miquel.jpg', $data['avatar']);

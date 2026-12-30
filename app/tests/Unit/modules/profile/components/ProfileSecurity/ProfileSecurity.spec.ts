@@ -27,4 +27,23 @@ describe('ProfileSecurity.vue', () => {
     await button.trigger('click');
     expect(wrapper.emitted('changePassword')).toBeTruthy();
   });
+
+  it('renders preferences language select below password button and emits changeLocale', async () => {
+    const wrapper = mountProfileSecurity({
+      showLanguage: true,
+      selectedLocale: 'default',
+      localeOptions: [
+        { value: 'default', label: 'Per defecte', note: 'Català' },
+        { value: 'ca', label: 'Català' },
+        { value: 'es', label: 'Español' },
+      ],
+    });
+
+    const select = wrapper.findComponent({ name: 'SettingsSelectRow' });
+    expect(select.exists()).toBe(true);
+    expect(select.props('modelValue')).toBe('default');
+
+    select.vm.$emit('update:modelValue', 'es');
+    expect(wrapper.emitted('changeLocale')).toEqual([['es']]);
+  });
 });

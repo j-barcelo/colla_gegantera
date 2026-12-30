@@ -34,11 +34,10 @@ import {
   type EventType,
   type EventTypeFilter,
   type UpdateEventPayload,
+  t,
 } from '@shared';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 
-const { t } = useI18n();
 const ionRouter = useIonRouter();
 const { isAdmin } = useAuth();
 const {

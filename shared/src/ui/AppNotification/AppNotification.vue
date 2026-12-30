@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { t } from '../../modules/i18n/instance';
 import { onMounted, onUnmounted, ref } from 'vue';
 import type { NotificationVariant } from '../../core/composables/useNotification';
 import { pathClose } from '../../core/icons';
-import { sharedCa } from '../../locales/ca';
 
 interface Props {
   id?: string;
@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<Props>(), {
   duration: 4000,
   variant: 'dark',
   dismissible: true,
-  closeLabel: sharedCa.common.closeNotification,
+  closeLabel: '',
 });
 
 const emit = defineEmits<{
@@ -70,7 +70,7 @@ onUnmounted(() => {
         v-if="dismissible"
         type="button"
         class="c-notification__close"
-        :aria-label="closeLabel"
+        :aria-label="closeLabel || t('common.closeNotification')"
         @click="handleClose"
       >
         <svg class="c-notification__close-icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">

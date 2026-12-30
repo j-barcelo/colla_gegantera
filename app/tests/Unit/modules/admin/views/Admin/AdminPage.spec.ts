@@ -1,7 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
-import { i18n } from '@/core/i18n';
 import AdminPage from '@/modules/admin/views/Admin/AdminPage.vue';
 
 const navigateMock = vi.fn();
@@ -29,6 +28,8 @@ const updateBrandingMock = vi.fn().mockResolvedValue({
   primary_color: '#1d4ed8',
   logo_url: null,
 });
+const updateDefaultLocaleMock = vi.fn().mockResolvedValue('es');
+const defaultLocaleMock = ref('ca');
 const notifyMock = vi.fn();
 
 vi.mock('@shared', async () => {
@@ -39,6 +40,15 @@ vi.mock('@shared', async () => {
       branding: brandingMock,
       isLoading: ref(false),
       updateBranding: updateBrandingMock,
+    }),
+    useLocales: () => ({
+      availableLocales: ref([
+        { code: 'ca', name: 'Català', version: 'v1' },
+        { code: 'es', name: 'Español', version: 'v1' },
+      ]),
+      defaultLocale: defaultLocaleMock,
+      isLoading: ref(false),
+      updateDefaultLocale: updateDefaultLocaleMock,
     }),
     useNotification: () => ({
       notify: notifyMock,
@@ -59,7 +69,6 @@ describe('AdminPage.vue', () => {
   const mountAdminPage = () =>
     mount(AdminPage, {
       global: {
-        plugins: [i18n],
         stubs: {
           'ion-page': { template: '<div><slot /></div>' },
           'ion-content': { template: '<main><slot /></main>' },
@@ -110,6 +119,19 @@ describe('AdminPage.vue', () => {
       primary_color: '#1d4ed8',
       remove_logo: false,
     });
+    expect(notifyMock).toHaveBeenCalled();
+  });
+
+  it('updates colla default locale from inline select', async () => {
+    const wrapper = mountAdminPage();
+
+    const select = wrapper.findComponent({ name: 'SettingsSelectRow' });
+    expect(select.exists()).toBe(true);
+
+    select.vm.$emit('update:modelValue', 'es');
+    await flushPromises();
+
+    expect(updateDefaultLocaleMock).toHaveBeenCalledWith('es');
     expect(notifyMock).toHaveBeenCalled();
   });
 });

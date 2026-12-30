@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import type { EventItem } from '@shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
-import { i18n } from '@/core/i18n';
+import { t } from '@shared/modules/i18n/instance';
 import AttendanceConfirmModal from '@/modules/events/components/AttendanceConfirmModal/AttendanceConfirmModal.vue';
 
 const userMock = ref({
@@ -100,7 +100,7 @@ describe('AttendanceConfirmModal.vue', () => {
 
     const inputs = wrapper.findAll('[data-testid="companion-name-input"]');
     expect(inputs).toHaveLength(2);
-    expect(inputs[0].attributes('placeholder')).toBe(i18n.global.t('events.confirmModal.companionPlaceholder'));
+    expect(inputs[0].attributes('placeholder')).toBe(t('events.confirmModal.companionPlaceholder'));
 
     await inputs[0].setValue('Llorenç Gomila Serra');
     await inputs[1].setValue('Sebastia Ramirez Solivelles');
@@ -140,7 +140,7 @@ describe('AttendanceConfirmModal.vue', () => {
 
     const wrapper = mountModal({ step: 'success', event: buildEvent({ attendees, attendees_count: 15 }) });
 
-    expect(wrapper.text()).toContain(i18n.global.t('events.confirmModal.successTitle'));
+    expect(wrapper.text()).toContain(t('events.confirmModal.successTitle'));
     expect(wrapper.find('[data-testid="confirm-success-count"] strong').text()).toBe('15');
     expect(wrapper.findAll('.c-attendance-confirm-modal__attendee')).toHaveLength(6);
     expect(wrapper.find('.c-attendance-confirm-modal__attendees').classes()).not.toContain(

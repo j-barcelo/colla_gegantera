@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { IonIcon, IonSpinner } from '@ionic/vue';
-import { iconCheck } from '@shared';
-import { useI18n } from 'vue-i18n';
+import { iconCheck, t } from '@shared';
 
 interface Props {
   submitLabel: string;
@@ -29,7 +28,6 @@ const emit = defineEmits<{
   submit: [];
 }>();
 
-const { t } = useI18n();
 
 const handleSubmitClick = (): void => {
   if (props.submitType === 'button') emit('submit');
