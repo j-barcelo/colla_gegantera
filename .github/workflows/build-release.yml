@@ -52,7 +52,6 @@ jobs:
           cp -r backend dist/amp/backend
           mkdir -p dist/amp/web
           cp -r web/views dist/amp/web/views
-          cp -r web/lang dist/amp/web/lang
           cp -r web/src dist/amp/web/src
           cp web/routes.php dist/amp/web/routes.php
           cp -r public dist/amp/public
