@@ -1,0 +1,104 @@
+@use '@shared/styles/tools' as *;
+
+.c-profile-roles {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: to-rem(160);
+  padding-block: to-rem(34) to-rem(56);
+  padding-inline: to-rem(20);
+  color: var(--cl-light);
+  background-color: var(--cl-primary);
+
+  &--responsive-light {
+    @include breakpoint('lg') {
+      color: var(--cl-dark);
+      background-color: var(--cl-light);
+    }
+  }
+
+  &__header {
+    display: flex;
+    gap: to-rem(12);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: to-rem(20);
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+
+    @include font('text-lg');
+  }
+
+  &--responsive-light &__title {
+    @include breakpoint('lg') {
+      @include font('text-md');
+
+      color: var(--cl-dark);
+    }
+  }
+
+  &__edit-btn {
+    @include reset-button;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(36);
+    height: to-rem(36);
+    padding: 0;
+    color: var(--cl-light);
+    border-radius: to-rem(6);
+    transition: background-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      background-color: color-mix(in srgb, var(--cl-dark) 15%, transparent);
+    }
+  }
+
+  &__edit-icon {
+    width: to-rem(20);
+    height: to-rem(20);
+    fill: currentcolor;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: to-rem(16) to-rem(12);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__item {
+    margin: 0;
+    font-weight: var(--fw-regular);
+    color: var(--cl-light);
+
+    @include font('text-sm');
+  }
+
+  &--responsive-light &__item {
+    @include breakpoint('lg') {
+      color: var(--cl-dark);
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    font-style: italic;
+    color: color-mix(in srgb, var(--cl-light) 80%, transparent);
+
+    @include font('text-sm');
+  }
+
+  &--responsive-light &__empty {
+    @include breakpoint('lg') {
+      color: var(--cl-text-muted);
+    }
+  }
+}

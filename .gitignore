@@ -64,8 +64,8 @@ app/coverage/
 coverage/
 
 # Proves Cypress (captures i vídeos)
-app/cypress/videos/
-app/cypress/screenshots/
+app/tests/E2E/videos/
+app/tests/E2E/screenshots/
 
 # Capacitor (Compilacions i projectes nadius iOS; app/android/ es versiona amb el seu propi .gitignore)
 app/ios/

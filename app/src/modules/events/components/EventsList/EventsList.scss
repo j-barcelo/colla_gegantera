@@ -1,0 +1,33 @@
+@use '@shared/styles/tools' as *;
+
+.c-events-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0 0 to-rem(96);
+  color: var(--cl-light);
+  background-color: var(--cl-primary);
+
+  @include breakpoint('lg') {
+    container-name: events-list;
+    container-type: inline-size;
+  }
+
+  &__status {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(16);
+    align-items: center;
+    padding-block: to-rem(32);
+    margin: 0;
+
+    @include font('text-sm');
+
+    color: var(--cl-light);
+    text-align: center;
+  }
+
+  &__message {
+    margin: 0;
+  }
+}

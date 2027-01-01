@@ -1,0 +1,33 @@
+:root {
+  --ion-font-family: var(--ff-base);
+  --ion-color-primary: var(--cl-primary);
+}
+
+html,
+body,
+ion-app,
+ion-content {
+  font-family: var(--ion-font-family);
+}
+
+ion-alert button.alert-button {
+  font-weight: var(--fw-regular);
+}
+
+ion-alert button.alert-button.alert-button-role-cancel {
+  color: var(--cl-text-muted);
+}
+
+@media (pointer: fine) {
+  ion-content::part(scroll) {
+    scrollbar-color: var(--cl-scrollbar-thumb) var(--cl-scrollbar-track);
+    scrollbar-width: auto;
+  }
+
+  :where(ion-modal:not(.c-attendance-confirm-modal) ion-content) {
+    --cl-scrollbar-thumb: color-mix(in srgb, var(--cl-light) 72%, transparent);
+    --cl-scrollbar-thumb-hover: color-mix(in srgb, var(--cl-light) 92%, transparent);
+    --cl-scrollbar-thumb-active: var(--cl-light);
+    --cl-scrollbar-track: color-mix(in srgb, var(--cl-dark) 22%, transparent);
+  }
+}

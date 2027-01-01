@@ -1,0 +1,78 @@
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-event-poster-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+
+  &--has-preview {
+    gap: to-rem(12);
+    margin-block-end: to-rem(24);
+  }
+
+  &__frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% + #{to-rem(40)});
+    max-width: none;
+    margin-inline: to-rem(-20);
+    overflow: hidden;
+    background-color: var(--cl-dark);
+
+    @include breakpoint('md') {
+      width: calc(100% + #{to-rem(80)});
+      margin-inline: to-rem(-40);
+    }
+
+    @include breakpoint('lg') {
+      width: auto;
+      margin-inline: calc(50% - 50cqi);
+    }
+  }
+
+  &__backdrop {
+    @include poster-backdrop;
+  }
+
+  &__img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: to-rem(380);
+    object-fit: contain;
+    border: none;
+    border-radius: 0;
+
+    @include breakpoint('md') {
+      max-height: to-rem(520);
+    }
+
+    @include breakpoint('lg') {
+      max-width: to-rem(820);
+      max-height: to-rem(640);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: to-rem(10);
+  }
+
+  &__action-icon {
+    flex-shrink: 0;
+    width: to-rem(20);
+    height: to-rem(20);
+  }
+
+  &__upload-btn {
+    @include tall-outline-button;
+  }
+}

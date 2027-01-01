@@ -1,0 +1,31 @@
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-event-detail-modal {
+  @include responsive-dialog;
+  @include modal-overflow-actions;
+
+  --background: var(--cl-primary);
+
+  &__topbar {
+    @include modal-topbar(var(--cl-dark), relative);
+
+    z-index: 10;
+    gap: to-rem(8);
+    padding-block: to-rem(12);
+
+    @include breakpoint('lg') {
+      padding-block: to-rem(16);
+    }
+  }
+
+  &__close-btn {
+    @include modal-close-button(var(--cl-light));
+  }
+
+  &__content {
+    @include scrollbar-dark(var(--cl-dark));
+
+    --background: var(--cl-primary);
+  }
+}

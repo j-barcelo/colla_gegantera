@@ -11,10 +11,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id',
+    'trusted_colla_id',
+    'external_uid',
     'title',
     'description',
     'image',
@@ -49,6 +52,25 @@ class Event extends Model {
      */
     public function creator(): BelongsTo {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Trusted colla that originally sent this shared event.
+     *
+     * @return BelongsTo<TrustedColla, $this>
+     */
+    public function trustedColla(): BelongsTo {
+        return $this->belongsTo(TrustedColla::class, 'trusted_colla_id');
+    }
+
+    /**
+     * Trusted collas with which this local event was shared.
+     *
+     * @return BelongsToMany<TrustedColla, $this>
+     */
+    public function sharedCollas(): BelongsToMany {
+        return $this->belongsToMany(TrustedColla::class, 'event_trusted_colla')
+            ->withTimestamps();
     }
 
     /**

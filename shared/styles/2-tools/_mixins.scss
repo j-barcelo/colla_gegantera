@@ -57,33 +57,125 @@
 }
 
 /* ══════════════════════════════════════
-    Grid & Layout
+    Dropdowns
    ══════════════════════════════════════ */
-@mixin container {
-  width: 100%;
-  max-width: var.$container-lg-width;
-  padding-inline: to-rem(20);
-  margin-inline: auto;
+@mixin dropdown-menu($bordered: false) {
+  position: absolute;
+  inset-block-start: 100%;
+  z-index: 20;
+  overflow: hidden;
+  list-style: none;
+  background-color: var(--cl-light);
 
-  @include breakpoint('lg') {
-    padding-inline: to-rem(60);
+  @if $bordered {
+    border: to-rem(1) solid var(--cl-border-light);
+    border-radius: var.$border-radius-xs;
   }
 
-  @include breakpoint('xxl') {
-    padding-inline: to-rem(150);
+  box-shadow: 0 to-rem(10) to-rem(20) color-mix(in srgb, var(--cl-dark) 10%, transparent);
+}
+
+@mixin dropdown-option {
+  display: block;
+  width: 100%;
+  padding-block: to-rem(12);
+
+  @include font('text-sm');
+
+  font-weight: var(--fw-regular);
+  color: var(--cl-dark);
+  text-align: start;
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+
+  &:hover {
+    background-color: var(--cl-surface-muted);
   }
 }
 
-@mixin grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  column-gap: to-rem(40);
+@mixin dropdown-icon-option {
+  @include dropdown-option;
 
+  display: flex;
+  gap: to-rem(10);
+  align-items: center;
+  padding-inline: to-rem(16);
+  transition: background-color 0.15s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* ══════════════════════════════════════
+    Interactive Primitives
+   ══════════════════════════════════════ */
+@mixin reset-button {
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+}
+
+@mixin focus-ring($offset: to-rem(-2)) {
+  &:focus-visible {
+    outline: to-rem(2) solid var(--cl-dark);
+    outline-offset: $offset;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: to-rem(1);
+  height: to-rem(1);
+  padding: 0;
+  margin: to-rem(-1);
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════
+    Shared Responsive Rails & Media
+   ══════════════════════════════════════ */
+@mixin band-rail($width: to-rem(820)) {
   @include breakpoint('md') {
-    grid-template-columns: repeat(4, 1fr);
+    padding-inline: to-rem(40);
   }
 
-  @include breakpoint('xl') {
-    grid-template-columns: repeat(8, 1fr);
+  @include breakpoint('lg') {
+    padding-inline: calc((100% - #{$width}) / 2);
+  }
+}
+
+@mixin poster-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  object-fit: cover;
+  filter: blur(to-rem(20)) brightness(0.65);
+  transform: scale(1.12);
+}
+
+@mixin scrollbar-dark($track: null) {
+  --cl-scrollbar-thumb: color-mix(in srgb, var(--cl-light) 72%, transparent);
+  --cl-scrollbar-thumb-hover: color-mix(in srgb, var(--cl-light) 92%, transparent);
+  --cl-scrollbar-thumb-active: var(--cl-light);
+
+  @if $track {
+    --cl-scrollbar-track: #{$track};
+  } @else {
+    --cl-scrollbar-track: color-mix(in srgb, var(--cl-dark) 22%, transparent);
   }
 }

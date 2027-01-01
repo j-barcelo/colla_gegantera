@@ -1,0 +1,88 @@
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-user-detail-modal {
+  @include responsive-dialog;
+
+  --background: var(--cl-dark);
+
+  &__content {
+    --background: var(--cl-dark);
+  }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  &__header {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: to-rem(180);
+    padding-block: to-rem(52) to-rem(36);
+    padding-inline: to-rem(20);
+    color: var(--cl-light);
+    background-color: var(--cl-primary);
+
+    @include band-rail(to-rem(760));
+  }
+
+  &__header-text {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(12);
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+
+    @include font('text-lg');
+  }
+
+  &__handle {
+    margin: 0;
+    font-weight: var(--fw-regular);
+    color: var(--cl-light);
+
+    @include font('text-sm');
+  }
+
+  &__avatar-wrapper {
+    position: absolute;
+    inset-block-end: to-rem(-66);
+    inset-inline-end: to-rem(30);
+    z-index: 2;
+
+    @include breakpoint('lg') {
+      inset-inline-end: calc((100% - #{to-rem(760)}) / 2);
+    }
+  }
+
+  &__security-section {
+    flex: 1;
+    width: 100%;
+    padding-block: to-rem(40) to-rem(48);
+    padding-inline: to-rem(20);
+    background-color: var(--cl-dark);
+
+    @include band-rail(to-rem(760));
+  }
+
+  &__details,
+  &__roles {
+    @include band-rail(to-rem(760));
+  }
+
+  &__action-btn {
+    min-width: to-rem(260);
+  }
+
+  &__close-btn {
+    @include modal-close-button(var(--cl-light));
+    @include modal-close-corner;
+  }
+}

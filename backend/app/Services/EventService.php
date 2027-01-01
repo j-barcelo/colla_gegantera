@@ -9,6 +9,7 @@ use App\Models\EventAttendance;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\PublicStorage;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -24,12 +25,21 @@ class EventService {
     public function listForUser(User $user, array $filters = []): Collection {
         $filter = (string) ($filters['filter'] ?? 'all');
         $includePast = filter_var($filters['include_past'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $hasRange = !empty($filters['from']) || !empty($filters['to']);
 
         $query = Event::query()->with($this->userRelations($user))
             ->withCount($this->attendanceCountConstraints())
             ->withSum($this->confirmedCompanionsSumConstraint(), 'companions_count');
 
-        if (!$includePast) {
+        if ($hasRange) {
+            if (!empty($filters['from'])) {
+                $query->where('start_date', '>=', Carbon::parse((string) $filters['from'])->startOfDay());
+            }
+            if (!empty($filters['to'])) {
+                $query->where('start_date', '<=', Carbon::parse((string) $filters['to'])->endOfDay());
+            }
+            $query->orderBy('start_date');
+        } elseif (!$includePast) {
             $query->upcoming();
         } else {
             $query->orderBy('start_date');
@@ -138,6 +148,11 @@ class EventService {
      * @throws ValidationException
      */
     public function updateAttendance(Event $event, User $user, array $data): Event {
+        $referenceDate = $event->end_date ?? $event->start_date;
+        if ($referenceDate && now()->isAfter($referenceDate)) {
+            throw ValidationException::withMessages(['status' => [__('events.event_already_passed')]]);
+        }
+
         if ($event->attendance_deadline && now()->isAfter($event->attendance_deadline)) {
             throw ValidationException::withMessages(['status' => [__('events.attendance_deadline_passed')]]);
         }
@@ -171,7 +186,11 @@ class EventService {
      * @return array<int|string, mixed>
      */
     private function userRelations(User $user): array {
-        return ['attendances' => fn ($query) => $query->where('user_id', $user->id)];
+        return [
+            'attendances' => fn ($query) => $query->where('user_id', $user->id),
+            'trustedColla:id,name,api_url,logo_url',
+            'sharedCollas:id,name',
+        ];
     }
 
     /**

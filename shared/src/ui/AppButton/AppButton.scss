@@ -1,0 +1,74 @@
+@use '../../../styles/2-tools/functions' as *;
+@use '../../../styles/2-tools/mixins' as *;
+
+.c-btn {
+  display: inline-flex;
+  gap: to-rem(10);
+  align-items: center;
+  justify-content: center;
+  min-height: to-rem(40);
+  padding-block: to-rem(8);
+  padding-inline: to-rem(24);
+  font-family: inherit;
+
+  @include font('text-sm');
+
+  font-weight: var(--fw-semibold);
+  color: var(--cl-light);
+  text-decoration: none;
+  cursor: pointer;
+  background-color: transparent;
+  border: to-rem(1.5) solid transparent;
+  border-radius: to-rem(6);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.1s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &:active {
+    transform: scale(0.98);
+
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
+  }
+
+  &--uppercase {
+    text-transform: uppercase;
+  }
+
+  &--outline-light {
+    color: var(--cl-light);
+    border-color: var(--cl-light);
+
+    &:hover {
+      color: var(--cl-primary);
+      background-color: var(--cl-light);
+    }
+  }
+
+  &--outline-primary {
+    color: var(--cl-primary);
+    border-color: var(--cl-primary);
+
+    &:hover {
+      color: var(--cl-light);
+      background-color: var(--cl-primary);
+    }
+  }
+
+  &--outline-dark {
+    color: var(--cl-dark);
+    border-color: var(--cl-dark);
+
+    &:hover {
+      color: var(--cl-light);
+      background-color: var(--cl-dark);
+    }
+  }
+}

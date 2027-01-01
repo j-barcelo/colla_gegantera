@@ -1,5 +1,4 @@
 html {
-  box-sizing: border-box;
   scroll-behavior: smooth;
 
   @media (prefers-reduced-motion: reduce) {
@@ -10,7 +9,7 @@ html {
 *,
 *::before,
 *::after {
-  box-sizing: inherit;
+  box-sizing: border-box;
 }
 
 * {

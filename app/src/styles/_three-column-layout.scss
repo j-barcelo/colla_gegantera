@@ -1,0 +1,89 @@
+@use '@shared/styles/tools' as *;
+
+@mixin three-column-grid {
+  @include breakpoint('lg') {
+    display: grid;
+    grid-template-columns: to-rem(204) minmax(0, 1fr);
+    column-gap: to-rem(24);
+  }
+
+  @include breakpoint('xl') {
+    grid-template-columns: to-rem(236) minmax(0, 1fr) to-rem(296);
+    column-gap: to-rem(32);
+  }
+
+  @include breakpoint('xxl') {
+    grid-template-columns: to-rem(248) minmax(0, 1fr) to-rem(304);
+    column-gap: to-rem(36);
+  }
+}
+
+@mixin desktop-subnav($variant: 'light') {
+  &__subnav {
+    display: none;
+    flex-direction: column;
+    gap: to-rem(4);
+    min-width: 0;
+
+    @include breakpoint('lg') {
+      display: flex;
+      grid-column: 1;
+      padding: to-rem(28) 0 to-rem(32) to-rem(28);
+    }
+  }
+
+  & &__panel--hidden-desktop {
+    @include breakpoint('lg') {
+      display: none;
+    }
+  }
+
+  &__subnav-item {
+    @include reset-button;
+    @include focus-ring;
+    @include font('base');
+
+    width: 100%;
+    padding: to-rem(10) to-rem(14);
+    font-weight: var(--fw-regular);
+    text-align: start;
+    text-wrap: balance;
+    border-inline-start: to-rem(2) solid transparent;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+
+    @if $variant == 'dark' {
+      color: color-mix(in srgb, var(--cl-light) 80%, transparent);
+
+      &:hover {
+        color: var(--cl-light);
+        background-color: color-mix(in srgb, var(--cl-light) 12%, transparent);
+      }
+
+      &--active {
+        font-weight: var(--fw-bold);
+        color: var(--cl-light);
+        letter-spacing: -0.035em;
+        border-inline-start-color: var(--cl-light);
+      }
+    } @else {
+      color: var(--cl-primary);
+
+      &:hover {
+        background-color: var(--cl-surface-muted);
+      }
+
+      &--active {
+        font-weight: var(--fw-bold);
+        color: var(--cl-dark);
+        letter-spacing: -0.035em;
+        border-inline-start-color: var(--cl-dark);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}

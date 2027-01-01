@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\ForgotPasswordRequest;
 use App\Http\Requests\Api\LoginRequest;
 use App\Http\Requests\Api\RegisterRequest;
+use App\Http\Requests\Api\ResetPasswordRequest;
 use App\Http\Requests\Api\UpdateAvatarRequest;
 use App\Http\Requests\Api\UpdatePasswordRequest;
 use App\Http\Requests\Api\UpdateProfileRequest;
@@ -13,6 +15,7 @@ use App\Http\Resources\UserResource;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AvatarService;
+use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -64,6 +67,34 @@ class AuthController extends Controller {
     }
 
     /**
+     * Send a 6-digit password reset code to an active user's email.
+     */
+    public function forgotPassword(ForgotPasswordRequest $request, PasswordResetService $passwordResetService): JsonResponse {
+        $passwordResetService->sendCode($request->validated()['email']);
+
+        return response()->json(['message' => __('auth.reset_code_sent')]);
+    }
+
+    /**
+     * Reset a user's password using a valid 6-digit verification code.
+     *
+     * @throws ValidationException
+     */
+    public function resetPassword(ResetPasswordRequest $request, PasswordResetService $passwordResetService): JsonResponse {
+        $validated = $request->validated();
+
+        $wasReset = $passwordResetService->resetPassword(
+            $validated['email'],
+            $validated['code'],
+            $validated['password'],
+        );
+
+        if (!$wasReset) throw ValidationException::withMessages(['code' => [__('auth.reset_code_invalid')]]);
+
+        return response()->json(['message' => __('auth.password_updated')]);
+    }
+
+    /**
      * Build a standardized authentication token JSON response.
      */
     private function tokenResponse(User $user, ?string $deviceName, int $status = 200): JsonResponse {
@@ -88,7 +119,7 @@ class AuthController extends Controller {
     /**
      * Return the authenticated user profile.
      */
-    public function me(Request $request): JsonResponse {
+    public function currentUser(Request $request): JsonResponse {
         return response()->json(['user' => new UserResource($request->user())]);
     }
 

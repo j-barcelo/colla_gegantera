@@ -1,0 +1,36 @@
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
+@use '@/styles/fab-menu' as *;
+
+.c-linked-colles-modal {
+  @include sticky-list-modal(to-rem(140));
+  @include fab-speed-dial(to-rem(74));
+  @include desktop-action-dropdown;
+
+  &__content {
+    @include breakpoint('lg') {
+      --padding-bottom: #{to-rem(32)};
+    }
+  }
+
+  &__loading,
+  &__empty {
+    padding: to-rem(32);
+    color: var(--cl-light);
+    text-align: center;
+
+    @include font('text-sm');
+  }
+
+  &__item {
+    @include modal-list-item-hover(to-rem(10));
+  }
+
+  &__unlink-btn {
+    @include modal-danger-icon-btn(to-rem(34), to-rem(20), to-rem(8));
+
+    &:disabled {
+      opacity: 40%;
+    }
+  }
+}

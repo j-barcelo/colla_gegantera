@@ -8,10 +8,8 @@ export default {
     related: false,
   },
   mutate: [
-    'shared/src/utils/**/*.ts',
-    'shared/src/composables/**/*.ts',
-    '!shared/src/**/__tests__/**',
-    '!shared/src/**/*.spec.ts',
+    'shared/src/**/utils/**/*.ts',
+    'shared/src/**/composables/**/*.ts',
     '!shared/src/**/*.d.ts',
   ],
   ignorePatterns: [

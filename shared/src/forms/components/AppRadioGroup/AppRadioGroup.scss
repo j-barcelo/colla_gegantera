@@ -1,0 +1,80 @@
+@use '../../../../styles/2-tools/functions' as *;
+@use '../../../../styles/2-tools/mixins' as *;
+
+.c-radio-group {
+  --radio-text: var(--cl-light);
+  --radio-border: var(--cl-light);
+  --radio-accent: var(--cl-light);
+
+  display: flex;
+  flex-direction: column;
+  gap: to-rem(8);
+
+  &--dark {
+    --radio-text: var(--cl-dark);
+    --radio-border: var(--cl-dark);
+    --radio-accent: var(--cl-primary);
+  }
+
+  &__option {
+    display: inline-flex;
+    gap: to-rem(10);
+    align-items: center;
+
+    @include font('text-sm');
+
+    font-weight: var(--fw-semibold);
+    color: var(--radio-text);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  &__note {
+    font-weight: var(--fw-regular);
+  }
+
+  &__input {
+    display: grid;
+    flex-shrink: 0;
+    place-content: center;
+    width: to-rem(20);
+    height: to-rem(20);
+    appearance: none;
+    cursor: pointer;
+    background-color: transparent;
+    border: to-rem(1.5) solid var(--radio-border);
+    border-radius: 50%;
+    transition: border-color 0.2s ease;
+
+    &::after {
+      width: to-rem(10);
+      height: to-rem(10);
+      content: '';
+      background-color: var(--radio-accent);
+      border-radius: 50%;
+      transform: scale(0);
+      transition: transform 0.15s ease;
+    }
+
+    &:checked {
+      border-color: var(--radio-accent);
+    }
+
+    &:checked::after {
+      transform: scale(1);
+    }
+
+    &:focus-visible {
+      outline: to-rem(2) solid var(--radio-accent);
+      outline-offset: to-rem(2);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &::after {
+        transition: none;
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+@use '../../../../styles/2-tools/functions' as *;
+@use '../../../../styles/2-tools/mixins' as *;
+
+.c-select {
+  position: relative;
+  width: 100%;
+
+  &__field {
+    &--open {
+      border-bottom-right-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+  }
+
+  &__control {
+    padding-inline-end: to-rem(32);
+    appearance: none;
+    cursor: pointer;
+  }
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    padding-inline-end: to-rem(32);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  &__value {
+    @include truncate;
+  }
+
+  &__note {
+    font-weight: var(--fw-regular);
+    color: var(--cl-border);
+  }
+
+  &__icon {
+    position: absolute;
+    inset-inline-end: to-rem(-4);
+    width: to-rem(32);
+    height: to-rem(32);
+    color: var(--cl-primary);
+    pointer-events: none;
+    transition: transform 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &--open {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__menu {
+    @include dropdown-menu;
+
+    inset-inline: 0;
+    padding-block: to-rem(6);
+    border-top: to-rem(1) solid var(--cl-border-light);
+    border-radius: 0 0 to-rem(8) to-rem(8);
+  }
+
+  &__option {
+    @include dropdown-option;
+
+    padding-inline: to-rem(18);
+
+    &--active {
+      font-weight: var(--fw-bold);
+      color: var(--cl-primary);
+    }
+  }
+}

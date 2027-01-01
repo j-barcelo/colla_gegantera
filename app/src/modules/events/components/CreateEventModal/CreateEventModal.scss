@@ -1,0 +1,190 @@
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-create-event-modal {
+  @include responsive-dialog;
+
+  --background: var(--cl-primary);
+
+  &__content {
+    @include scrollbar-dark(var(--cl-dark));
+
+    --background: var(--cl-primary);
+  }
+
+  &__topbar {
+    @include modal-topbar(var(--cl-dark));
+
+    padding-block: to-rem(12);
+
+    @include breakpoint('lg') {
+      padding-block: to-rem(20) to-rem(8);
+    }
+  }
+
+  &__title {
+    padding-block: to-rem(4) to-rem(24);
+    padding-inline: to-rem(20);
+    margin: 0;
+
+    @include font('text-lg');
+
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+    background-color: var(--cl-dark);
+
+    @include band-rail;
+  }
+
+  &__close-btn {
+    @include modal-close-button(var(--cl-light));
+  }
+
+  &__form-wrap {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 100%;
+    background-color: var(--cl-primary);
+
+    @include breakpoint('lg') {
+      container-type: inline-size;
+    }
+  }
+
+  &__section {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(16);
+    min-width: 0;
+    max-width: 100%;
+    padding-block: to-rem(24);
+    padding-inline: to-rem(20);
+
+    @include band-rail;
+
+    &--primary {
+      color: var(--cl-light);
+      background-color: var(--cl-primary);
+    }
+
+    &--flush-top {
+      padding-block-start: 0;
+    }
+
+    &--light {
+      color: var(--cl-dark);
+      background-color: var(--cl-light);
+    }
+
+    &--dark {
+      padding-block: to-rem(28);
+      color: var(--cl-light);
+      background-color: var(--cl-dark);
+    }
+  }
+
+  &__field-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: to-rem(16);
+    min-width: 0;
+
+    @include breakpoint('md') {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__collas {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(12);
+    margin-block-start: to-rem(24);
+  }
+
+  &__collas-trigger {
+    @include tall-outline-button;
+
+    width: 100%;
+  }
+
+  &__collas-header {
+    display: flex;
+    gap: to-rem(12);
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block-end: to-rem(10);
+    border-bottom: to-rem(1) solid var(--cl-light);
+  }
+
+  &__collas-title {
+    margin: 0;
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+
+    @include font('text-md');
+  }
+
+  &__collas-bar-btn {
+    @include reset-button;
+
+    display: inline-flex;
+    gap: to-rem(10);
+    align-items: center;
+    align-self: flex-start;
+    padding: 0;
+    color: var(--cl-light);
+    text-align: start;
+    transition: opacity 0.2s ease;
+
+    @include font('text-sm');
+
+    &:hover,
+    &:focus-visible {
+      opacity: 85%;
+    }
+  }
+
+  &__collas-bar-icon {
+    flex-shrink: 0;
+    width: to-rem(22);
+    height: to-rem(22);
+  }
+
+  &__collas-counter {
+    flex-shrink: 0;
+    color: var(--cl-light);
+
+    @include font('text-sm');
+  }
+
+  &__collas-count-value {
+    font-weight: var(--fw-bold);
+  }
+
+  &__collas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__collas-item {
+    @include modal-list-item-hover;
+
+    margin-inline: to-rem(-20);
+
+    @include breakpoint('md') {
+      margin-inline: 0;
+    }
+  }
+
+  &__collas-remove-btn {
+    @include modal-danger-icon-btn;
+  }
+}

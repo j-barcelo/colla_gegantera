@@ -1,0 +1,57 @@
+@use '@shared/styles/tools' as *;
+
+.c-app-tab-bar {
+  --tab-bar-item-color: var(--cl-text-subtle);
+  --background: var(--cl-light);
+  --border: #{to-rem(1)} solid var(--cl-border-light);
+
+  height: to-rem(54);
+  padding-block-end: 0;
+  padding-inline: to-rem(8);
+
+  @include breakpoint('lg') {
+    display: none;
+  }
+
+  &--dark {
+    --tab-bar-item-color: var(--cl-light);
+    --background: var(--cl-dark);
+    --border: none;
+  }
+
+  &__item {
+    --color: var(--tab-bar-item-color);
+    --color-selected: var(--cl-primary);
+
+    position: relative;
+    padding-block: to-rem(8);
+
+    @include font('small');
+
+    font-weight: var(--fw-regular);
+
+    ion-icon {
+      width: to-rem(28);
+      height: to-rem(28);
+      margin-block-end: 0;
+    }
+
+    &.tab-selected {
+      font-weight: var(--fw-bold);
+
+      ion-icon {
+        color: var(--cl-primary);
+      }
+
+      .c-app-tab-bar__avatar {
+        border-color: var(--cl-primary);
+      }
+    }
+  }
+
+  &__avatar {
+    box-sizing: border-box;
+    margin-block-end: 0;
+    border: to-rem(2) solid transparent;
+  }
+}

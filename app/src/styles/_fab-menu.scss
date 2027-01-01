@@ -1,0 +1,210 @@
+@use '@shared/styles/tools' as *;
+
+@mixin action-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background-color: transparent;
+}
+
+@mixin fab-speed-dial($bottom: to-rem(20)) {
+  &__fab-backdrop {
+    @include action-menu-backdrop;
+
+    @include breakpoint('lg') {
+      display: none;
+    }
+  }
+
+  &__fab-container {
+    position: fixed;
+    inset-block-end: $bottom;
+    inset-inline-end: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(12);
+    align-items: flex-end;
+
+    @include breakpoint('lg') {
+      display: none;
+    }
+  }
+
+  &__fab-menu {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(10);
+    align-items: flex-end;
+    margin-inline-end: to-rem(16);
+
+    &--animating {
+      transition:
+        opacity 0.18s ease,
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &--hidden {
+      opacity: 0%;
+      transform: translateY(to-rem(8));
+
+      @media (prefers-reduced-motion: reduce) {
+        transform: none;
+      }
+    }
+  }
+
+  &__fab-option {
+    display: inline-flex;
+    gap: to-rem(8);
+    align-items: center;
+    padding: to-rem(10) to-rem(18);
+
+    @include font('text-md');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-primary);
+    cursor: pointer;
+    background-color: var(--cl-light);
+    border: to-rem(1) solid var(--cl-primary);
+    border-radius: $border-radius-xs;
+    transition: transform 0.12s ease;
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(22);
+      height: to-rem(22);
+    }
+
+    &:active {
+      transform: scale(0.97);
+
+      @media (prefers-reduced-motion: reduce) {
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__fab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(54);
+    height: to-rem(50);
+    padding: 0;
+    padding-inline-end: to-rem(4);
+    color: var(--cl-primary);
+    cursor: pointer;
+    background-color: var(--cl-light);
+    border: none;
+    border-start-start-radius: $border-radius-xs;
+    border-end-start-radius: $border-radius-xs;
+    transition: transform 0.15s ease;
+
+    ion-icon {
+      width: to-rem(36);
+      height: to-rem(36);
+    }
+
+    &:active {
+      transform: scale(0.95);
+
+      @media (prefers-reduced-motion: reduce) {
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}
+
+@mixin desktop-action-dropdown($full-width: false) {
+  &__desktop-backdrop {
+    @include action-menu-backdrop;
+  }
+
+  &__desktop-action {
+    position: relative;
+    display: none;
+
+    @if $full-width {
+      width: 100%;
+    } @else {
+      flex-shrink: 0;
+    }
+
+    @include breakpoint('lg') {
+      display: block;
+    }
+  }
+
+  &__desktop-trigger {
+    position: relative;
+    z-index: 25;
+
+    @if $full-width {
+      width: 100%;
+    }
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(20);
+      height: to-rem(20);
+    }
+  }
+
+  &__desktop-menu {
+    @include dropdown-menu(true);
+
+    inset-block-start: calc(100% + #{to-rem(8)});
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+
+    @if $full-width {
+      inset-inline: 0;
+    } @else {
+      inset-inline-end: 0;
+      min-width: to-rem(210);
+    }
+
+    &--animating {
+      transition:
+        opacity 0.16s ease,
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    &--hidden {
+      opacity: 0%;
+      transform: translateY(to-rem(-6));
+    }
+  }
+
+  &__desktop-option {
+    @include dropdown-icon-option;
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(20);
+      height: to-rem(20);
+    }
+
+    &:focus-visible {
+      background-color: var(--cl-surface-muted);
+    }
+  }
+}

@@ -1,0 +1,252 @@
+@use '@shared/styles/tools' as *;
+
+.c-admin-users-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+
+  &__page-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    padding-block: to-rem(14);
+    padding-inline: to-rem(20);
+    background-color: var(--cl-light);
+
+    @include breakpoint('lg') {
+      padding-block: to-rem(28) to-rem(14);
+      padding-inline: 0 to-rem(28);
+    }
+
+    @include breakpoint('xl') {
+      padding-inline-end: 0;
+    }
+  }
+
+  &__back-btn {
+    @include reset-button;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: to-rem(28);
+    padding: 0;
+    color: var(--cl-dark);
+
+    @include breakpoint('lg') {
+      display: none;
+    }
+
+    ion-icon {
+      width: to-rem(26);
+      height: to-rem(26);
+
+      @include font('text-lg');
+    }
+  }
+
+  &__main-title {
+    margin: 0;
+    margin-block-start: to-rem(10);
+
+    @include font('text-lg');
+
+    font-weight: var(--fw-bold);
+    color: var(--cl-dark);
+    letter-spacing: to-rem(-0.5);
+
+    @include breakpoint('lg') {
+      margin-block-start: 0;
+    }
+  }
+
+  &__subbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: to-rem(11);
+  }
+
+  &__counter {
+    @include font('text-sm');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-dark);
+  }
+
+  &__count-value {
+    font-weight: var(--fw-bold);
+  }
+
+  &__add-btn {
+    @include reset-button;
+
+    display: flex;
+    gap: to-rem(12);
+    align-items: center;
+    width: 100%;
+    padding-block: to-rem(14);
+    padding-inline: to-rem(16);
+    color: var(--cl-light);
+    text-align: start;
+    background-color: var(--cl-dark);
+    transition: opacity 0.2s ease;
+
+    @include breakpoint('lg') {
+      padding-inline: to-rem(28);
+    }
+
+    @include breakpoint('xl') {
+      display: none;
+    }
+
+    @include font('text-sm');
+
+    &:hover,
+    &:focus-visible {
+      opacity: 85%;
+    }
+  }
+
+  &__add-icon {
+    @include font('title-sm');
+  }
+
+  &__list-section {
+    flex: 1;
+    padding-block: to-rem(16) to-rem(24);
+    padding-inline: 0;
+    color: var(--cl-light);
+    background-color: var(--cl-primary);
+
+    @include breakpoint('lg') {
+      padding-block: 0 to-rem(24);
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    scrollbar-gutter: stable;
+    list-style: none;
+
+    &--expanded {
+      max-height: to-rem(520);
+      overflow: hidden auto;
+
+      @include breakpoint('lg') {
+        max-height: none;
+        overflow: visible;
+      }
+    }
+  }
+
+  &__item {
+    min-width: 0;
+    list-style: none;
+  }
+
+  &__item-btn {
+    @include reset-button;
+
+    display: flex;
+    gap: to-rem(10);
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    padding: to-rem(8) to-rem(20);
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    transition: background-color 0.2s ease;
+
+    @include breakpoint('lg') {
+      gap: to-rem(14);
+      padding: to-rem(14) to-rem(28);
+    }
+
+    &:hover,
+    &:focus-visible {
+      background-color: color-mix(in srgb, var(--cl-dark) 10%, transparent);
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    @include truncate;
+
+    color: var(--cl-light);
+
+    @include font('text-sm');
+  }
+
+  &__first-name {
+    font-weight: var(--fw-bold);
+  }
+
+  &__surname {
+    margin-inline-start: to-rem(6);
+    font-weight: var(--fw-regular);
+  }
+
+  &__email {
+    @include truncate;
+
+    color: color-mix(in srgb, var(--cl-light) 80%, transparent);
+
+    @include font('small');
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    padding-block: to-rem(2);
+    padding-inline: to-rem(8);
+
+    @include font('small');
+
+    color: var(--cl-dark);
+    white-space: nowrap;
+    background-color: var(--cl-light);
+    border-radius: to-rem(10);
+
+    &--pending {
+      color: var(--cl-light);
+      background-color: color-mix(in srgb, var(--cl-dark) 40%, transparent);
+    }
+  }
+
+  &__footer-btn {
+    @include reset-button;
+
+    display: block;
+    padding: 0;
+    margin-block-start: to-rem(24);
+    margin-inline: auto;
+
+    @include font('text-sm');
+
+    color: var(--cl-light);
+    text-decoration: underline;
+  }
+
+  &__loading,
+  &__error,
+  &__empty {
+    display: block;
+    padding: to-rem(32);
+    margin: 0;
+    color: var(--cl-light);
+    text-align: center;
+  }
+}

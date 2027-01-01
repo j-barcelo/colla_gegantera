@@ -24,6 +24,8 @@ class ListEventsRequest extends FormRequest {
         return [
             'filter' => ['nullable', 'string', Rule::in(['all', 'confirmed', 'pending'])],
             'include_past' => ['nullable', 'boolean'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
             'type' => ['nullable', Rule::enum(EventType::class)],
         ];
     }

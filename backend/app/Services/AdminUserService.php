@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\UserStatus;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\MemberInvitedNotification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -78,6 +79,8 @@ class AdminUserService {
             );
             $user->roles()->syncWithoutDetaching([$defaultRole->id]);
         }
+
+        $user->notify(new MemberInvitedNotification);
 
         return $user->load('roles');
     }

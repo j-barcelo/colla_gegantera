@@ -1,0 +1,14 @@
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-edit-branding-modal {
+  @include fullscreen-modal(space-between, to-rem(20), var(--cl-primary), true);
+
+  &__inner {
+    transition: background-color 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}

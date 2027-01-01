@@ -1,0 +1,81 @@
+@use '../../../../styles/2-tools/functions' as *;
+@use '../../../../styles/2-tools/mixins' as *;
+
+.c-app-checkbox {
+  --checkbox-text: var(--cl-dark);
+  --checkbox-border: var(--cl-dark);
+  --checkbox-active-bg: var(--cl-primary);
+  --checkbox-active-border: var(--cl-primary);
+  --checkbox-check-color: var(--cl-light);
+
+  position: relative;
+  display: inline-flex;
+  gap: to-rem(10);
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+
+  &--light {
+    --checkbox-text: var(--cl-light);
+    --checkbox-border: var(--cl-light);
+    --checkbox-active-bg: var(--cl-light);
+    --checkbox-active-border: var(--cl-light);
+    --checkbox-check-color: var(--cl-primary);
+  }
+
+  &__input {
+    position: absolute;
+    width: to-rem(1);
+    height: to-rem(1);
+    padding: 0;
+    margin: to-rem(-1);
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+  }
+
+  &__box {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(20);
+    height: to-rem(20);
+    color: var(--checkbox-check-color);
+    background-color: transparent;
+    border: to-rem(1.5) solid var(--checkbox-border);
+    border-radius: to-rem(5);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+
+    &--checked {
+      background-color: var(--checkbox-active-bg);
+      border-color: var(--checkbox-active-border);
+    }
+  }
+
+  &__icon {
+    width: to-rem(16);
+    height: to-rem(16);
+  }
+
+  &__input:focus-visible + &__box {
+    outline: to-rem(2) solid var(--checkbox-active-border);
+    outline-offset: to-rem(2);
+  }
+
+  &__label {
+    @include font('text-sm');
+
+    font-weight: var(--fw-regular);
+    color: var(--checkbox-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__box {
+      transition: none;
+    }
+  }
+}

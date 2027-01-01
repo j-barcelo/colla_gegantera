@@ -1,0 +1,8 @@
+@use '@shared/styles/tools' as *;
+@use '../Login/LoginPage';
+
+.c-login--register {
+  .c-login__header {
+    padding-block-end: to-rem(28);
+  }
+}

@@ -98,6 +98,10 @@ export default defineConfig(({ command, mode }) => {
       alias: [
         { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
         {
+          find: '@shared/styles/tools',
+          replacement: fileURLToPath(new URL('../shared/styles/_tools.scss', import.meta.url)),
+        },
+        {
           find: /^@shared\/styles(\/index(\.scss)?)?$/,
           replacement: fileURLToPath(new URL('../shared/styles/index.scss', import.meta.url)),
         },
@@ -119,17 +123,18 @@ export default defineConfig(({ command, mode }) => {
       environment: 'jsdom',
       execArgv: nodeMajor >= 25 ? ['--no-experimental-webstorage'] : [],
       setupFiles: [fileURLToPath(new URL('./tests/setup.ts', import.meta.url))],
-      include: ['tests/unit/**/*.spec.ts', 'src/**/*.spec.ts', '../shared/src/**/*.spec.ts'],
+      include: ['tests/Unit/**/*.spec.ts', '../shared/tests/Unit/**/*.spec.ts'],
       coverage: {
         allowExternal: true,
         reporter: ['text', 'lcov', 'html'],
         exclude: [
           'src/main.ts',
           'tests/**',
+          '../shared/tests/**',
           '../shared/src/locales/**',
-          '../shared/src/icons/**',
-          '../shared/src/constants/**',
-          '../shared/src/types/**',
+          '../shared/src/core/icons/**',
+          '../shared/src/core/constants/**',
+          '../shared/src/**/types/**',
           '../shared/src/index.ts',
           '**/*.d.ts',
           '**/*.scss',

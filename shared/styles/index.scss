@@ -3,6 +3,7 @@
 @forward '2-tools/mixins';
 @use '3-generic/root';
 @use '3-generic/reset';
+@use '3-generic/scrollbars';
 @use '3-generic/fonts';
 @use '4-elements/base';
 @use '5-objects/layout';

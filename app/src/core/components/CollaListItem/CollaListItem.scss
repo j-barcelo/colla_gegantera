@@ -1,0 +1,83 @@
+@use '@shared/styles/tools' as *;
+
+.c-colla-list-item {
+  display: flex;
+  gap: to-rem(10);
+  align-items: center;
+  min-width: 0;
+
+  &--interactive {
+    gap: to-rem(12);
+    padding: to-rem(10) to-rem(20);
+    border-radius: 0;
+    transition: background-color 0.2s ease;
+
+    @include breakpoint('md') {
+      padding-inline: to-rem(12);
+    }
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--cl-dark) 10%, transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    gap: to-rem(10);
+    align-items: center;
+    min-width: 0;
+  }
+
+  &--interactive &__body {
+    cursor: pointer;
+  }
+
+  &__avatar {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(38);
+    height: to-rem(38);
+    overflow: hidden;
+    background-color: var(--cl-primary);
+    border: to-rem(1.5) solid var(--cl-light);
+    border-radius: 50%;
+  }
+
+  &__logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    @include truncate;
+
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+
+    @include font('text-sm');
+  }
+
+  &__url {
+    @include truncate;
+
+    color: color-mix(in srgb, var(--cl-light) 80%, transparent);
+
+    @include font('small');
+  }
+}

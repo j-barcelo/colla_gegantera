@@ -25,6 +25,12 @@ jobs:
         working-directory: backend
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Prepare Laravel environment
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
       - name: Backend Unit Tests
         working-directory: backend
         run: php artisan test --testsuite=Unit

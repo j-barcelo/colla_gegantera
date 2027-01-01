@@ -2,7 +2,6 @@
 @use '@shared/styles/2-tools/mixins' as *;
 
 .c-install {
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -26,7 +25,6 @@
     display: flex;
     justify-content: center;
     width: 100%;
-    margin: 0;
   }
 
   &__logo {
@@ -42,13 +40,15 @@
   }
 
   &__step-indicator {
-    margin: 0;
-
     @include font('text-sm');
 
-    font-weight: var(--fw-semibold);
+    font-weight: var(--fw-regular);
     color: var(--cl-light);
     text-align: center;
+
+    strong {
+      font-weight: var(--fw-semibold);
+    }
   }
 
   &__body {
@@ -70,31 +70,6 @@
     flex-direction: column;
     gap: to-rem(14);
     width: 100%;
-  }
-
-  &__group {
-    display: flex;
-    flex-direction: column;
-    gap: to-rem(12);
-    width: 100%;
-    padding: 0;
-    margin: 0;
-    border: 0;
-
-    &:not(:last-of-type) {
-      padding-block-end: to-rem(18);
-      margin-block-end: to-rem(4);
-      border-block-end: to-rem(1) solid color-mix(in srgb, var(--cl-light) 30%, transparent);
-    }
-  }
-
-  &__group-title {
-    padding: 0;
-    margin-block-end: to-rem(10);
-
-    @include font('text-sm');
-
-    color: var(--cl-light);
   }
 
   &__actions {

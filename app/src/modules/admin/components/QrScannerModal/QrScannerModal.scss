@@ -1,0 +1,85 @@
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-qr-scanner-modal {
+  @include fullscreen-modal(flex-end, to-rem(12), var(--cl-dark));
+
+  &__title {
+    width: 100%;
+    text-align: start;
+  }
+
+  &__body {
+    @include modal-narrow-rail;
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: to-rem(20);
+    align-items: center;
+    justify-content: center;
+    padding-block: 0 to-rem(28);
+  }
+
+  &__viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--cl-light) 6%, transparent);
+    border: to-rem(2) solid color-mix(in srgb, var(--cl-light) 20%, transparent);
+    border-radius: to-rem(16);
+  }
+
+  &__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__reticle {
+    position: absolute;
+    inset: to-rem(36);
+    pointer-events: none;
+    border: to-rem(2) solid var(--cl-light);
+    border-radius: to-rem(12);
+    box-shadow: 0 0 0 to-rem(100) color-mix(in srgb, var(--cl-dark) 35%, transparent);
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: to-rem(24);
+    text-align: center;
+  }
+
+  &__error {
+    margin: 0;
+    color: color-mix(in srgb, var(--cl-light) 88%, transparent);
+
+    @include font('text-sm');
+  }
+
+  &__hint {
+    width: 100%;
+    margin: 0;
+    color: color-mix(in srgb, var(--cl-light) 80%, transparent);
+    text-align: start;
+
+    @include font('text-sm');
+  }
+
+  &__divider {
+    @include modal-divider;
+  }
+
+  &__gallery-btn {
+    @include tall-outline-button;
+
+    width: 100%;
+  }
+}

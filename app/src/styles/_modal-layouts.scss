@@ -1,0 +1,434 @@
+@use '@shared/styles/tools' as *;
+@use './fab-menu' as *;
+
+@mixin modal-narrow-rail {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: to-rem(440);
+  padding-inline: to-rem(20);
+  margin-inline: auto;
+
+  @include breakpoint('md') {
+    max-width: to-rem(520);
+  }
+}
+
+@mixin modal-column($width: to-rem(720)) {
+  box-sizing: border-box;
+  width: 100%;
+
+  @include breakpoint('md') {
+    max-width: calc(100% - #{to-rem(80)});
+    padding-inline: 0;
+    margin-inline: auto;
+  }
+
+  @include breakpoint('lg') {
+    max-width: $width;
+  }
+}
+
+@mixin tall-outline-button {
+  &.c-btn {
+    min-height: to-rem(62);
+    padding-inline: to-rem(16);
+    font-weight: var(--fw-regular);
+    border-radius: to-rem(8);
+
+    ion-icon {
+      flex-shrink: 0;
+      width: to-rem(22);
+      height: to-rem(22);
+    }
+  }
+}
+
+@mixin modal-divider($color: var(--cl-light)) {
+  display: flex;
+  gap: to-rem(12);
+  align-items: center;
+  width: 100%;
+  color: color-mix(in srgb, #{$color} 80%, transparent);
+
+  @include font('text-sm');
+
+  &::before,
+  &::after {
+    flex: 1;
+    height: to-rem(1);
+    content: '';
+    background-color: color-mix(in srgb, #{$color} 35%, transparent);
+  }
+}
+
+@mixin modal-topbar($bg: var(--cl-light), $position: static) {
+  position: $position;
+  inset-block-start: 0;
+  z-index: 20;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  padding-block: to-rem(14) to-rem(6);
+  padding-inline: to-rem(16);
+  background-color: $bg;
+
+  @include breakpoint('lg') {
+    padding-block: to-rem(20) to-rem(12);
+    padding-inline: to-rem(28);
+  }
+}
+
+@mixin modal-actions-menu {
+  @include dropdown-menu(true);
+
+  inset-block-start: calc(100% + #{to-rem(6)});
+  inset-inline-end: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: to-rem(164);
+  padding-block: 0;
+  margin: 0;
+}
+
+@mixin modal-action-item {
+  @include dropdown-icon-option;
+
+  white-space: nowrap;
+
+  ion-icon {
+    flex-shrink: 0;
+    width: to-rem(20);
+    height: to-rem(20);
+  }
+
+  &:focus-visible {
+    outline: to-rem(2) solid var(--cl-dark);
+    outline-offset: to-rem(-2);
+    background-color: var(--cl-surface-muted);
+  }
+
+  &--danger {
+    color: var(--cl-danger);
+  }
+}
+
+@mixin modal-overflow-actions {
+  &__actions-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  &__menu-backdrop {
+    @include action-menu-backdrop;
+
+    z-index: 15;
+  }
+
+  &__more-btn {
+    @include modal-close-button(var(--cl-light));
+
+    ion-icon {
+      width: to-rem(32);
+      height: to-rem(32);
+    }
+  }
+
+  &__actions-menu {
+    @include modal-actions-menu;
+  }
+
+  &__action-item {
+    @include modal-action-item;
+  }
+}
+
+@mixin modal-close-corner($top: to-rem(14), $desktop-top: to-rem(20)) {
+  position: absolute;
+  inset-block-start: $top;
+  inset-inline-end: to-rem(16);
+  z-index: 20;
+
+  @include breakpoint('lg') {
+    inset-block-start: $desktop-top;
+    inset-inline-end: to-rem(28);
+  }
+}
+
+@mixin modal-close-button($color: var(--cl-light)) {
+  @include reset-button;
+
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: to-rem(40);
+  height: to-rem(40);
+  padding: 0;
+  color: $color;
+
+  @include font('title-md');
+
+  ion-icon {
+    width: to-rem(40);
+    height: to-rem(40);
+  }
+
+  &:hover,
+  &:focus-visible {
+    opacity: 80%;
+  }
+}
+
+@mixin responsive-dialog {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --box-shadow: none;
+}
+
+@mixin sticky-list-modal($content-padding-bottom: 0) {
+  @include responsive-dialog;
+
+  --background: var(--cl-primary);
+
+  &__content {
+    --background: var(--cl-primary);
+    --padding-bottom: #{$content-padding-bottom};
+    --padding-end: 0;
+    --padding-start: 0;
+    --padding-top: 0;
+  }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  &__header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    padding-block: to-rem(40) to-rem(14);
+    padding-inline: to-rem(20);
+    background-color: var(--cl-light);
+
+    @include breakpoint('md') {
+      padding-block: to-rem(28) to-rem(16);
+    }
+
+    @include band-rail(to-rem(760));
+  }
+
+  &__header-top {
+    display: flex;
+    gap: to-rem(12);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__title {
+    padding-inline-end: to-rem(48);
+    margin: 0;
+
+    @include font('text-lg');
+
+    font-weight: var(--fw-bold);
+    color: var(--cl-dark);
+    letter-spacing: to-rem(-0.5);
+
+    @include breakpoint('lg') {
+      padding-inline-end: 0;
+    }
+  }
+
+  &__close-btn {
+    @include modal-close-button(var(--cl-dark));
+    @include modal-close-corner(to-rem(34), to-rem(20));
+
+    @include breakpoint('md') {
+      inset-block-start: to-rem(24);
+    }
+  }
+
+  &__subbar {
+    display: flex;
+    gap: to-rem(12);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: to-rem(12);
+  }
+
+  &__counter {
+    @include font('text-sm');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-dark);
+  }
+
+  &__count-value {
+    font-weight: var(--fw-bold);
+  }
+
+  &__list-section {
+    flex: 1;
+    padding-block: to-rem(16) to-rem(24);
+    padding-inline: 0;
+    color: var(--cl-light);
+    background-color: var(--cl-primary);
+
+    @include band-rail(to-rem(760));
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__item {
+    min-width: 0;
+    list-style: none;
+  }
+}
+
+@mixin fullscreen-modal(
+  $header-justify: space-between,
+  $header-margin-bottom: to-rem(28),
+  $bg: var(--cl-primary),
+  $safe-area-top: false
+) {
+  @include responsive-dialog;
+
+  --background: #{$bg};
+
+  &__content {
+    --background: #{$bg};
+  }
+
+  &__inner {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+
+    @if $safe-area-top {
+      padding-block: calc(#{to-rem(56)} + var(--ion-safe-area-top, 0px)) 0;
+    } @else {
+      padding-block: to-rem(56) 0;
+    }
+
+    padding-inline: 0;
+    color: var(--cl-light);
+    background-color: #{$bg};
+
+    @include breakpoint('lg') {
+      padding-block-start: to-rem(48);
+    }
+  }
+
+  &__header {
+    @include modal-narrow-rail;
+
+    display: flex;
+    align-items: center;
+    justify-content: $header-justify;
+    margin-block-end: $header-margin-bottom;
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: var(--fw-bold);
+    color: var(--cl-light);
+
+    @include font('text-lg');
+  }
+
+  &__close {
+    @include modal-close-button(var(--cl-light));
+
+    @if $safe-area-top {
+      @include modal-close-corner(calc(#{to-rem(14)} + var(--ion-safe-area-top, 0px)), to-rem(20));
+    } @else {
+      @include modal-close-corner;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  &__fields {
+    @include modal-narrow-rail;
+
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@mixin modal-list-item-hover($padding-block: to-rem(8)) {
+  min-width: 0;
+  padding: $padding-block to-rem(20);
+  list-style: none;
+  border-radius: 0;
+  transition: background-color 0.2s ease;
+
+  @include breakpoint('md') {
+    padding-inline: to-rem(12);
+  }
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--cl-dark) 10%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@mixin modal-danger-icon-btn($size: to-rem(28), $icon-size: to-rem(18), $radius: to-rem(6)) {
+  @include reset-button;
+
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: $size;
+  height: $size;
+  padding: 0;
+  color: var(--cl-light);
+  border-radius: $radius;
+  opacity: 85%;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+
+  ion-icon {
+    width: $icon-size;
+    height: $icon-size;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--cl-danger);
+    background-color: var(--cl-light);
+    opacity: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

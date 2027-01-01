@@ -1,0 +1,125 @@
+@use '../../../styles/2-tools/mixins' as *;
+
+.c-calendar {
+  width: 100%;
+  padding-block: to-rem(14) to-rem(20);
+  padding-inline: to-rem(20);
+  background-color: var(--cl-light);
+
+  &__header {
+    display: flex;
+    gap: to-rem(8);
+    align-items: center;
+    margin-block-end: to-rem(3);
+  }
+
+  &__nav-btn {
+    @include reset-button;
+    @include focus-ring;
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: to-rem(40);
+    height: to-rem(40);
+    margin-inline-start: to-rem(-12);
+    color: var(--cl-dark);
+    border-radius: to-rem(6);
+
+    &:last-child {
+      margin-inline: auto to-rem(-12);
+    }
+  }
+
+  &__nav-icon {
+    width: to-rem(36);
+    height: to-rem(36);
+  }
+
+  &__title-btn {
+    @include reset-button;
+    @include focus-ring;
+    @include font('text-lg');
+
+    display: inline-flex;
+    gap: to-rem(8);
+    align-items: baseline;
+    padding: to-rem(2) to-rem(6);
+    margin-inline-start: to-rem(-6);
+    font-weight: var(--fw-bold);
+    color: var(--cl-dark);
+    border-radius: to-rem(6);
+  }
+
+  &__year {
+    font-weight: var(--fw-regular);
+    color: var(--cl-primary);
+  }
+
+  &__weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-block-end: to-rem(16);
+  }
+
+  &__weekday {
+    padding-inline-start: to-rem(2);
+
+    @include font('text-sm');
+
+    color: var(--cl-primary);
+    text-align: start;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: to-rem(2);
+  }
+
+  &__day {
+    @include reset-button;
+    @include focus-ring;
+    @include font('text-sm');
+
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(2);
+    align-items: flex-start;
+    min-height: to-rem(38);
+    padding-block: to-rem(4) to-rem(2);
+    padding-inline: to-rem(6);
+    color: var(--cl-dark);
+    border-radius: to-rem(8);
+
+    &--outside {
+      color: var(--cl-text-subtle);
+    }
+
+    &--today {
+      font-weight: var(--fw-bold);
+      background-color: var(--cl-border-light);
+    }
+
+    &--selected {
+      background-color: color-mix(in srgb, var(--cl-primary) 22%, var(--cl-light));
+    }
+
+    &--has-events {
+      font-weight: var(--fw-bold);
+      color: var(--cl-primary);
+    }
+
+    &--outside.c-calendar__day--has-events {
+      opacity: 60%;
+    }
+  }
+
+  &__dot {
+    width: to-rem(5);
+    height: to-rem(5);
+    background-color: var(--cl-primary);
+    border-radius: 50%;
+  }
+}

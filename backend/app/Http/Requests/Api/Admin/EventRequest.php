@@ -19,6 +19,11 @@ abstract class EventRequest extends FormRequest {
             $parsed = filter_var($this->input('remove_image'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
             if ($parsed !== null) $this->merge(['remove_image' => $parsed]);
         }
+
+        if ($this->has('trusted_colla_ids') && is_string($this->input('trusted_colla_ids'))) {
+            $decoded = json_decode((string) $this->input('trusted_colla_ids'), true);
+            if (is_array($decoded)) $this->merge(['trusted_colla_ids' => $decoded]);
+        }
     }
 
     /**
@@ -41,6 +46,8 @@ abstract class EventRequest extends FormRequest {
             'itinerary.*.title' => ['required_with:itinerary', 'string', 'max:255'],
             'itinerary.*.location' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:webp,jpg,jpeg,png', 'max:5120'],
+            'trusted_colla_ids' => ['nullable', 'array'],
+            'trusted_colla_ids.*' => ['integer', 'exists:trusted_collas,id'],
         ];
     }
 }

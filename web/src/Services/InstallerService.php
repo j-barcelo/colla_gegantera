@@ -10,6 +10,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PDO;
+use Throwable;
+use Web\Exceptions\DatabaseConnectionException;
 
 class InstallerService {
     private BrandingService $brandingService;
@@ -23,12 +26,48 @@ class InstallerService {
      */
     public function isInstalled(): bool {
         try {
-            if (!Schema::hasTable('users') || !Schema::hasTable('roles') || !Schema::hasTable('role_user')) return false;
+            $hasTables = Schema::hasTable('users') && Schema::hasTable('roles') && Schema::hasTable('role_user');
 
-            return User::whereHas('roles', fn ($q) => $q->whereIn('slug', ['admin', Role::ADMIN_SLUG])->orWhereIn('name', ['admin', Role::ADMIN_NAME]))->exists();
-        } catch (\Throwable) {
+            return $hasTables && User::whereHas(
+                'roles',
+                fn ($q) => $q->whereIn('slug', ['admin', Role::ADMIN_SLUG])->orWhereIn('name', ['admin', Role::ADMIN_NAME]),
+            )->exists();
+        } catch (Throwable) {
             return false;
         }
+    }
+
+    /**
+     * Verify database connectivity before persisting configuration or running migrations.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function testDatabaseConnection(array $data): void {
+        $connection = (string) $data['db_connection'];
+
+        if ($connection === 'sqlite') {
+            $sqliteDatabase = database_path('database.sqlite');
+            $directory = dirname($sqliteDatabase);
+            $writableDir = is_dir($directory) ? $directory : dirname($directory);
+
+            if ((file_exists($sqliteDatabase) && !is_writable($sqliteDatabase)) || !is_writable($writableDir)) {
+                throw new DatabaseConnectionException(__('web::install.sqlite_not_writable'));
+            }
+
+            return;
+        }
+
+        ['host' => $host, 'port' => $port, 'database' => $database, 'username' => $username, 'password' => $password] = $this->resolveServerDatabaseConfig($connection, $data);
+
+        $dsn = $connection === 'pgsql'
+            ? "pgsql:host={$host};port={$port};dbname={$database}"
+            : "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
+
+        $pdo = new PDO($dsn, $username, $password, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_TIMEOUT => 5,
+        ]);
+        $pdo->query('SELECT 1');
     }
 
     /**
@@ -74,6 +113,8 @@ class InstallerService {
             $envValues['APP_URL'] = $appUrl;
         }
 
+        $envValues = array_merge($envValues, $this->configureMail($data));
+
         $targetEnvPath = $envPath ?? (app()->runningUnitTests() ? null : base_path('.env'));
         if ($targetEnvPath !== null && file_exists($targetEnvPath)) {
             $this->updateEnvironmentFile($targetEnvPath, $envValues);
@@ -110,11 +151,7 @@ class InstallerService {
                 'DB_DATABASE' => $sqliteDatabase,
             ];
         } else {
-            $host = (string) ($data['db_host'] ?? '127.0.0.1');
-            $port = (string) ($data['db_port'] ?? ($connection === 'pgsql' ? '5432' : '3306'));
-            $database = (string) ($data['db_database'] ?? 'laravel');
-            $username = (string) ($data['db_username'] ?? 'root');
-            $password = (string) ($data['db_password'] ?? '');
+            ['host' => $host, 'port' => $port, 'database' => $database, 'username' => $username, 'password' => $password] = $this->resolveServerDatabaseConfig($connection, $data, 'laravel', 'root');
 
             config([
                 "database.connections.{$connection}.host" => $host,
@@ -145,6 +182,64 @@ class InstallerService {
     }
 
     /**
+     * Resolve server-based database connection parameters with sensible defaults.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{host: string, port: string, database: string, username: string, password: string}
+     */
+    protected function resolveServerDatabaseConfig(string $connection, array $data, string $defaultDatabase = '', string $defaultUsername = ''): array {
+        return [
+            'host' => (string) ($data['db_host'] ?? '127.0.0.1'),
+            'port' => (string) ($data['db_port'] ?? ($connection === 'pgsql' ? '5432' : '3306')),
+            'database' => (string) ($data['db_database'] ?? $defaultDatabase),
+            'username' => (string) ($data['db_username'] ?? $defaultUsername),
+            'password' => (string) ($data['db_password'] ?? ''),
+        ];
+    }
+
+    /**
+     * Build mail environment values when optional SMTP configuration is selected.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, string>
+     */
+    protected function configureMail(array $data): array {
+        $mailer = (string) ($data['mail_mailer'] ?? '');
+
+        if ($mailer === 'sendmail') {
+            $values = ['MAIL_MAILER' => 'sendmail'];
+            $fromAddress = trim((string) ($data['mail_from_address'] ?? ''));
+
+            if ($fromAddress === '') {
+                $host = parse_url((string) ($data['app_url'] ?? ''), PHP_URL_HOST);
+                if (is_string($host) && str_contains($host, '.') && filter_var($host, FILTER_VALIDATE_IP) === false) {
+                    $fromAddress = "no-reply@{$host}";
+                }
+            }
+
+            if ($fromAddress !== '') $values['MAIL_FROM_ADDRESS'] = $fromAddress;
+
+            return $values;
+        }
+
+        if ($mailer !== 'smtp') return [];
+
+        $scheme = trim((string) ($data['mail_scheme'] ?? ''));
+        $username = trim((string) ($data['mail_username'] ?? ''));
+        $password = (string) ($data['mail_password'] ?? '');
+
+        return [
+            'MAIL_MAILER' => 'smtp',
+            'MAIL_HOST' => trim((string) ($data['mail_host'] ?? '')),
+            'MAIL_PORT' => (string) ($data['mail_port'] ?? '587'),
+            'MAIL_SCHEME' => $scheme !== '' ? $scheme : 'null',
+            'MAIL_USERNAME' => $username !== '' ? $username : 'null',
+            'MAIL_PASSWORD' => $password !== '' ? $password : 'null',
+            'MAIL_FROM_ADDRESS' => trim((string) ($data['mail_from_address'] ?? '')),
+        ];
+    }
+
+    /**
      * Update key-value pairs in the given environment file only when content changes.
      *
      * @param  array<string, string>  $values
@@ -167,7 +262,7 @@ class InstallerService {
             Artisan::call('storage:link');
 
             return true;
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return false;
         }
     }

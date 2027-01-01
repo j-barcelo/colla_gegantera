@@ -94,7 +94,10 @@ class EnvironmentBootstrapper {
      */
     public static function replaceValues(string $content, array $values): string {
         foreach ($values as $key => $value) {
-            $formattedValue = str_contains($value, ' ') ? '"' . $value . '"' : $value;
+            $sanitized = str_replace(["\r", "\n"], '', $value);
+            $formattedValue = preg_match('/[\s#"\'$]/', $sanitized) === 1
+                ? '"' . addcslashes($sanitized, '\\"$') . '"'
+                : $sanitized;
             $pattern = "/^#?\s*{$key}=.*/m";
 
             if (preg_match($pattern, $content) === 1) {
@@ -139,18 +142,20 @@ class EnvironmentBootstrapper {
     }
 
     /**
-     * Read a pre-boot error message from backend/lang/ca/install.php.
+     * Read a pre-boot error message from backend/lang/locales/ca.json (web.install section).
      */
     private static function message(string $backendPath, string $key): string {
-        $filePath = $backendPath . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . 'ca' . DIRECTORY_SEPARATOR . 'install.php';
+        $filePath = $backendPath . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . 'locales' . DIRECTORY_SEPARATOR . 'ca.json';
 
         if (!isset(self::$messagesCache[$filePath])) {
-            $loaded = is_file($filePath) ? require_once $filePath : [];
-            self::$messagesCache[$filePath] = is_array($loaded) ? $loaded : [];
+            $raw = is_file($filePath) ? file_get_contents($filePath) : false;
+            $decoded = is_string($raw) ? json_decode($raw, true) : null;
+            $installMessages = is_array($decoded['web']['install'] ?? null) ? $decoded['web']['install'] : [];
+            self::$messagesCache[$filePath] = $installMessages;
         }
 
         $messages = self::$messagesCache[$filePath];
 
-        return isset($messages[$key]) && is_string($messages[$key]) ? $messages[$key] : "install.{$key}";
+        return isset($messages[$key]) && is_string($messages[$key]) ? $messages[$key] : "web::install.{$key}";
     }
 }
