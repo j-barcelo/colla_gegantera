@@ -128,7 +128,7 @@ describe('GalleryPage.vue', () => {
     expect(gridImgs[1].attributes('src')).toContain('/storage/gallery/two.webp');
 
     const dayLabel = wrapper.find('.c-gallery-page__day-label');
-    expect(dayLabel.element.tagName).toBe('P');
+    expect(dayLabel.element.tagName).toBe('H3');
     expect(dayLabel.text()).not.toContain(',');
   });
 

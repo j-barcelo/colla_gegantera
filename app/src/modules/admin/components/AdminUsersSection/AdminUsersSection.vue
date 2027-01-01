@@ -380,25 +380,27 @@ const handleRemoveUser = async (user: User): Promise<void> => {
 onMounted(async () => {
   await Promise.all([fetchUsers().catch(() => {}), fetchRoles().catch(() => {})]);
 });
+
+defineExpose({
+  openAddUserModal: handleAddNewUser,
+});
 </script>
 
 <template>
   <div class="c-admin-users-section">
     <!-- Header de la secció -->
     <header class="c-admin-users-section__page-header">
-      <div class="c-admin-users-section__actions">
-        <button
-          type="button"
-          class="c-admin-users-section__back-btn"
-          data-testid="back-btn"
-          :aria-label="t('adminUsers.backAriaLabel')"
-          @click="emit('back')"
-        >
-          <ion-icon :icon="iconArrowBack" aria-hidden="true" />
-        </button>
-      </div>
+      <button
+        type="button"
+        class="c-admin-users-section__back-btn"
+        data-testid="back-btn"
+        :aria-label="t('adminUsers.backAriaLabel')"
+        @click="emit('back')"
+      >
+        <ion-icon :icon="iconArrowBack" aria-hidden="true" />
+      </button>
 
-      <h2 class="c-admin-users-section__main-title">{{ t('adminUsers.title') }}</h2>
+      <h1 class="c-admin-users-section__main-title">{{ t('adminUsers.title') }}</h1>
 
       <div class="c-admin-users-section__subbar">
         <AppFilterDropdown
@@ -413,28 +415,26 @@ onMounted(async () => {
       </div>
     </header>
 
-    <!-- Botó per afegir nou usuari -->
-    <div class="c-admin-users-section__action-bar">
-      <button type="button" class="c-admin-users-section__add-btn" data-testid="add-user-btn" @click="handleAddNewUser">
-        <ion-icon :icon="iconPersonAdd" class="c-admin-users-section__add-icon" />
-        <span>{{ t('adminUsers.addUser') }}</span>
-      </button>
-    </div>
+    <!-- Botó per afegir nou usuari (mòbil, tauleta i escriptori petit; a xl+ viu a la barra lateral dreta) -->
+    <button type="button" class="c-admin-users-section__add-btn" data-testid="add-user-btn" @click="handleAddNewUser">
+      <ion-icon :icon="iconPersonAdd" class="c-admin-users-section__add-icon" aria-hidden="true" />
+      <span>{{ t('adminUsers.addUser') }}</span>
+    </button>
 
     <!-- Llistat d'usuaris -->
-    <section class="c-admin-users-section__list-section">
-      <div v-if="isLoading" class="c-admin-users-section__loading">
+    <section class="c-admin-users-section__list-section" :aria-label="t('adminUsers.title')">
+      <output v-if="isLoading" class="c-admin-users-section__loading">
         <ion-spinner name="crescent" />
-      </div>
+      </output>
 
       <div v-else-if="error" class="c-admin-users-section__error">
         <p>{{ error }}</p>
         <ion-button fill="outline" size="small" @click="fetchUsers">{{ t('common.retry') }}</ion-button>
       </div>
 
-      <div v-else-if="filteredUsers.length === 0" class="c-admin-users-section__empty">
-        <p>{{ t('adminUsers.empty') }}</p>
-      </div>
+      <p v-else-if="filteredUsers.length === 0" class="c-admin-users-section__empty">
+        {{ t('adminUsers.empty') }}
+      </p>
 
       <ul
         v-else
@@ -450,13 +450,13 @@ onMounted(async () => {
             @click="openUserModal(user)"
           >
             <UserAvatar :src="user.avatar" :alt="user.name" size="md" class="c-admin-users-section__avatar" />
-            <div class="c-admin-users-section__info">
+            <span class="c-admin-users-section__info">
               <span class="c-admin-users-section__name">
                 <strong class="c-admin-users-section__first-name">{{ user.name }}</strong>
                 <span v-if="user.surname" class="c-admin-users-section__surname">{{ user.surname }}</span>
               </span>
               <span class="c-admin-users-section__email">{{ user.email }}</span>
-            </div>
+            </span>
             <span v-if="user.is_pending" class="c-admin-users-section__badge c-admin-users-section__badge--pending">{{
               t('domain.attendance.tentative')
             }}</span>
@@ -467,18 +467,16 @@ onMounted(async () => {
         </li>
       </ul>
 
-      <div v-if="!isLoading && !error && hasMoreUsers" class="c-admin-users-section__footer">
-        <button
-          type="button"
-          class="c-admin-users-section__footer-btn"
-          data-testid="toggle-full-users-btn"
-          @click="showAllUsers = !showAllUsers"
-        >
-          <span class="c-admin-users-section__footer-text">{{
-            isUsersListExpanded ? t('adminUsers.showLessList') : t('adminUsers.fullList')
-          }}</span>
-        </button>
-      </div>
+      <button
+        v-if="!isLoading && !error && hasMoreUsers"
+        type="button"
+        class="c-admin-users-section__footer-btn"
+        data-testid="toggle-full-users-btn"
+        :aria-expanded="isUsersListExpanded"
+        @click="showAllUsers = !showAllUsers"
+      >
+        {{ isUsersListExpanded ? t('adminUsers.showLessList') : t('adminUsers.fullList') }}
+      </button>
     </section>
 
     <!-- Modal de detall d'usuari -->

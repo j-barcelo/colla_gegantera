@@ -17,3 +17,17 @@ ion-alert button.alert-button {
 ion-alert button.alert-button.alert-button-role-cancel {
   color: var(--cl-text-muted);
 }
+
+@media (pointer: fine) {
+  ion-content::part(scroll) {
+    scrollbar-color: var(--cl-scrollbar-thumb) var(--cl-scrollbar-track);
+    scrollbar-width: auto;
+  }
+
+  :where(ion-modal:not(.c-attendance-confirm-modal) ion-content) {
+    --cl-scrollbar-thumb: color-mix(in srgb, var(--cl-light) 72%, transparent);
+    --cl-scrollbar-thumb-hover: color-mix(in srgb, var(--cl-light) 92%, transparent);
+    --cl-scrollbar-thumb-active: var(--cl-light);
+    --cl-scrollbar-track: color-mix(in srgb, var(--cl-dark) 22%, transparent);
+  }
+}

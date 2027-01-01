@@ -98,6 +98,10 @@ export default defineConfig(({ command, mode }) => {
       alias: [
         { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
         {
+          find: '@shared/styles/tools',
+          replacement: fileURLToPath(new URL('../shared/styles/_tools.scss', import.meta.url)),
+        },
+        {
           find: /^@shared\/styles(\/index(\.scss)?)?$/,
           replacement: fileURLToPath(new URL('../shared/styles/index.scss', import.meta.url)),
         },

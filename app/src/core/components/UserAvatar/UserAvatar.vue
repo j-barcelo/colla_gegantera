@@ -51,7 +51,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="c-user-avatar" :class="`c-user-avatar--${size}`">
+  <span class="c-user-avatar" :class="`c-user-avatar--${size}`">
     <img :src="resolvedSrc" :alt="resolvedAlt" class="c-user-avatar__img" />
 
     <template v-if="editable">
@@ -66,7 +66,7 @@ defineExpose({
         <ion-icon class="c-user-avatar__edit-icon" :icon="iconEdit" aria-hidden="true" />
       </button>
     </template>
-  </div>
+  </span>
 </template>
 
 <style lang="scss" src="./UserAvatar.scss"></style>

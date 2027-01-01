@@ -61,7 +61,7 @@ defineExpose({
       class="u-visually-hidden"
       @change="onFileChange"
     />
-    <AppButton type="button" :variant="buttonVariant" :disabled="disabled" :uppercase="false" @click="open">
+    <AppButton type="button" :variant="buttonVariant" :disabled="disabled" @click="open">
       <svg class="c-file-input__icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
         <path :d="pathUpload" />
       </svg>

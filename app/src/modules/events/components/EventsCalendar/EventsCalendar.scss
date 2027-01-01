@@ -1,4 +1,4 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-events-calendar {
   display: flex;
@@ -161,9 +161,9 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: to-rem(24);
+    gap: to-rem(6);
     min-height: 0;
-    padding: to-rem(22) to-rem(20) to-rem(96);
+    padding: to-rem(12) 0 to-rem(96);
     overflow-y: auto;
     list-style: none;
   }
@@ -176,8 +176,19 @@
     gap: to-rem(12);
     align-items: flex-start;
     width: 100%;
+    padding: to-rem(10) to-rem(20);
     text-align: start;
-    border-radius: to-rem(6);
+    border-radius: 0;
+    transition: background-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      background-color: color-mix(in srgb, var(--cl-dark) 6%, transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   &__when {

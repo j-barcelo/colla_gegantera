@@ -138,7 +138,7 @@ describe('AdminUsersSection.vue', () => {
   it('renders users list and counter', () => {
     const wrapper = mountSection();
 
-    expect(wrapper.find('h2').exists()).toBe(true);
+    expect(wrapper.find('h1').exists()).toBe(true);
     expect(wrapper.find('.c-admin-users-section__count-value').text()).toBe('2');
     const items = wrapper.findAll('li');
     expect(items).toHaveLength(2);

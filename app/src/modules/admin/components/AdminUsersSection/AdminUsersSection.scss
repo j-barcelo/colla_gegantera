@@ -1,6 +1,9 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-admin-users-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   width: 100%;
 
   &__page-header {
@@ -10,25 +13,30 @@
     padding-block: to-rem(14);
     padding-inline: to-rem(20);
     background-color: var(--cl-light);
-  }
 
-  &__actions {
-    display: flex;
-    gap: to-rem(12);
-    align-items: center;
-    justify-content: flex-start;
-    min-height: to-rem(28);
+    @include breakpoint('lg') {
+      padding-block: to-rem(28) to-rem(14);
+      padding-inline: 0 to-rem(28);
+    }
+
+    @include breakpoint('xl') {
+      padding-inline-end: 0;
+    }
   }
 
   &__back-btn {
+    @include reset-button;
+
     display: flex;
     align-items: center;
     justify-content: center;
+    min-height: to-rem(28);
     padding: 0;
     color: var(--cl-dark);
-    cursor: pointer;
-    background-color: transparent;
-    border: none;
+
+    @include breakpoint('lg') {
+      display: none;
+    }
 
     ion-icon {
       width: to-rem(26);
@@ -47,6 +55,10 @@
     font-weight: var(--fw-bold);
     color: var(--cl-dark);
     letter-spacing: to-rem(-0.5);
+
+    @include breakpoint('lg') {
+      margin-block-start: 0;
+    }
   }
 
   &__subbar {
@@ -68,23 +80,27 @@
     font-weight: var(--fw-bold);
   }
 
-  &__action-bar {
-    padding-block: to-rem(14);
-    padding-inline: to-rem(16);
-    background-color: var(--cl-dark);
-  }
-
   &__add-btn {
+    @include reset-button;
+
     display: flex;
     gap: to-rem(12);
     align-items: center;
     width: 100%;
+    padding-block: to-rem(14);
+    padding-inline: to-rem(16);
     color: var(--cl-light);
     text-align: start;
-    cursor: pointer;
-    background: transparent;
-    border: none;
+    background-color: var(--cl-dark);
     transition: opacity 0.2s ease;
+
+    @include breakpoint('lg') {
+      padding-inline: to-rem(28);
+    }
+
+    @include breakpoint('xl') {
+      display: none;
+    }
 
     @include font('text-sm');
 
@@ -99,18 +115,22 @@
   }
 
   &__list-section {
+    flex: 1;
     padding-block: to-rem(16) to-rem(24);
-    padding-inline: to-rem(16);
+    padding-inline: 0;
     color: var(--cl-light);
     background-color: var(--cl-primary);
+
+    @include breakpoint('lg') {
+      padding-block: 0 to-rem(24);
+    }
   }
 
   &__list {
     display: flex;
     flex-direction: column;
-    gap: to-rem(8);
+    gap: 0;
     padding: 0;
-    padding-inline-end: to-rem(14);
     margin: 0;
     scrollbar-gutter: stable;
     list-style: none;
@@ -118,6 +138,11 @@
     &--expanded {
       max-height: to-rem(520);
       overflow: hidden auto;
+
+      @include breakpoint('lg') {
+        max-height: none;
+        overflow: visible;
+      }
     }
   }
 
@@ -127,29 +152,28 @@
   }
 
   &__item-btn {
+    @include reset-button;
+
     display: flex;
     gap: to-rem(10);
     align-items: center;
     width: 100%;
     min-width: 0;
-    padding: to-rem(4) to-rem(8);
+    padding: to-rem(8) to-rem(20);
     font: inherit;
     color: inherit;
     text-align: start;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    border-radius: to-rem(8);
     transition: background-color 0.2s ease;
+
+    @include breakpoint('lg') {
+      gap: to-rem(14);
+      padding: to-rem(14) to-rem(28);
+    }
 
     &:hover,
     &:focus-visible {
-      background-color: rgb(0 0 0 / 10%);
+      background-color: color-mix(in srgb, var(--cl-dark) 10%, transparent);
     }
-  }
-
-  &__avatar {
-    flex-shrink: 0;
   }
 
   &__info {
@@ -160,10 +184,9 @@
   }
 
   &__name {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @include truncate;
+
     color: var(--cl-light);
-    white-space: nowrap;
 
     @include font('text-sm');
   }
@@ -178,10 +201,9 @@
   }
 
   &__email {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: rgb(255 255 255 / 80%);
-    white-space: nowrap;
+    @include truncate;
+
+    color: color-mix(in srgb, var(--cl-light) 80%, transparent);
 
     @include font('small');
   }
@@ -200,35 +222,30 @@
 
     &--pending {
       color: var(--cl-light);
-      background-color: rgb(0 0 0 / 40%);
+      background-color: color-mix(in srgb, var(--cl-dark) 40%, transparent);
     }
   }
 
-  &__footer {
-    margin-block-start: to-rem(24);
-    text-align: center;
-  }
-
   &__footer-btn {
-    padding: 0;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-  }
+    @include reset-button;
 
-  &__footer-text {
-    color: var(--cl-light);
-    text-decoration: underline;
+    display: block;
+    padding: 0;
+    margin-block-start: to-rem(24);
+    margin-inline: auto;
 
     @include font('text-sm');
+
+    color: var(--cl-light);
+    text-decoration: underline;
   }
 
   &__loading,
   &__error,
   &__empty {
+    display: block;
     padding: to-rem(32);
+    margin: 0;
     color: var(--cl-light);
     text-align: center;
   }

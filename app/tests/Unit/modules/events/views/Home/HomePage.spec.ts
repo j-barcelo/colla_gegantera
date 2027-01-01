@@ -327,19 +327,30 @@ describe('HomePage.vue', () => {
 
   it('allows admin to edit and delete an event from EventDetailModal', async () => {
     isAdminMock.value = true;
-    const sampleEvent = buildSampleEvent({ id: 15, title: 'Trobada editable' });
-    const updatedEvent = buildSampleEvent({ id: 15, title: 'Trobada editada' });
+    const attendees = [
+      { id: 1, name: 'Miquel', surname: 'Pons', avatar: null, companions_count: 0, performance_role: 'Portadors' },
+    ];
+    const sampleEvent = buildSampleEvent({ id: 15, title: 'Trobada editable', attendees });
+    const updatedEvent = buildSampleEvent({ id: 15, title: 'Trobada editada', attendees: undefined });
+    fetchEventMock.mockResolvedValueOnce(sampleEvent);
     updateEventMock.mockResolvedValueOnce(updatedEvent);
     eventsMock.value = [sampleEvent];
 
     const wrapper = mountHomePage();
+    const eventsList = wrapper.findComponent({ name: 'EventsList' });
     const detailModal = wrapper.findComponent({ name: 'EventDetailModal' });
     const formModal = wrapper.findComponent({ name: 'CreateEventModal' });
 
+    eventsList.vm.$emit('details-event', sampleEvent);
+    await wrapper.vm.$nextTick();
+
+    expect(detailModal.props('isOpen')).toBe(true);
     expect(detailModal.props('canManage')).toBe(true);
 
     await detailModal.vm.$emit('edit', sampleEvent);
+    await wrapper.vm.$nextTick();
     expect(formModal.props('isOpen')).toBe(true);
+    expect(detailModal.props('isOpen')).toBe(true);
     expect(formModal.props('event')).toEqual(sampleEvent);
 
     await formModal.vm.$emit('submit', {
@@ -352,6 +363,9 @@ describe('HomePage.vue', () => {
 
     expect(updateEventMock).toHaveBeenCalledWith(15, expect.objectContaining({ title: 'Trobada editada' }));
     expect(formModal.props('isOpen')).toBe(false);
+    expect(detailModal.props('isOpen')).toBe(true);
+    expect((detailModal.props('event') as EventItem).title).toBe('Trobada editada');
+    expect((detailModal.props('event') as EventItem).attendees).toEqual(attendees);
 
     await detailModal.vm.$emit('delete', sampleEvent);
     expect(alertPresentMock).toHaveBeenCalled();
@@ -400,5 +414,31 @@ describe('HomePage.vue', () => {
 
     expect(fetchCalendarYearMock).toHaveBeenCalledTimes(1);
     expect(fetchCalendarYearMock).toHaveBeenCalledWith(currentYear + 1, undefined);
+  });
+
+  it('renders both EventsList and EventsCalendar simultaneously on desktop viewports', async () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      media: '(min-width: 1024px)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as unknown as typeof window.matchMedia;
+
+    try {
+      isAdminMock.value = true;
+      eventsMock.value = [buildSampleEvent({ id: 1 }), buildSampleEvent({ id: 2 })];
+      const wrapper = mountHomePage();
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.findComponent({ name: 'EventsList' }).exists()).toBe(true);
+      expect(wrapper.findComponent({ name: 'EventsCalendar' }).exists()).toBe(true);
+      expect(wrapper.find('.c-home-page__header-main').text()).toContain(t('home.title'));
+      expect(wrapper.find('.c-home-page__header-aside [data-testid="create-event-desktop-btn"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="home-events-counter"]').text()).toContain(`2 ${t('home.counterSuffix')}`);
+      expect(fetchCalendarYearMock).toHaveBeenCalled();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

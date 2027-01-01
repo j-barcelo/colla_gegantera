@@ -7,6 +7,7 @@ import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { alertController, IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/vue';
 import {
+  AppButton,
   AppToggle,
   extractApiError,
   iconAdd,
@@ -129,14 +130,78 @@ const handleUnlink = async (colla: TrustedColla): Promise<void> => {
 </script>
 
 <template>
-  <ion-modal :is-open="isOpen" class="c-linked-colles-modal" @did-dismiss="handleClose">
+  <ion-modal
+    :is-open="isOpen"
+    class="c-linked-colles-modal"
+    aria-labelledby="linked-colles-modal-title"
+    @did-dismiss="handleClose"
+  >
     <SafeAreaStrip position="top" variant="light" />
 
     <ion-content class="c-linked-colles-modal__content">
       <div class="c-linked-colles-modal__inner">
         <header class="c-linked-colles-modal__header">
           <div class="c-linked-colles-modal__header-top">
-            <h2 class="c-linked-colles-modal__title">{{ t('adminUsers.linkedColles.modalTitle') }}</h2>
+            <h2 id="linked-colles-modal-title" class="c-linked-colles-modal__title">
+              {{ t('adminUsers.linkedColles.modalTitle') }}
+            </h2>
+
+            <div v-if="collaLinksEnabled" class="c-linked-colles-modal__desktop-action">
+              <div
+                v-if="isFabMenuOpen"
+                class="c-linked-colles-modal__desktop-backdrop"
+                aria-hidden="true"
+                @click="isFabMenuOpen = false"
+              />
+
+              <AppButton
+                type="button"
+                variant="outline-dark"
+                class="c-linked-colles-modal__desktop-trigger"
+                data-testid="linked-colles-desktop-add-btn"
+                :aria-expanded="isFabMenuOpen"
+                @click="isFabMenuOpen = !isFabMenuOpen"
+              >
+                <ion-icon :icon="isFabMenuOpen ? iconClose : iconAdd" aria-hidden="true" />
+                <span>{{ t('adminUsers.linkedColles.linkCollaAction') }}</span>
+              </AppButton>
+
+              <Transition
+                enter-active-class="c-linked-colles-modal__desktop-menu--animating"
+                leave-active-class="c-linked-colles-modal__desktop-menu--animating"
+                enter-from-class="c-linked-colles-modal__desktop-menu--hidden"
+                leave-to-class="c-linked-colles-modal__desktop-menu--hidden"
+              >
+                <div
+                  v-if="isFabMenuOpen"
+                  class="c-linked-colles-modal__desktop-menu"
+                  role="menu"
+                  data-testid="linked-colles-desktop-menu"
+                  :aria-label="t('adminUsers.linkedColles.fabMenuAriaLabel')"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="c-linked-colles-modal__desktop-option"
+                    data-testid="desktop-open-invitation-modal-btn"
+                    @click="openInvitationModal"
+                  >
+                    <span>{{ t('adminUsers.linkedColles.fabGenerateCode') }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="c-linked-colles-modal__desktop-option"
+                    data-testid="desktop-open-connect-colla-btn"
+                    @click="openConnectModal"
+                  >
+                    <span>{{ t('adminUsers.linkedColles.fabEnterCode') }}</span>
+                  </button>
+                </div>
+              </Transition>
+            </div>
+
             <button
               type="button"
               class="c-linked-colles-modal__close-btn"
@@ -168,18 +233,18 @@ const handleUnlink = async (colla: TrustedColla): Promise<void> => {
           </div>
         </header>
 
-        <section class="c-linked-colles-modal__list-section">
-          <div v-if="isLoading" class="c-linked-colles-modal__loading">
+        <section class="c-linked-colles-modal__list-section" :aria-label="t('adminUsers.linkedColles.modalTitle')">
+          <output v-if="isLoading" class="c-linked-colles-modal__loading">
             <ion-spinner name="crescent" />
-          </div>
+          </output>
 
-          <div v-else-if="!collaLinksEnabled" class="c-linked-colles-modal__empty" data-testid="colla-links-disabled-msg">
-            <p>{{ t('adminUsers.linkedColles.disabledMessage') }}</p>
-          </div>
+          <p v-else-if="!collaLinksEnabled" class="c-linked-colles-modal__empty" data-testid="colla-links-disabled-msg">
+            {{ t('adminUsers.linkedColles.disabledMessage') }}
+          </p>
 
-          <div v-else-if="trustedCollas.length === 0" class="c-linked-colles-modal__empty">
-            <p>{{ t('adminUsers.linkedColles.empty') }}</p>
-          </div>
+          <p v-else-if="trustedCollas.length === 0" class="c-linked-colles-modal__empty">
+            {{ t('adminUsers.linkedColles.empty') }}
+          </p>
 
           <ul v-else class="c-linked-colles-modal__list">
             <li
@@ -208,7 +273,7 @@ const handleUnlink = async (colla: TrustedColla): Promise<void> => {
       </div>
 
       <div
-        v-if="isFabMenuOpen"
+        v-if="collaLinksEnabled && isFabMenuOpen"
         class="c-linked-colles-modal__fab-backdrop"
         aria-hidden="true"
         @click="isFabMenuOpen = false"

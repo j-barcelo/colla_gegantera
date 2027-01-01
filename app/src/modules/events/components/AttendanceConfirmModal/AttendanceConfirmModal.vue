@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import ModalActionFooter from '@/core/components/ModalActionFooter/ModalActionFooter.vue';
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/core/components/UserAvatar/UserAvatar.vue';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { useAuth } from '@/modules/auth/composables/useAuth';
-import { IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/vue';
+import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import {
   formatAttendeesClipboardText,
   formatEventDateParts,
-  iconCheck,
   iconClose,
   iconContentCopy,
   iconLocationOnFilled,
@@ -122,7 +122,12 @@ const copyAttendeesList = async (): Promise<void> => {
 </script>
 
 <template>
-  <ion-modal :is-open="isOpen && !!event" class="c-attendance-confirm-modal" @did-dismiss="emit('close')">
+  <ion-modal
+    :is-open="isOpen && !!event"
+    class="c-attendance-confirm-modal"
+    aria-labelledby="attendance-confirm-modal-title"
+    @did-dismiss="emit('close')"
+  >
     <SafeAreaStrip position="top" variant="light" />
 
     <ion-content class="c-attendance-confirm-modal__content">
@@ -140,13 +145,13 @@ const copyAttendeesList = async (): Promise<void> => {
         </header>
 
         <div class="c-attendance-confirm-modal__summary">
-          <div class="c-attendance-confirm-modal__date">
+          <time :datetime="event.start_date" class="c-attendance-confirm-modal__date">
             <span class="c-attendance-confirm-modal__day">{{ dateParts.dayNumber }}</span>
-            <div class="c-attendance-confirm-modal__date-meta">
+            <span class="c-attendance-confirm-modal__date-meta">
               <span class="c-attendance-confirm-modal__time">{{ dateParts.time }}h</span>
               <span class="c-attendance-confirm-modal__month">{{ dateParts.monthName }}</span>
-            </div>
-          </div>
+            </span>
+          </time>
 
           <div class="c-attendance-confirm-modal__location">
             <ion-icon
@@ -167,8 +172,9 @@ const copyAttendeesList = async (): Promise<void> => {
         >
           <i18n-t
             v-if="step === 'confirm'"
+            id="attendance-confirm-modal-title"
             keypath="events.confirmModal.question"
-            tag="h1"
+            tag="h2"
             class="c-attendance-confirm-modal__title"
           >
             <template #event>
@@ -177,7 +183,9 @@ const copyAttendeesList = async (): Promise<void> => {
           </i18n-t>
 
           <template v-else>
-            <h1 class="c-attendance-confirm-modal__title">{{ t('events.confirmModal.successTitle') }}</h1>
+            <h2 id="attendance-confirm-modal-title" class="c-attendance-confirm-modal__title">
+              {{ t('events.confirmModal.successTitle') }}
+            </h2>
             <p class="c-attendance-confirm-modal__subtitle" data-testid="confirm-success-count">
               {{ t('events.confirmModal.willAttendPrefix') }}
               <strong>{{ event.attendees_count }}</strong>
@@ -278,53 +286,43 @@ const copyAttendeesList = async (): Promise<void> => {
               </li>
             </ul>
 
-            <div v-if="hasMoreAttendees" class="c-attendance-confirm-modal__full-list-wrap">
-              <button
-                type="button"
-                class="c-attendance-confirm-modal__full-list-btn"
-                data-testid="confirm-toggle-full-attendees-btn"
-                @click="showAllAttendees = !showAllAttendees"
-              >
-                {{ isAttendeesExpanded ? t('events.confirmModal.showLessList') : t('events.confirmModal.fullList') }}
-              </button>
-            </div>
+            <button
+              v-if="hasMoreAttendees"
+              type="button"
+              class="c-attendance-confirm-modal__full-list-btn"
+              data-testid="confirm-toggle-full-attendees-btn"
+              :aria-expanded="isAttendeesExpanded"
+              @click="showAllAttendees = !showAllAttendees"
+            >
+              {{ isAttendeesExpanded ? t('events.confirmModal.showLessList') : t('events.confirmModal.fullList') }}
+            </button>
           </template>
         </section>
 
-        <footer class="c-attendance-confirm-modal__footer">
-          <template v-if="step === 'confirm'">
-            <button
-              type="button"
-              class="c-attendance-confirm-modal__cancel-btn"
-              data-testid="confirm-modal-cancel-btn"
-              @click="emit('close')"
-            >
-              {{ t('common.cancel') }}
-            </button>
+        <ModalActionFooter
+          v-if="step === 'confirm'"
+          variant="light"
+          layout="column"
+          submit-type="button"
+          :submit-label="t('events.confirmModal.confirm')"
+          :is-loading="isSubmitting"
+          cancel-test-id="confirm-modal-cancel-btn"
+          submit-test-id="confirm-modal-submit-btn"
+          @cancel="emit('close')"
+          @submit="handleConfirm"
+        />
 
-            <button
-              type="button"
-              class="c-attendance-confirm-modal__confirm-btn"
-              data-testid="confirm-modal-submit-btn"
-              :disabled="isSubmitting"
-              @click="handleConfirm"
-            >
-              <ion-spinner v-if="isSubmitting" name="crescent" />
-              <ion-icon v-else :icon="iconCheck" aria-hidden="true" />
-              <span>{{ t('events.confirmModal.confirm') }}</span>
-            </button>
-          </template>
-
-          <button
-            v-else
-            type="button"
-            class="c-attendance-confirm-modal__accept-btn"
-            data-testid="confirm-modal-accept-btn"
-            @click="emit('close')"
-          >
-            {{ t('events.confirmModal.accept') }}
-          </button>
-        </footer>
+        <ModalActionFooter
+          v-else
+          variant="light"
+          layout="column"
+          submit-type="button"
+          submit-icon=""
+          hide-cancel
+          :submit-label="t('events.confirmModal.accept')"
+          submit-test-id="confirm-modal-accept-btn"
+          @submit="emit('close')"
+        />
       </div>
     </ion-content>
 

@@ -1,6 +1,9 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
 
 .c-user-detail-modal {
+  @include responsive-dialog;
+
   --background: var(--cl-dark);
 
   &__content {
@@ -13,61 +16,20 @@
     min-height: 100%;
   }
 
-  &__security-section {
-    flex: 1;
+  &__header {
+    position: relative;
+    box-sizing: border-box;
     width: 100%;
-    padding-block: to-rem(40) to-rem(48);
+    min-height: to-rem(180);
+    padding-block: to-rem(52) to-rem(36);
     padding-inline: to-rem(20);
-    background-color: var(--cl-dark);
-  }
-
-  &__action-btn {
-    min-width: to-rem(260);
-  }
-
-  &__close-btn {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: to-rem(40);
-    height: to-rem(40);
-    padding: 0;
     color: var(--cl-light);
-    cursor: pointer;
-    background: transparent;
-    border: none;
+    background-color: var(--cl-primary);
 
-    @include font('title-md');
-
-    ion-icon {
-      width: to-rem(40);
-      height: to-rem(40);
-    }
-
-    &:hover {
-      opacity: 80%;
-    }
-  }
-}
-
-.c-profile-header {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: to-rem(180);
-  padding-block: to-rem(52) to-rem(36);
-  padding-inline: to-rem(20);
-  color: var(--cl-light);
-  background-color: var(--cl-primary);
-
-  &__top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    @include band-rail(to-rem(760));
   }
 
-  &__text {
+  &__header-text {
     display: flex;
     flex-direction: column;
     gap: to-rem(12);
@@ -89,30 +51,38 @@
     @include font('text-sm');
   }
 
-  &__logout {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: to-rem(28);
-    height: to-rem(28);
-    padding: 0;
-    margin-block-start: to-rem(6);
-    color: var(--cl-light);
-    cursor: pointer;
-    background: transparent;
-    border: none;
-
-    @include font('text-lg');
-
-    &:hover {
-      opacity: 80%;
-    }
-  }
-
   &__avatar-wrapper {
     position: absolute;
     inset-block-end: to-rem(-66);
     inset-inline-end: to-rem(30);
     z-index: 2;
+
+    @include breakpoint('lg') {
+      inset-inline-end: calc((100% - #{to-rem(760)}) / 2);
+    }
+  }
+
+  &__security-section {
+    flex: 1;
+    width: 100%;
+    padding-block: to-rem(40) to-rem(48);
+    padding-inline: to-rem(20);
+    background-color: var(--cl-dark);
+
+    @include band-rail(to-rem(760));
+  }
+
+  &__details,
+  &__roles {
+    @include band-rail(to-rem(760));
+  }
+
+  &__action-btn {
+    min-width: to-rem(260);
+  }
+
+  &__close-btn {
+    @include modal-close-button(var(--cl-light));
+    @include modal-close-corner;
   }
 }

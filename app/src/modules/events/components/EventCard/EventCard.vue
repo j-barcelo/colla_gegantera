@@ -36,34 +36,38 @@ const effectiveStatus = computed<AttendanceStatus>(() => props.status ?? (props.
 </script>
 
 <template>
-  <article class="c-event-card" @click="emit('click')">
+  <article class="c-event-card" :class="{ 'c-event-card--choosing': isChoosing }" @click="emit('click')">
     <h2 class="c-event-card__title">{{ title }}</h2>
 
     <div class="c-event-card__main">
-      <AttendanceToggle
-        v-model:choosing="isChoosing"
-        :status="effectiveStatus"
-        @select-status="emit('update-status', $event)"
-      />
-
-      <div v-if="!isChoosing" class="c-event-card__date">
-        <span class="c-event-card__day">{{ dayNumber }}</span>
-        <span class="c-event-card__month">{{ monthName }}</span>
+      <div class="c-event-card__toggle">
+        <AttendanceToggle
+          v-model:choosing="isChoosing"
+          :status="effectiveStatus"
+          @select-status="emit('update-status', $event)"
+        />
       </div>
 
-      <div class="c-event-card__meta">
-        <div class="c-event-card__meta-item">
-          <ion-icon :icon="iconLocationOn" aria-hidden="true" />
-          <span>{{ location }}</span>
-        </div>
-        <div class="c-event-card__meta-item">
-          <ion-icon :icon="iconSchedule" aria-hidden="true" />
-          <span>{{ time }}</span>
+      <div class="c-event-card__when-where">
+        <time class="c-event-card__date">
+          <span class="c-event-card__day">{{ dayNumber }}</span>
+          <span class="c-event-card__month">{{ monthName }}</span>
+        </time>
+
+        <div class="c-event-card__meta">
+          <div class="c-event-card__meta-item">
+            <ion-icon :icon="iconLocationOn" aria-hidden="true" />
+            <span>{{ location }}</span>
+          </div>
+          <div class="c-event-card__meta-item">
+            <ion-icon :icon="iconSchedule" aria-hidden="true" />
+            <time>{{ time }}</time>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="c-event-card__footer">
+    <footer class="c-event-card__footer">
       <div class="c-event-card__attendance">
         <p class="c-event-card__count">
           {{ t('events.attendeesCount') }} <strong>{{ t('events.peopleCount', { count: attendeesCount }) }}</strong>
@@ -83,7 +87,7 @@ const effectiveStatus = computed<AttendanceStatus>(() => props.status ?? (props.
       >
         {{ t('events.detailsButton') }}
       </AppButton>
-    </div>
+    </footer>
   </article>
 </template>
 

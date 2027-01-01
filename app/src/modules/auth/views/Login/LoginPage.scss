@@ -1,10 +1,12 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-login-page {
   background-color: var(--cl-primary);
 }
 
 .c-login-content {
+  @include scrollbar-dark;
+
   --background: var(--cl-primary);
 }
 

@@ -7,16 +7,38 @@
   width: 100%;
 
   &__hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     overflow: hidden;
     background-color: var(--cl-dark);
   }
 
+  &__backdrop {
+    @include poster-backdrop;
+  }
+
   &__poster {
+    position: relative;
+    z-index: 1;
     display: block;
-    width: 100%;
-    max-height: to-rem(420);
-    object-fit: cover;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: to-rem(460);
+    margin-inline: auto;
+    object-fit: contain;
+
+    @include breakpoint('md') {
+      max-height: to-rem(600);
+    }
+
+    @include breakpoint('lg') {
+      max-width: to-rem(820);
+      max-height: to-rem(720);
+    }
   }
 
   &__header {
@@ -24,12 +46,18 @@
     padding-inline: to-rem(20);
     color: var(--cl-light);
     background-color: var(--cl-primary);
+
+    @include band-rail;
+
+    @include breakpoint('lg') {
+      padding-block: to-rem(32) to-rem(24);
+    }
   }
 
   &__title {
     margin: 0;
 
-    @include font('text-lg', 1.15);
+    @include font('text-lg');
 
     font-weight: var(--fw-bold);
     color: var(--cl-light);
@@ -43,14 +71,14 @@
     align-items: baseline;
     margin-block-start: to-rem(20);
 
-    @include font('text-sm', 1);
+    @include font('text-sm');
 
     color: var(--cl-light);
   }
 
   &__date-label {
     strong {
-      @include font('text-lg', 1);
+      @include font('text-lg');
 
       font-weight: var(--fw-bold);
     }
@@ -84,6 +112,12 @@
     padding-inline: to-rem(20);
     color: var(--cl-dark);
     background-color: var(--cl-light);
+
+    @include band-rail;
+
+    @include breakpoint('lg') {
+      padding-block: to-rem(24);
+    }
   }
 
   &__location-row {
@@ -120,6 +154,12 @@
     padding-inline: to-rem(20);
     color: var(--cl-light);
     background-color: var(--cl-dark);
+
+    @include band-rail;
+
+    @include breakpoint('lg') {
+      padding-block: to-rem(56);
+    }
   }
 
   &__description {
@@ -135,6 +175,12 @@
     padding-inline: to-rem(20);
     color: var(--cl-dark);
     background-color: var(--cl-light);
+
+    @include band-rail;
+
+    @include breakpoint('lg') {
+      padding-block: to-rem(44);
+    }
   }
 
   &__section-title {
@@ -195,6 +241,12 @@
     padding-inline: to-rem(20);
     color: var(--cl-light);
     background-color: var(--cl-primary);
+
+    @include band-rail;
+
+    @include breakpoint('lg') {
+      padding-block: to-rem(44) to-rem(56);
+    }
   }
 
   &__status-row {
@@ -250,9 +302,16 @@
     padding-inline: to-rem(20);
     margin-inline: to-rem(-20);
     border-top: to-rem(1) solid var(--cl-light);
+
+    @include breakpoint('lg') {
+      padding-inline: 0;
+      margin-inline: 0;
+    }
   }
 
   &__copy-btn {
+    @include reset-button;
+
     position: absolute;
     inset-block-start: to-rem(14);
     inset-inline-end: to-rem(20);
@@ -261,9 +320,10 @@
     justify-content: center;
     padding: to-rem(4);
     color: var(--cl-light);
-    cursor: pointer;
-    background: transparent;
-    border: none;
+
+    @include breakpoint('lg') {
+      inset-inline-end: 0;
+    }
   }
 
   &__attendees {
@@ -302,6 +362,8 @@
   }
 
   &__full-list-btn {
+    @include reset-button;
+
     align-self: center;
     padding: to-rem(4) to-rem(12);
 
@@ -310,8 +372,5 @@
     font-weight: var(--fw-regular);
     color: var(--cl-light);
     text-decoration: underline;
-    cursor: pointer;
-    background: transparent;
-    border: none;
   }
 }

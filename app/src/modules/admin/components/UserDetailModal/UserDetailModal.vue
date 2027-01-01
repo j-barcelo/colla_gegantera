@@ -5,6 +5,7 @@ import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/core/components/UserAvatar/UserAvatar.vue';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
+import { formatUserHandle } from '@/core/utils/user';
 import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import type { User } from '@/modules/auth/types/auth';
 import { AppButton, iconClose, t } from '@shared';
@@ -39,42 +40,40 @@ defineExpose({
   },
 });
 
-const userHandle = computed(() => {
-  if (props.user?.username) return `#${props.user.username.replace(/^#/, '')}`;
-  if (props.user?.email) return `#${props.user.email.split('@')[0]}`;
-  if (props.user?.name) return `#${props.user.name.toLowerCase().replace(/\s+/g, '')}`;
-  return '#usuari';
-});
+const userHandle = computed(() => formatUserHandle(props.user));
 </script>
 
 <template>
-  <ion-modal :is-open="isOpen && !!user" class="c-user-detail-modal" @did-dismiss="emit('close')">
+  <ion-modal
+    :is-open="isOpen && !!user"
+    class="c-user-detail-modal"
+    aria-labelledby="user-modal-title"
+    @did-dismiss="emit('close')"
+  >
     <SafeAreaStrip position="top" variant="primary" />
 
     <ion-content class="c-user-detail-modal__content">
       <div v-if="user" class="c-user-detail-modal__inner">
-        <!-- Cyan Hero Header igual que ProfilePage -->
-        <header class="c-profile-header">
-          <div class="c-profile-header__top">
-            <div class="c-profile-header__text">
-              <h1 id="user-modal-title" class="c-profile-header__title">
-                {{ user.is_pending ? t('profile.modals.pendingInvitation') : t('profile.details.title') }}
-              </h1>
-              <p class="c-profile-header__handle">{{ userHandle }}</p>
-            </div>
-
-            <button
-              type="button"
-              class="c-user-detail-modal__close-btn"
-              data-testid="close-modal-btn"
-              :aria-label="t('common.close')"
-              @click="emit('close')"
-            >
-              <ion-icon :icon="iconClose" aria-hidden="true" />
-            </button>
+        <!-- Capçalera blava del modal d'usuari -->
+        <header class="c-user-detail-modal__header">
+          <div class="c-user-detail-modal__header-text">
+            <h2 id="user-modal-title" class="c-user-detail-modal__title">
+              {{ user.is_pending ? t('profile.modals.pendingInvitation') : t('profile.details.title') }}
+            </h2>
+            <p class="c-user-detail-modal__handle">{{ userHandle }}</p>
           </div>
 
-          <div class="c-profile-header__avatar-wrapper">
+          <button
+            type="button"
+            class="c-user-detail-modal__close-btn"
+            data-testid="close-modal-btn"
+            :aria-label="t('common.close')"
+            @click="emit('close')"
+          >
+            <ion-icon :icon="iconClose" aria-hidden="true" />
+          </button>
+
+          <div class="c-user-detail-modal__avatar-wrapper">
             <UserAvatar
               ref="avatarComponentRef"
               :src="user.avatar"
@@ -88,9 +87,19 @@ const userHandle = computed(() => {
         </header>
 
         <!-- Components reutilitzats exactament iguals per a registrats i pendents -->
-        <ProfileDetails :user="user" :editable="true" @edit="emit('edit-details')" />
+        <ProfileDetails
+          :user="user"
+          :editable="true"
+          class="c-user-detail-modal__details"
+          @edit="emit('edit-details')"
+        />
 
-        <ProfileRoles :user="user" :editable="true" @edit="emit('edit-roles')" />
+        <ProfileRoles
+          :user="user"
+          :editable="true"
+          class="c-user-detail-modal__roles"
+          @edit="emit('edit-roles')"
+        />
 
         <section class="c-user-detail-modal__security-section">
           <AppButton

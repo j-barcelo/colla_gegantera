@@ -1,10 +1,13 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
 
 .c-connect-colla-page {
   background-color: var(--cl-primary);
 }
 
 .c-connect-colla-content {
+  @include scrollbar-dark;
+
   --background: var(--cl-primary);
 }
 
@@ -26,26 +29,7 @@
   }
 
   &__close {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: to-rem(40);
-    height: to-rem(40);
-    padding: 0;
-    color: var(--cl-light);
-    cursor: pointer;
-    background: transparent;
-    border: none;
-
-    ion-icon {
-      width: to-rem(40);
-      height: to-rem(40);
-    }
-
-    &:hover {
-      opacity: 80%;
-    }
+    @include modal-close-button(var(--cl-light));
   }
 
   &__main {
@@ -82,6 +66,14 @@
     width: 100%;
     max-width: to-rem(360);
     margin-inline: auto;
+
+    @include breakpoint('md') {
+      max-width: to-rem(440);
+      padding: to-rem(36) to-rem(32);
+      background-color: color-mix(in srgb, var(--cl-dark) 12%, transparent);
+      border: to-rem(1) solid color-mix(in srgb, var(--cl-light) 20%, transparent);
+      border-radius: $border-radius-base;
+    }
   }
 
   &__title {
@@ -108,6 +100,12 @@
     width: 100%;
     padding-block-start: to-rem(24);
     margin-block-start: auto;
+
+    @include breakpoint('md') {
+      max-width: to-rem(440);
+      padding-block-end: to-rem(32);
+      margin-inline: auto;
+    }
   }
 
   &__submit-full {
@@ -119,7 +117,7 @@
     min-height: to-rem(48);
     padding: to-rem(10) to-rem(16);
 
-    @include font('text-sm', 1.2);
+    @include font('text-sm');
 
     color: var(--cl-primary);
     cursor: pointer;
@@ -127,6 +125,10 @@
     border: none;
     border-start-start-radius: to-rem(8);
     border-start-end-radius: to-rem(8);
+
+    @include breakpoint('md') {
+      border-radius: $border-radius-xs;
+    }
 
     &:disabled {
       cursor: not-allowed;

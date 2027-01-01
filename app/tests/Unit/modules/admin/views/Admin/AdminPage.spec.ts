@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
+import { t } from '@shared/modules/i18n/instance';
 import AdminPage from '@/modules/admin/views/Admin/AdminPage.vue';
 
 const navigateMock = vi.fn();
@@ -66,6 +67,8 @@ describe('AdminPage.vue', () => {
     };
   });
 
+const openAddUserModalMock = vi.fn();
+
   const mountAdminPage = () =>
     mount(AdminPage, {
       global: {
@@ -77,6 +80,9 @@ describe('AdminPage.vue', () => {
           AdminUsersSection: {
             name: 'AdminUsersSection',
             template: '<div><button data-testid="back-btn" @click="$emit(\'back\')" /></div>',
+            methods: {
+              openAddUserModal: openAddUserModalMock,
+            },
           },
           EditBrandingModal: {
             name: 'EditBrandingModal',
@@ -133,5 +139,29 @@ describe('AdminPage.vue', () => {
 
     expect(updateDefaultLocaleMock).toHaveBeenCalledWith('es');
     expect(notifyMock).toHaveBeenCalled();
+  });
+
+  it('switches desktop tab state classes between users and settings panels', async () => {
+    const wrapper = mountAdminPage();
+
+    const usersTab = wrapper.find('[data-testid="admin-tab-users"]');
+    const settingsTab = wrapper.find('[data-testid="admin-tab-settings"]');
+
+    expect(usersTab.attributes('aria-current')).toBe('page');
+    expect(settingsTab.text()).toBe(t('adminUsers.collaSettingsTab'));
+    expect(wrapper.find('.c-admin-page__users-col').classes()).not.toContain('c-admin-page__panel--hidden-desktop');
+    expect(wrapper.find('.c-admin-page__settings').classes()).toContain('c-admin-page__panel--hidden-desktop');
+
+    const desktopAddBtn = wrapper.find('[data-testid="desktop-add-user-btn"]');
+    expect(desktopAddBtn.exists()).toBe(true);
+    await desktopAddBtn.trigger('click');
+    expect(openAddUserModalMock).toHaveBeenCalledTimes(1);
+
+    await settingsTab.trigger('click');
+
+    expect(settingsTab.attributes('aria-current')).toBe('page');
+    expect(wrapper.find('.c-admin-page__users-col').classes()).toContain('c-admin-page__panel--hidden-desktop');
+    expect(wrapper.find('[data-testid="desktop-add-user-btn"]').exists()).toBe(false);
+    expect(wrapper.find('.c-admin-page__settings').classes()).not.toContain('c-admin-page__panel--hidden-desktop');
   });
 });

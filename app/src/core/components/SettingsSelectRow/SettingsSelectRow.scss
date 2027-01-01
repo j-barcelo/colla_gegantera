@@ -1,10 +1,15 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-settings-select-row {
   position: relative;
   width: 100%;
 
   &__trigger {
+    @include reset-button;
+
+    --row-fg: var(--cl-dark);
+    --row-bg: var(--cl-light);
+    --row-hover-bg: var(--cl-surface-muted);
     --row-value-color: var(--cl-text-muted);
 
     position: relative;
@@ -16,30 +21,31 @@
     width: 100%;
     padding-block: to-rem(16);
     padding-inline: to-rem(20);
+    color: var(--row-fg);
     text-align: start;
-    cursor: pointer;
-    border: none;
+    background-color: var(--row-bg);
     transition: background-color 0.15s ease;
 
-    &--light {
-      color: var(--cl-dark);
-      background-color: var(--cl-light);
-
-      &:hover,
-      &:focus-visible {
-        background-color: var(--cl-surface-muted);
-      }
+    @include breakpoint('lg') {
+      padding-inline: to-rem(4);
     }
 
-    &--dark {
+    &:hover,
+    &:focus-visible {
+      background-color: var(--row-hover-bg);
+    }
+
+    &--responsive-light {
+      --row-fg: var(--cl-light);
+      --row-bg: transparent;
+      --row-hover-bg: color-mix(in srgb, var(--cl-light) 8%, transparent);
       --row-value-color: var(--cl-text-subtle);
 
-      color: var(--cl-light);
-      background-color: transparent;
-
-      &:hover,
-      &:focus-visible {
-        background-color: rgb(255 255 255 / 8%);
+      @include breakpoint('lg') {
+        --row-fg: var(--cl-dark);
+        --row-bg: var(--cl-light);
+        --row-hover-bg: var(--cl-surface-muted);
+        --row-value-color: var(--cl-text-muted);
       }
     }
 
@@ -107,7 +113,7 @@
   }
 
   &__menu {
-    @include dropdown-menu;
+    @include dropdown-menu(true);
 
     inset-inline: auto to-rem(20);
     width: auto;
@@ -115,8 +121,11 @@
     max-width: calc(100% - #{to-rem(40)});
     padding-block: to-rem(6);
     margin-block-start: to-rem(4);
-    border: to-rem(1) solid var(--cl-border-light);
     border-radius: to-rem(8);
+
+    @include breakpoint('lg') {
+      inset-inline: auto to-rem(4);
+    }
   }
 
   &__option {

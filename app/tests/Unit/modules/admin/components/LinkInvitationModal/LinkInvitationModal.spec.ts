@@ -52,14 +52,29 @@ describe('LinkInvitationModal.vue', () => {
     await flushPromises();
 
     expect(wrapper.find('[data-testid="invitation-code-value"]').text()).toBe('K7M-4PX');
+    expect(wrapper.find('[data-testid="invitation-panel-code"]').classes()).not.toContain(
+      'c-link-invitation-modal__panel--inactive',
+    );
+    expect(wrapper.find('[data-testid="invitation-panel-qr"]').classes()).toContain(
+      'c-link-invitation-modal__panel--inactive',
+    );
 
     await wrapper.find('[data-testid="invitation-tab-qr"]').trigger('click');
     const qrImg = wrapper.find('[data-testid="invitation-qr-image"]');
     expect(qrImg.exists()).toBe(true);
     expect(qrImg.attributes('src')).toContain('data:image/svg+xml');
+    expect(wrapper.find('[data-testid="invitation-panel-qr"]').classes()).not.toContain(
+      'c-link-invitation-modal__panel--inactive',
+    );
+    expect(wrapper.find('[data-testid="invitation-panel-code"]').classes()).toContain(
+      'c-link-invitation-modal__panel--inactive',
+    );
 
     await wrapper.find('[data-testid="invitation-tab-code"]').trigger('click');
     expect(wrapper.find('[data-testid="invitation-code-value"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="invitation-panel-code"]').classes()).not.toContain(
+      'c-link-invitation-modal__panel--inactive',
+    );
   });
 
   it('uses native Share API when available and skips clipboard on cancellation', async () => {

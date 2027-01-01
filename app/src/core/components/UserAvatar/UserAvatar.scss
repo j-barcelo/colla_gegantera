@@ -1,6 +1,10 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-user-avatar {
+  --avatar-edit-bottom: #{to-rem(-10)};
+  --avatar-edit-end: 0;
+  --avatar-edit-size: #{to-rem(40)};
+
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
@@ -34,13 +38,13 @@
 
   &__edit-badge {
     position: absolute;
-    inset-block-end: to-rem(-10);
-    inset-inline-end: 0;
+    inset-block-end: var(--avatar-edit-bottom);
+    inset-inline-end: var(--avatar-edit-end);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: to-rem(40);
-    height: to-rem(40);
+    width: var(--avatar-edit-size);
+    height: var(--avatar-edit-size);
     padding: 0;
     color: var(--cl-light);
     cursor: pointer;

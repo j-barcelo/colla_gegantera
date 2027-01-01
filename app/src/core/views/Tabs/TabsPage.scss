@@ -1,4 +1,4 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-app-tab-bar {
   --tab-bar-item-color: var(--cl-text-subtle);
@@ -8,6 +8,10 @@
   height: to-rem(54);
   padding-block-end: 0;
   padding-inline: to-rem(8);
+
+  @include breakpoint('lg') {
+    display: none;
+  }
 
   &--dark {
     --tab-bar-item-color: var(--cl-light);

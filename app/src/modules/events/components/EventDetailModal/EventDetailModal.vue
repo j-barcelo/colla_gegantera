@@ -141,6 +141,7 @@ watch(
         :event="event"
         :locale="locale"
         :show-attendance="true"
+        heading-tag="h2"
         @update-status="(targetEvent, status) => emit('update-status', targetEvent, status)"
         @copy-attendees="emit('copy-attendees', $event)"
       />

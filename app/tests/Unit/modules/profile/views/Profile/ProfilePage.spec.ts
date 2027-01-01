@@ -354,4 +354,23 @@ describe('ProfilePage.vue', () => {
     await flushPromises();
     expect(setLocaleMock).toHaveBeenLastCalledWith(null);
   });
+
+  it('switches desktop tab state classes between details and preferences panels', async () => {
+    const wrapper = mountProfilePage();
+
+    const detailsTab = wrapper.find('[data-testid="profile-tab-details"]');
+    const preferencesTab = wrapper.find('[data-testid="profile-tab-preferences"]');
+
+    expect(detailsTab.attributes('aria-current')).toBe('page');
+    expect(wrapper.find('.c-profile-view__details-grid').classes()).not.toContain(
+      'c-profile-view__panel--hidden-desktop',
+    );
+    expect(wrapper.find('.c-profile-view__security').classes()).toContain('c-profile-view__panel--hidden-desktop');
+
+    await preferencesTab.trigger('click');
+
+    expect(preferencesTab.attributes('aria-current')).toBe('page');
+    expect(wrapper.find('.c-profile-view__details-grid').classes()).toContain('c-profile-view__panel--hidden-desktop');
+    expect(wrapper.find('.c-profile-view__security').classes()).not.toContain('c-profile-view__panel--hidden-desktop');
+  });
 });

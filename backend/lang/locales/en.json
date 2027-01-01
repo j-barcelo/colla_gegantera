@@ -25,6 +25,7 @@
       "edit": "Edit",
       "search": "Search",
       "accept": "OK",
+      "or": "or",
       "closeNotification": "Close notification",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
@@ -223,9 +224,14 @@
     },
     "navigation": {
       "tabsAriaLabel": "Main application navigation",
+      "sidebarAriaLabel": "Sidebar navigation",
       "home": "Home",
       "gallery": "Gallery",
-      "profile": "You"
+      "profile": "You",
+      "admin": "Administration",
+      "userProfileAriaLabel": "Go to my profile",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar"
     },
     "home": {
       "title": "Confirm attendance",
@@ -233,8 +239,11 @@
       "notificationsAriaLabel": "View notices and announcements ({count} new)",
       "calendarViewAriaLabel": "Calendar view",
       "listViewAriaLabel": "List view",
+      "createEventAction": "New event",
       "createEventAriaLabel": "Create new event",
       "createEventMenuAriaLabel": "Event type to create",
+      "counterSuffixSingular": "upcoming event",
+      "counterSuffix": "upcoming events",
       "filters": {
         "assaig": "Rehearsals",
         "trobada": "Events",
@@ -244,6 +253,7 @@
     },
     "gallery": {
       "title": "Gallery",
+      "uploadAction": "Upload images",
       "uploadAriaLabel": "Upload images to gallery",
       "uploadSuccess": "Image uploaded successfully.",
       "uploadMultipleSuccess": "{count} images uploaded successfully.",
@@ -290,7 +300,8 @@
         "noRoles": "No roles assigned"
       },
       "preferences": {
-        "title": "Preferences"
+        "title": "Preferences",
+        "tabTitle": "Preferences & security"
       },
       "security": {
         "title": "Security",
@@ -369,6 +380,7 @@
       "cancelAuthSuccessMessage": "Authorization cancelled successfully.",
       "deleteSuccessMessage": "User deleted successfully.",
       "settingsTitle": "Settings",
+      "collaSettingsTab": "Colla settings",
       "branding": {
         "editAction": "Customize appearance",
         "modalTitle": "Customize appearance",
@@ -401,6 +413,7 @@
         "disabledMessage": "Colla linking is disabled. Enable it to manage colles and share events.",
         "settingsUpdatedSuccess": "Linking settings updated.",
         "counterSuffix": "colles",
+        "linkCollaAction": "Link colla",
         "fabAriaLabel": "Options to link colles",
         "fabMenuAriaLabel": "Linking actions",
         "fabGenerateCode": "Generate code",

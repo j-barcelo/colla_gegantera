@@ -1,87 +1,14 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
 
 .c-edit-branding-modal {
-  --background: var(--cl-primary);
-
-  &__content {
-    --background: var(--cl-primary);
-  }
+  @include fullscreen-modal(space-between, to-rem(20), var(--cl-primary), true);
 
   &__inner {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
-    padding-block: calc(#{to-rem(40)} + var(--ion-safe-area-top, 0px)) 0;
-    padding-inline: 0;
-    color: var(--cl-light);
-    background-color: var(--cl-primary);
     transition: background-color 0.2s ease;
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
-  }
-
-  &__header {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: to-rem(440);
-    padding-inline: to-rem(20);
-    margin-block-end: to-rem(20);
-    margin-inline: auto;
-  }
-
-  &__title {
-    margin: 0;
-    font-weight: var(--fw-bold);
-    color: var(--cl-light);
-
-    @include font('text-lg');
-  }
-
-  &__close {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: to-rem(40);
-    height: to-rem(40);
-    padding: 0;
-    color: var(--cl-light);
-    cursor: pointer;
-    background-color: transparent;
-    border: none;
-
-    @include font('title-md');
-
-    ion-icon {
-      width: to-rem(40);
-      height: to-rem(40);
-    }
-
-    &:hover {
-      opacity: 80%;
-    }
-  }
-
-  &__form {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    width: 100%;
-  }
-
-  &__fields {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: to-rem(440);
-    padding-inline: to-rem(20);
-    margin-inline: auto;
   }
 }

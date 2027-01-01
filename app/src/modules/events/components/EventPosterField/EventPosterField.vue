@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import { pickSingleImage } from '@/core/services/imagePicker';
 import { IonIcon } from '@ionic/vue';
-import { AppButton, iconPhotoCamera, useNotification, t } from '@shared';
+import { AppButton, iconDelete, iconPhotoCamera, useNotification, t } from '@shared';
 
 interface Props {
-  id?: string;
-  label: string;
   previewUrl?: string;
   disabled?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
-  id: 'event-poster-input',
   previewUrl: '',
   disabled: false,
 });
@@ -37,12 +34,16 @@ const triggerPicker = async (): Promise<void> => {
 </script>
 
 <template>
-  <div class="c-event-poster-field">
-    <div v-if="previewUrl" class="c-event-poster-field__preview">
-      <img :src="previewUrl" :alt="t('events.createModal.posterAlt')" class="c-event-poster-field__img" />
+  <div class="c-event-poster-field" :class="{ 'c-event-poster-field--has-preview': Boolean(previewUrl) }">
+    <template v-if="previewUrl">
+      <div class="c-event-poster-field__frame">
+        <img :src="previewUrl" :alt="t('events.createModal.posterAlt')" class="c-event-poster-field__img" />
+        <img :src="previewUrl" alt="" aria-hidden="true" class="c-event-poster-field__backdrop" />
+      </div>
       <div class="c-event-poster-field__actions">
         <AppButton type="button" variant="outline-light" :disabled="disabled" @click="triggerPicker">
-          {{ t('events.createModal.changePoster') }}
+          <ion-icon :icon="iconPhotoCamera" class="c-event-poster-field__action-icon" aria-hidden="true" />
+          <span>{{ t('events.createModal.changePoster') }}</span>
         </AppButton>
         <AppButton
           type="button"
@@ -51,10 +52,11 @@ const triggerPicker = async (): Promise<void> => {
           :disabled="disabled"
           @click="emit('remove')"
         >
-          {{ t('events.createModal.removePoster') }}
+          <ion-icon :icon="iconDelete" class="c-event-poster-field__action-icon" aria-hidden="true" />
+          <span>{{ t('events.createModal.removePoster') }}</span>
         </AppButton>
       </div>
-    </div>
+    </template>
 
     <AppButton
       v-else

@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
-import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { pickMultipleImages } from '@/core/services/imagePicker';
-import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import { useAuth } from '@/modules/auth/composables/useAuth';
-import { alertController, IonContent, IonIcon, IonModal, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import GalleryPreviewModal from '@/modules/gallery/components/GalleryPreviewModal/GalleryPreviewModal.vue';
+import { alertController, IonContent, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 import {
   AppFilterDropdown,
-  iconClose,
-  iconDelete,
-  iconMoreVert,
   optimizeGalleryPhotoToWebp,
   pathArrowCircleUp,
   resolveStorageUrl,
@@ -20,12 +16,7 @@ import {
   locale,
   t,
 } from '@shared';
-import 'swiper/css';
-import 'swiper/css/zoom';
-import { Keyboard, Zoom } from 'swiper/modules';
-import type { Swiper as SwiperInstance } from 'swiper/types';
-import { Swiper, SwiperSlide } from 'swiper/vue';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 interface GalleryDisplayPhoto {
   id: number;
@@ -58,16 +49,11 @@ const { user, isAdmin } = useAuth();
 const { photos, availableYears, isLoading, isUploading, fetchPhotos, uploadPhoto, deletePhoto } = useGallery();
 const validateGalleryFile = validators.galleryFile();
 
-const previewStageRef = ref<HTMLElement | null>(null);
-const previewSwiperRef = shallowRef<SwiperInstance | null>(null);
+const previewModalRef = ref<InstanceType<typeof GalleryPreviewModal> | null>(null);
 const activeYearFilter = ref<string>('all');
 const activePreviewIndex = ref<number | null>(null);
-const isPreviewActionsOpen = ref(false);
-const stageRatio = ref<number | null>(null);
-const photoRatios = ref<Record<number, number>>({});
 const isPreparingUpload = ref(false);
 const isBusyUploading = computed(() => isUploading.value || isPreparingUpload.value);
-const previewModules = [Zoom, Keyboard];
 
 const filterOptions = computed(() => [
   ...availableYears.value.map((year) => ({ id: String(year), label: String(year) })),
@@ -182,16 +168,12 @@ const activePreviewPhoto = computed<GalleryDisplayPhoto | null>(() => {
   return orderedDisplayPhotos.value[activePreviewIndex.value] ?? null;
 });
 
-const isPreviewOpen = computed(() => activePreviewPhoto.value !== null);
-
 const canDeleteActivePhoto = computed(() => {
   const photo = activePreviewPhoto.value;
   if (!photo) return false;
   if (isAdmin.value) return true;
   return user.value !== null && photo.uploaderId === user.value.id;
 });
-
-useModalSystemBars(() => isPreviewOpen.value, 'gallery-photo-preview-modal', SYSTEM_BAR_THEMES.darkBars);
 
 const emptyStateMessage = computed(() =>
   activeYearFilter.value === 'all' ? t('gallery.emptyState') : t('gallery.emptyFilterState'),
@@ -211,20 +193,6 @@ const loadPhotos = async (): Promise<void> => {
 
 watch(activeYearFilter, () => {
   void loadPhotos();
-});
-
-const updateStageRatio = (): void => {
-  const stage = previewStageRef.value;
-  if (!stage || stage.clientHeight === 0 || stage.clientWidth === 0) return;
-  stageRatio.value = stage.clientWidth / stage.clientHeight;
-};
-
-onMounted(() => {
-  window.addEventListener('resize', updateStageRatio);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateStageRatio);
 });
 
 onIonViewWillEnter(async () => {
@@ -284,39 +252,17 @@ const triggerUpload = async (): Promise<void> => {
   }
 };
 
-const closePreviewActions = (): void => {
-  isPreviewActionsOpen.value = false;
-};
-
-const togglePreviewActions = (): void => {
-  isPreviewActionsOpen.value = !isPreviewActionsOpen.value;
-};
-
 const openPhotoPreview = (photo: GalleryDisplayPhoto): void => {
-  closePreviewActions();
   const index = orderedDisplayPhotos.value.findIndex((item) => item.id === photo.id);
   activePreviewIndex.value = Math.max(index, 0);
 };
 
 const closePhotoPreview = (): void => {
-  closePreviewActions();
   activePreviewIndex.value = null;
-  previewSwiperRef.value = null;
 };
 
-const onPreviewPresented = (): void => {
-  updateStageRatio();
-  previewSwiperRef.value?.update();
-};
-
-const onPreviewSwiper = (swiper: SwiperInstance): void => {
-  previewSwiperRef.value = swiper;
-  updateStageRatio();
-};
-
-const onPreviewSlideChange = (swiper: SwiperInstance): void => {
-  closePreviewActions();
-  activePreviewIndex.value = swiper.activeIndex;
+const onPreviewSlideChange = (index: number): void => {
+  activePreviewIndex.value = index;
 };
 
 const executeDeletePhoto = async (photoId: number): Promise<void> => {
@@ -333,7 +279,7 @@ const executeDeletePhoto = async (photoId: number): Promise<void> => {
     }
 
     await nextTick();
-    previewSwiperRef.value?.update();
+    previewModalRef.value?.updateSwiper();
 
     notify({
       variant: 'primary',
@@ -351,8 +297,6 @@ const handleDeleteActivePhoto = async (): Promise<void> => {
   const target = activePreviewPhoto.value;
   if (!target || !canDeleteActivePhoto.value) return;
 
-  closePreviewActions();
-
   const alert = await alertController.create({
     header: t('gallery.deleteConfirmHeader'),
     message: t('gallery.deleteConfirmMessage'),
@@ -367,28 +311,6 @@ const handleDeleteActivePhoto = async (): Promise<void> => {
   });
 
   await alert.present();
-};
-
-const onPreviewImageLoad = (photoId: number, event: Event): void => {
-  updateStageRatio();
-  const img = event.target as HTMLImageElement;
-  if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-    photoRatios.value = {
-      ...photoRatios.value,
-      [photoId]: img.naturalWidth / img.naturalHeight,
-    };
-  }
-};
-
-const getPreviewImageClass = (photoId: number): string[] => {
-  const classes = ['c-gallery-preview-modal__img'];
-  const ratio = photoRatios.value[photoId];
-  if (!ratio || !stageRatio.value) return classes;
-
-  classes.push(
-    ratio >= stageRatio.value ? 'c-gallery-preview-modal__img--fit-width' : 'c-gallery-preview-modal__img--fit-height',
-  );
-  return classes;
 };
 </script>
 
@@ -417,6 +339,7 @@ const getPreviewImageClass = (photoId: number): string[] => {
           >
             <path :d="pathArrowCircleUp" />
           </svg>
+          <span class="c-gallery-page__upload-label">{{ t('gallery.uploadAction') }}</span>
         </button>
       </div>
 
@@ -436,10 +359,10 @@ const getPreviewImageClass = (photoId: number): string[] => {
     </header>
 
     <ion-content class="c-gallery-page__content">
-      <div class="c-gallery-page__timeline">
-        <div v-if="isLoading && monthGroups.length === 0" class="c-gallery-page__loading">
+      <main class="c-gallery-page__timeline">
+        <output v-if="isLoading && monthGroups.length === 0" class="c-gallery-page__loading">
           <ion-spinner name="crescent" />
-        </div>
+        </output>
 
         <p v-else-if="monthGroups.length === 0" class="c-gallery-page__empty">{{ emptyStateMessage }}</p>
 
@@ -456,7 +379,9 @@ const getPreviewImageClass = (photoId: number): string[] => {
           </h2>
 
           <div v-for="day in month.days" :key="day.key" class="c-gallery-page__day-group">
-            <p class="c-gallery-page__day-label">{{ day.label }}</p>
+            <h3 class="c-gallery-page__day-label">
+              <time :datetime="day.key">{{ day.label }}</time>
+            </h3>
 
             <div class="c-gallery-page__grid">
               <button
@@ -468,115 +393,23 @@ const getPreviewImageClass = (photoId: number): string[] => {
                 :aria-label="t('gallery.mediaAlt', { date: day.label })"
                 @click="openPhotoPreview(photo)"
               >
-                <img
-                  :src="photo.thumbnailSrc"
-                  :alt="t('gallery.mediaAlt', { date: day.label })"
-                  class="c-gallery-page__photo-img"
-                  loading="lazy"
-                />
+                <img :src="photo.thumbnailSrc" alt="" class="c-gallery-page__photo-img" loading="lazy" />
               </button>
             </div>
           </div>
         </section>
-      </div>
+      </main>
     </ion-content>
 
-    <ion-modal
-      :is-open="isPreviewOpen"
-      class="c-gallery-preview-modal"
-      @did-present="onPreviewPresented"
-      @did-dismiss="closePhotoPreview"
-    >
-      <SafeAreaStrip position="top" variant="dark" />
-      <ion-content :scroll-y="false" :scroll-x="false" class="c-gallery-preview-modal__content">
-        <div v-if="activePreviewPhoto" class="c-gallery-preview-modal__inner">
-          <header class="c-gallery-preview-modal__header">
-            <span class="c-gallery-preview-modal__date">
-              {{ activePreviewPhoto.fullDateLabel }}
-            </span>
-
-            <div class="c-gallery-preview-modal__header-actions">
-              <div v-if="canDeleteActivePhoto" class="c-gallery-preview-modal__actions-wrap">
-                <div
-                  v-if="isPreviewActionsOpen"
-                  class="c-gallery-preview-modal__menu-backdrop"
-                  data-testid="gallery-preview-actions-backdrop"
-                  @click="closePreviewActions"
-                />
-
-                <button
-                  type="button"
-                  class="c-gallery-preview-modal__more-btn"
-                  data-testid="gallery-preview-actions-btn"
-                  :aria-expanded="isPreviewActionsOpen"
-                  :aria-label="t('gallery.previewActionsAriaLabel')"
-                  @click="togglePreviewActions"
-                >
-                  <ion-icon :icon="iconMoreVert" aria-hidden="true" />
-                </button>
-
-                <div
-                  v-if="isPreviewActionsOpen"
-                  class="c-gallery-preview-modal__actions-menu"
-                  role="menu"
-                  data-testid="gallery-preview-actions-menu"
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="c-gallery-preview-modal__action-item c-gallery-preview-modal__action-item--danger"
-                    data-testid="gallery-preview-delete-btn"
-                    @click="handleDeleteActivePhoto"
-                  >
-                    <ion-icon :icon="iconDelete" aria-hidden="true" />
-                    <span>{{ t('common.delete') }}</span>
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                class="c-gallery-preview-modal__close-btn"
-                data-testid="gallery-preview-close-btn"
-                :aria-label="t('gallery.previewCloseAriaLabel')"
-                @click="closePhotoPreview"
-              >
-                <ion-icon :icon="iconClose" aria-hidden="true" />
-              </button>
-            </div>
-          </header>
-
-          <div ref="previewStageRef" class="c-gallery-preview-modal__stage">
-            <Swiper
-              :modules="previewModules"
-              :initial-slide="activePreviewIndex ?? 0"
-              :space-between="16"
-              :zoom="{ maxRatio: 4, minRatio: 1, toggle: true }"
-              :keyboard="{ enabled: true }"
-              :observer="true"
-              :observe-parents="true"
-              class="c-gallery-preview-modal__swiper"
-              data-testid="gallery-preview-swiper"
-              @swiper="onPreviewSwiper"
-              @slide-change="onPreviewSlideChange"
-            >
-              <SwiperSlide v-for="media in orderedDisplayPhotos" :key="media.id">
-                <div class="swiper-zoom-container">
-                  <img
-                    :src="media.src"
-                    :alt="t('gallery.mediaAlt', { date: media.dayLabel })"
-                    :class="getPreviewImageClass(media.id)"
-                    loading="lazy"
-                    @load="onPreviewImageLoad(media.id, $event)"
-                  />
-                </div>
-              </SwiperSlide>
-            </Swiper>
-          </div>
-        </div>
-      </ion-content>
-      <SafeAreaStrip position="bottom" variant="dark" />
-    </ion-modal>
+    <GalleryPreviewModal
+      ref="previewModalRef"
+      :photos="orderedDisplayPhotos"
+      :active-index="activePreviewIndex"
+      :can-delete="canDeleteActivePhoto"
+      @close="closePhotoPreview"
+      @slide-change="onPreviewSlideChange"
+      @delete="handleDeleteActivePhoto"
+    />
   </ion-page>
 </template>
 

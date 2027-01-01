@@ -1,4 +1,4 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-colla-selector {
   position: relative;
@@ -12,6 +12,7 @@
   background-color: var(--cl-primary);
 
   &__trigger {
+    @include reset-button;
     @include font('text-md');
 
     display: inline-flex;
@@ -22,9 +23,6 @@
     padding: to-rem(4) to-rem(8);
     font-weight: var(--fw-regular);
     color: var(--cl-light);
-    cursor: pointer;
-    background: transparent;
-    border: none;
 
     &:hover {
       opacity: 85%;
@@ -32,9 +30,7 @@
   }
 
   &__label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include truncate;
   }
 
   &__chevron {
@@ -50,18 +46,15 @@
   }
 
   &__menu {
-    position: absolute;
-    top: calc(100% + to-rem(4));
+    @include dropdown-menu(true);
+
+    inset-block-start: calc(100% + to-rem(4));
     left: 50%;
-    z-index: 20;
     width: calc(100% - to-rem(40));
     max-width: to-rem(340);
     padding: to-rem(6);
     margin: 0;
-    list-style: none;
-    background-color: var(--cl-light);
-    border: to-rem(1) solid var(--cl-border);
-    border-radius: to-rem(10);
+    border-color: var(--cl-border);
     transform: translateX(-50%);
   }
 
@@ -80,6 +73,7 @@
   }
 
   &__option {
+    @include reset-button;
     @include font('text-sm');
 
     display: flex;
@@ -92,18 +86,15 @@
     font-weight: var(--fw-regular);
     color: var(--cl-dark);
     text-align: left;
-    cursor: pointer;
-    background: transparent;
-    border: none;
   }
 
   &__option-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include truncate;
   }
 
   &__remove {
+    @include reset-button;
+
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -111,13 +102,10 @@
     width: to-rem(32);
     height: to-rem(32);
     color: var(--cl-danger);
-    cursor: pointer;
-    background: transparent;
-    border: none;
     border-radius: to-rem(6);
 
     &:hover {
-      background-color: rgb(220 38 38 / 10%);
+      background-color: color-mix(in srgb, var(--cl-danger) 10%, transparent);
     }
   }
 
@@ -134,6 +122,7 @@
   }
 
   &__add {
+    @include reset-button;
     @include font('text-sm');
 
     display: flex;
@@ -143,9 +132,6 @@
     padding: to-rem(10);
     font-weight: var(--fw-regular);
     color: var(--cl-primary);
-    cursor: pointer;
-    background: transparent;
-    border: none;
     border-radius: to-rem(6);
 
     &:hover {

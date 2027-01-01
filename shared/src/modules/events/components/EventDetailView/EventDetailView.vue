@@ -15,12 +15,14 @@ interface Props {
   locale?: string;
   showAttendance?: boolean;
   initialAttendeesLimit?: number;
+  headingTag?: 'h1' | 'h2';
 }
 
 const props = withDefaults(defineProps<Props>(), {
   locale: 'ca',
   showAttendance: false,
   initialAttendeesLimit: 6,
+  headingTag: 'h1',
 });
 
 const emit = defineEmits<{
@@ -120,12 +122,13 @@ const copyAttendeesList = async (): Promise<void> => {
         :alt="t('events.posterAlt', { title: event.title })"
         class="c-event-detail__poster"
       />
+      <img :src="resolvedImage" alt="" aria-hidden="true" class="c-event-detail__backdrop" />
     </div>
 
     <header class="c-event-detail__header">
-      <h1 class="c-event-detail__title">{{ event.title }}</h1>
+      <component :is="headingTag" class="c-event-detail__title">{{ event.title }}</component>
 
-      <div class="c-event-detail__datetime">
+      <time :datetime="event.start_date" class="c-event-detail__datetime">
         <span class="c-event-detail__date-label">
           <strong>{{ dateParts.dayNumber }}</strong> {{ formattedMonth }}
         </span>
@@ -135,7 +138,7 @@ const copyAttendeesList = async (): Promise<void> => {
           </svg>
           <span>{{ dateParts.time }}</span>
         </span>
-      </div>
+      </time>
     </header>
 
     <section class="c-event-detail__location-section">
@@ -172,18 +175,18 @@ const copyAttendeesList = async (): Promise<void> => {
     <section v-if="event.itinerary.length > 0" class="c-event-detail__itinerary-section">
       <h2 class="c-event-detail__section-title">{{ t('events.itineraryTitle') }}</h2>
 
-      <ul class="c-event-detail__itinerary">
+      <ol class="c-event-detail__itinerary">
         <li
           v-for="(item, index) in event.itinerary"
           :key="`${item.time}-${index}`"
           class="c-event-detail__itinerary-item"
         >
           <p class="c-event-detail__itinerary-heading">
-            <strong>{{ item.time }}</strong> {{ item.title }}
+            <time><strong>{{ item.time }}</strong></time> {{ item.title }}
           </p>
           <p v-if="item.location" class="c-event-detail__itinerary-place">{{ item.location }}</p>
         </li>
-      </ul>
+      </ol>
     </section>
 
     <section v-if="showAttendance" class="c-event-detail__attendance-section">
@@ -266,6 +269,7 @@ const copyAttendeesList = async (): Promise<void> => {
           type="button"
           class="c-event-detail__full-list-btn"
           data-testid="toggle-full-attendees-btn"
+          :aria-expanded="isAttendeesExpanded"
           @click="showAllAttendees = !showAllAttendees"
         >
           {{ isAttendeesExpanded ? t('events.showLessList') : t('events.fullList') }}

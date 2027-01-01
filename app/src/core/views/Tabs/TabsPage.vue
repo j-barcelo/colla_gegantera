@@ -33,7 +33,7 @@ const onTabChange = (event: { tab: string }) => {
 <template>
   <ion-page>
     <ion-tabs @ion-tabs-did-change="onTabChange">
-      <ion-router-outlet></ion-router-outlet>
+      <ion-router-outlet :animated="false"></ion-router-outlet>
 
       <ion-tab-bar
         slot="bottom"
@@ -64,6 +64,7 @@ const onTabChange = (event: { tab: string }) => {
             :src="user?.avatar"
             :alt="t('profile.header.defaultAvatarAlt')"
             size="sm"
+            aria-hidden="true"
             class="c-app-tab-bar__avatar"
           />
         </ion-tab-button>

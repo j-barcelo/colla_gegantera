@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ModalActionFooter from '@/core/components/ModalActionFooter/ModalActionFooter.vue';
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
 import { pickSingleImage } from '@/core/services/imagePicker';
@@ -220,16 +221,15 @@ onBeforeUnmount(stopCamera);
           </AppButton>
         </div>
 
-        <footer class="c-qr-scanner-modal__footer">
-          <button
-            type="button"
-            class="c-qr-scanner-modal__cancel-btn"
-            data-testid="cancel-qr-scanner-btn"
-            @click="handleClose"
-          >
-            {{ t('common.cancel') }}
-          </button>
-        </footer>
+        <ModalActionFooter
+          variant="dark"
+          hide-cancel
+          submit-type="button"
+          submit-icon=""
+          :submit-label="t('common.cancel')"
+          submit-test-id="cancel-qr-scanner-btn"
+          @submit="handleClose"
+        />
       </div>
     </ion-content>
 

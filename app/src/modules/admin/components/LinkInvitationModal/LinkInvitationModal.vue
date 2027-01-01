@@ -128,13 +128,20 @@ const handleShareCode = async (): Promise<void> => {
 </script>
 
 <template>
-  <ion-modal :is-open="isOpen" class="c-link-invitation-modal" @did-dismiss="handleClose">
+  <ion-modal
+    :is-open="isOpen"
+    class="c-link-invitation-modal"
+    aria-labelledby="link-invitation-modal-title"
+    @did-dismiss="handleClose"
+  >
     <SafeAreaStrip position="top" variant="primary" />
 
     <ion-content class="c-link-invitation-modal__content">
       <div class="c-link-invitation-modal__inner">
         <header class="c-link-invitation-modal__header">
-          <h2 class="c-link-invitation-modal__title">{{ t('adminUsers.linkedColles.invitationModalTitle') }}</h2>
+          <h2 id="link-invitation-modal-title" class="c-link-invitation-modal__title">
+            {{ t('adminUsers.linkedColles.invitationModalTitle') }}
+          </h2>
           <button
             type="button"
             class="c-link-invitation-modal__close"
@@ -165,22 +172,26 @@ const handleShareCode = async (): Promise<void> => {
             :aria-label="t('adminUsers.linkedColles.shareModeAriaLabel')"
           >
             <button
+              id="invitation-tab-code"
               type="button"
               role="tab"
               class="c-link-invitation-modal__tab"
               :class="{ 'c-link-invitation-modal__tab--active': shareMode === 'code' }"
               :aria-selected="shareMode === 'code'"
+              aria-controls="invitation-panel-code"
               data-testid="invitation-tab-code"
               @click="shareMode = 'code'"
             >
               {{ t('adminUsers.linkedColles.tabCode') }}
             </button>
             <button
+              id="invitation-tab-qr"
               type="button"
               role="tab"
               class="c-link-invitation-modal__tab"
               :class="{ 'c-link-invitation-modal__tab--active': shareMode === 'qr' }"
               :aria-selected="shareMode === 'qr'"
+              aria-controls="invitation-panel-qr"
               data-testid="invitation-tab-qr"
               @click="shareMode = 'qr'"
             >
@@ -188,63 +199,82 @@ const handleShareCode = async (): Promise<void> => {
             </button>
           </div>
 
-          <section class="c-link-invitation-modal__code-section">
-            <div v-if="hasError" class="c-link-invitation-modal__error">
-              <p>{{ errorMessage }}</p>
-            </div>
+          <section class="c-link-invitation-modal__code-section" data-testid="invitation-code-box">
+            <p v-if="hasError" class="c-link-invitation-modal__error">{{ errorMessage }}</p>
 
-            <div v-else class="c-link-invitation-modal__code-block" data-testid="invitation-code-box">
-              <template v-if="shareMode === 'code'">
-                <p class="c-link-invitation-modal__code-label">{{ t('adminUsers.linkedColles.codeTitle') }}</p>
-
-                <div v-if="isGenerating || !invitation" class="c-link-invitation-modal__code-spinner">
-                  <ion-spinner name="crescent" />
-                </div>
-
-                <p v-else class="c-link-invitation-modal__code" data-testid="invitation-code-value">
-                  {{ invitation.formatted_code }}
-                </p>
-
-                <AppButton
-                  type="button"
-                  variant="outline-light"
-                  class="c-link-invitation-modal__share-btn"
-                  data-testid="share-invitation-code-btn"
-                  :disabled="isGenerating || !invitation"
-                  @click="handleShareCode"
+            <template v-else>
+              <div class="c-link-invitation-modal__panels">
+                <div
+                  id="invitation-panel-code"
+                  role="tabpanel"
+                  aria-labelledby="invitation-tab-code"
+                  class="c-link-invitation-modal__panel c-link-invitation-modal__panel--code"
+                  :class="{ 'c-link-invitation-modal__panel--inactive': shareMode !== 'code' }"
+                  data-testid="invitation-panel-code"
                 >
-                  <ion-icon :icon="iconShare" aria-hidden="true" />
-                  <span>{{ t('adminUsers.linkedColles.shareCodeAction') }}</span>
-                </AppButton>
+                  <p class="c-link-invitation-modal__code-label">{{ t('adminUsers.linkedColles.codeTitle') }}</p>
 
-                <p v-if="invitation" class="c-link-invitation-modal__url">{{ invitation.api_url }}</p>
-              </template>
+                  <div v-if="isGenerating || !invitation" class="c-link-invitation-modal__code-spinner">
+                    <ion-spinner name="crescent" />
+                  </div>
 
-              <template v-else>
-                <p class="c-link-invitation-modal__code-label">{{ t('adminUsers.linkedColles.qrTitle') }}</p>
+                  <p v-else class="c-link-invitation-modal__code" data-testid="invitation-code-value">
+                    {{ invitation.formatted_code }}
+                  </p>
 
-                <div class="c-link-invitation-modal__qr-frame">
-                  <ion-spinner
-                    v-if="isGenerating || !invitation"
-                    name="crescent"
-                    class="c-link-invitation-modal__qr-spinner"
-                  />
-                  <img
-                    v-else
-                    :src="qrDataUrl"
-                    :alt="t('adminUsers.linkedColles.qrAlt')"
-                    class="c-link-invitation-modal__qr-image"
-                    data-testid="invitation-qr-image"
-                  />
+                  <AppButton
+                    type="button"
+                    variant="outline-light"
+                    class="c-link-invitation-modal__share-btn"
+                    data-testid="share-invitation-code-btn"
+                    :disabled="isGenerating || !invitation"
+                    @click="handleShareCode"
+                  >
+                    <ion-icon :icon="iconShare" aria-hidden="true" />
+                    <span>{{ t('adminUsers.linkedColles.shareCodeAction') }}</span>
+                  </AppButton>
+
+                  <p v-if="invitation" class="c-link-invitation-modal__url">{{ invitation.api_url }}</p>
                 </div>
-              </template>
+
+                <div class="c-link-invitation-modal__divider" aria-hidden="true">
+                  <span>{{ t('common.or') }}</span>
+                </div>
+
+                <div
+                  id="invitation-panel-qr"
+                  role="tabpanel"
+                  aria-labelledby="invitation-tab-qr"
+                  class="c-link-invitation-modal__panel c-link-invitation-modal__panel--qr"
+                  :class="{ 'c-link-invitation-modal__panel--inactive': shareMode !== 'qr' }"
+                  data-testid="invitation-panel-qr"
+                >
+                  <p class="c-link-invitation-modal__code-label">{{ t('adminUsers.linkedColles.qrTitle') }}</p>
+
+                  <div class="c-link-invitation-modal__qr-frame">
+                    <ion-spinner
+                      v-if="isGenerating || !invitation"
+                      name="crescent"
+                      class="c-link-invitation-modal__qr-spinner"
+                    />
+                    <img
+                      v-else
+                      :src="qrDataUrl"
+                      :alt="t('adminUsers.linkedColles.qrAlt')"
+                      class="c-link-invitation-modal__qr-image"
+                      data-testid="invitation-qr-image"
+                    />
+                  </div>
+                </div>
+              </div>
 
               <p class="c-link-invitation-modal__hint">{{ t('adminUsers.linkedColles.codeHint') }}</p>
-            </div>
+            </template>
           </section>
         </div>
 
         <ModalActionFooter
+          layout="wide"
           submit-type="button"
           :submit-icon="iconRefresh"
           :submit-label="

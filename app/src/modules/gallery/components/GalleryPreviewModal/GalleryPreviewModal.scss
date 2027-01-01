@@ -1,0 +1,99 @@
+@use '@shared/styles/tools' as *;
+@use '@/styles/modal-layouts' as *;
+
+.c-gallery-preview-modal {
+  @include responsive-dialog;
+  @include modal-overflow-actions;
+
+  --background: var(--cl-dark);
+
+  &__content {
+    --background: var(--cl-dark);
+  }
+
+  &__inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: var(--cl-light);
+    background-color: var(--cl-dark);
+  }
+
+  &__header {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 10;
+    display: flex;
+    gap: to-rem(12);
+    align-items: center;
+    justify-content: space-between;
+    padding-block: to-rem(14) to-rem(24);
+    padding-inline: to-rem(20);
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--cl-overlay) 0%, transparent 100%);
+
+    @include breakpoint('lg') {
+      padding-block-start: to-rem(20);
+      padding-inline: to-rem(28);
+    }
+  }
+
+  &__date {
+    @include font('text-sm');
+
+    font-weight: var(--fw-regular);
+    color: var(--cl-light);
+    pointer-events: auto;
+  }
+
+  &__header-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: to-rem(8);
+    align-items: center;
+    pointer-events: auto;
+  }
+
+  &__more-btn,
+  &__close-btn {
+    pointer-events: auto;
+  }
+
+  &__close-btn {
+    @include modal-close-button(var(--cl-light));
+  }
+
+  &__stage {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  &__swiper {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    user-select: none;
+    object-fit: contain;
+
+    &--fit-width {
+      width: 100%;
+      height: auto;
+    }
+
+    &--fit-height {
+      width: auto;
+      height: 100%;
+    }
+  }
+}

@@ -3,6 +3,7 @@ import calendarTodayFillSvg from '@material-symbols/svg-300/rounded/calendar_tod
 import chevronLeftSvg from '@material-symbols/svg-300/rounded/chevron_left.svg?raw';
 import chevronRightSvg from '@material-symbols/svg-300/rounded/chevron_right.svg?raw';
 import addSvg from '@material-symbols/svg-400/rounded/add.svg?raw';
+import adminPanelSettingsFillSvg from '@material-symbols/svg-400/rounded/admin_panel_settings-fill.svg?raw';
 import adminPanelSettingsSvg from '@material-symbols/svg-400/rounded/admin_panel_settings.svg?raw';
 import arrowBackSvg from '@material-symbols/svg-400/rounded/arrow_back.svg?raw';
 import barChartSvg from '@material-symbols/svg-400/rounded/bar_chart.svg?raw';
@@ -57,6 +58,7 @@ export const iconBarChart = toIonIcon(barChartSvg);
 export const iconPhotoLibrary = toIonIcon(photoLibrarySvg);
 export const iconPhotoLibraryFilled = toIonIcon(photoLibraryFillSvg);
 export const iconAdminPanelSettings = toIonIcon(adminPanelSettingsSvg);
+export const iconAdminPanelSettingsFilled = toIonIcon(adminPanelSettingsFillSvg);
 export const iconVerifiedUser = iconAdminPanelSettings;
 export const iconNotifications = toIonIcon(notificationsSvg);
 export const iconTune = toIonIcon(tuneSvg);

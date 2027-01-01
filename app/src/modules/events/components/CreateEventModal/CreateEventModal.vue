@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CollaListItem from '@/core/components/CollaListItem/CollaListItem.vue';
+import ModalActionFooter from '@/core/components/ModalActionFooter/ModalActionFooter.vue';
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import { useErrorToast } from '@/core/composables/useErrorToast';
 import { useModalSystemBars } from '@/core/composables/useModalSystemBars';
@@ -7,11 +8,10 @@ import { SYSTEM_BAR_THEMES } from '@/core/services/systemBars';
 import EventItineraryField from '@/modules/events/components/EventItineraryField/EventItineraryField.vue';
 import EventPosterField from '@/modules/events/components/EventPosterField/EventPosterField.vue';
 import SelectLinkedCollasModal from '@/modules/events/components/SelectLinkedCollasModal/SelectLinkedCollasModal.vue';
-import { IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/vue';
+import { IonContent, IonIcon, IonModal } from '@ionic/vue';
 import {
   AppButton,
   AppInput,
-  iconCheck,
   iconClose,
   iconDelete,
   iconShare,
@@ -284,7 +284,13 @@ const handleSubmit = (): void => {
 </script>
 
 <template>
-  <ion-modal :is-open="isOpen" :backdrop-dismiss="!isSaving" class="c-create-event-modal" @did-dismiss="handleClose">
+  <ion-modal
+    :is-open="isOpen"
+    :backdrop-dismiss="!isSaving"
+    class="c-create-event-modal"
+    aria-labelledby="create-event-modal-title"
+    @did-dismiss="handleClose"
+  >
     <SafeAreaStrip position="top" variant="dark" />
     <header class="c-create-event-modal__topbar">
       <button
@@ -301,15 +307,13 @@ const handleSubmit = (): void => {
 
     <ion-content class="c-create-event-modal__content">
       <form class="c-create-event-modal__form-wrap" @submit.prevent="handleSubmit">
-        <div class="c-create-event-modal__heading">
-          <h2 class="c-create-event-modal__title">
-            {{
-              isEditMode
-                ? t(`events.createModal.types.${selectedType}.editModalTitle`)
-                : t(`events.createModal.types.${selectedType}.modalTitle`)
-            }}
-          </h2>
-        </div>
+        <h2 id="create-event-modal-title" class="c-create-event-modal__title">
+          {{
+            isEditMode
+              ? t(`events.createModal.types.${selectedType}.editModalTitle`)
+              : t(`events.createModal.types.${selectedType}.modalTitle`)
+          }}
+        </h2>
 
         <section
           class="c-create-event-modal__section c-create-event-modal__section--primary"
@@ -317,8 +321,6 @@ const handleSubmit = (): void => {
         >
           <EventPosterField
             v-if="isTrobada"
-            id="create-event-poster"
-            :label="t('events.createModal.posterLabel')"
             :preview-url="posterPreviewUrl"
             :disabled="isSaving"
             @select-file="handlePosterSelected"
@@ -337,52 +339,56 @@ const handleSubmit = (): void => {
             :disabled="isSaving"
           />
 
-          <AppInput
-            id="create-event-start-date"
-            v-model="startDate"
-            type="datetime-local"
-            show-label
-            required
-            :label="t('events.createModal.startDateLabel')"
-            :disabled="isSaving"
-          />
+          <div class="c-create-event-modal__field-row">
+            <AppInput
+              id="create-event-start-date"
+              v-model="startDate"
+              type="datetime-local"
+              show-label
+              required
+              :label="t('events.createModal.startDateLabel')"
+              :disabled="isSaving"
+            />
 
-          <AppInput
-            v-if="isTrobada"
-            id="create-event-end-date"
-            v-model="endDate"
-            type="datetime-local"
-            show-label
-            :label="t('events.createModal.endDateLabel')"
-            :disabled="isSaving"
-          />
+            <AppInput
+              v-if="isTrobada"
+              id="create-event-end-date"
+              v-model="endDate"
+              type="datetime-local"
+              show-label
+              :label="t('events.createModal.endDateLabel')"
+              :disabled="isSaving"
+            />
+          </div>
         </section>
 
         <section class="c-create-event-modal__section c-create-event-modal__section--light">
-          <AppInput
-            id="create-event-location"
-            v-model="location"
-            type="text"
-            name="location"
-            variant="outline"
-            floating-label
-            required
-            :label="t('events.createModal.locationLabel')"
-            :placeholder="t('events.createModal.locationPlaceholder')"
-            :disabled="isSaving"
-          />
+          <div class="c-create-event-modal__field-row">
+            <AppInput
+              id="create-event-location"
+              v-model="location"
+              type="text"
+              name="location"
+              variant="outline"
+              floating-label
+              required
+              :label="t('events.createModal.locationLabel')"
+              :placeholder="t('events.createModal.locationPlaceholder')"
+              :disabled="isSaving"
+            />
 
-          <AppInput
-            id="create-event-address"
-            v-model="address"
-            type="text"
-            name="address"
-            variant="outline"
-            floating-label
-            :label="t('events.createModal.addressLabel')"
-            :placeholder="t('events.createModal.addressPlaceholder')"
-            :disabled="isSaving"
-          />
+            <AppInput
+              id="create-event-address"
+              v-model="address"
+              type="text"
+              name="address"
+              variant="outline"
+              floating-label
+              :label="t('events.createModal.addressLabel')"
+              :placeholder="t('events.createModal.addressPlaceholder')"
+              :disabled="isSaving"
+            />
+          </div>
 
           <AppInput
             v-if="isTrobada"
@@ -440,18 +446,17 @@ const handleSubmit = (): void => {
                 </span>
               </div>
 
-              <div v-if="availableCollas.length > 0" class="c-create-event-modal__collas-bar">
-                <button
-                  type="button"
-                  class="c-create-event-modal__collas-bar-btn"
-                  data-testid="edit-share-collas-btn"
-                  :disabled="isSaving"
-                  @click="openLinkedCollasPicker"
-                >
-                  <ion-icon :icon="iconShare" class="c-create-event-modal__collas-bar-icon" aria-hidden="true" />
-                  <span>{{ t('events.createModal.linkedCollesAddMoreAction') }}</span>
-                </button>
-              </div>
+              <button
+                v-if="availableCollas.length > 0"
+                type="button"
+                class="c-create-event-modal__collas-bar-btn"
+                data-testid="edit-share-collas-btn"
+                :disabled="isSaving"
+                @click="openLinkedCollasPicker"
+              >
+                <ion-icon :icon="iconShare" class="c-create-event-modal__collas-bar-icon" aria-hidden="true" />
+                <span>{{ t('events.createModal.linkedCollesAddMoreAction') }}</span>
+              </button>
 
               <ul class="c-create-event-modal__collas-list" data-testid="selected-linked-collas-list">
                 <li
@@ -492,28 +497,14 @@ const handleSubmit = (): void => {
           </div>
         </section>
 
-        <footer class="c-create-event-modal__footer">
-          <button
-            type="button"
-            class="c-create-event-modal__cancel-btn"
-            data-testid="create-event-cancel-btn"
-            :disabled="isSaving"
-            @click="handleClose"
-          >
-            {{ t('common.cancel') }}
-          </button>
-
-          <button
-            type="submit"
-            class="c-create-event-modal__submit-btn"
-            data-testid="create-event-submit-btn"
-            :disabled="isSaving"
-          >
-            <ion-spinner v-if="isSaving" name="crescent" />
-            <ion-icon v-else :icon="iconCheck" aria-hidden="true" />
-            <span>{{ submitButtonLabel }}</span>
-          </button>
-        </footer>
+        <ModalActionFooter
+          :submit-label="submitButtonLabel"
+          :is-loading="isSaving"
+          layout="wide"
+          cancel-test-id="create-event-cancel-btn"
+          submit-test-id="create-event-submit-btn"
+          @cancel="handleClose"
+        />
       </form>
     </ion-content>
 

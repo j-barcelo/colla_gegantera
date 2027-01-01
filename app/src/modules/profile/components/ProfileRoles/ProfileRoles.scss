@@ -1,4 +1,4 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-profile-roles {
   box-sizing: border-box;
@@ -8,6 +8,13 @@
   padding-inline: to-rem(20);
   color: var(--cl-light);
   background-color: var(--cl-primary);
+
+  &--responsive-light {
+    @include breakpoint('lg') {
+      color: var(--cl-dark);
+      background-color: var(--cl-light);
+    }
+  }
 
   &__header {
     display: flex;
@@ -25,7 +32,17 @@
     @include font('text-lg');
   }
 
+  &--responsive-light &__title {
+    @include breakpoint('lg') {
+      @include font('text-md');
+
+      color: var(--cl-dark);
+    }
+  }
+
   &__edit-btn {
+    @include reset-button;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -33,15 +50,12 @@
     height: to-rem(36);
     padding: 0;
     color: var(--cl-light);
-    cursor: pointer;
-    background: transparent;
-    border: none;
     border-radius: to-rem(6);
     transition: background-color 0.2s ease;
 
     &:hover,
     &:focus-visible {
-      background-color: rgb(0 0 0 / 15%);
+      background-color: color-mix(in srgb, var(--cl-dark) 15%, transparent);
     }
   }
 
@@ -68,11 +82,23 @@
     @include font('text-sm');
   }
 
+  &--responsive-light &__item {
+    @include breakpoint('lg') {
+      color: var(--cl-dark);
+    }
+  }
+
   &__empty {
     margin: 0;
     font-style: italic;
-    color: rgb(255 255 255 / 80%);
+    color: color-mix(in srgb, var(--cl-light) 80%, transparent);
 
     @include font('text-sm');
+  }
+
+  &--responsive-light &__empty {
+    @include breakpoint('lg') {
+      color: var(--cl-text-muted);
+    }
   }
 }

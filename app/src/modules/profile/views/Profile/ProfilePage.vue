@@ -4,6 +4,7 @@ import EditUserModal from '@/core/components/EditUserModal/EditUserModal.vue';
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/core/components/UserAvatar/UserAvatar.vue';
 import { useAvatarUpload } from '@/core/composables/useAvatarUpload';
+import { formatUserHandle } from '@/core/utils/user';
 import { useAuth } from '@/modules/auth/composables/useAuth';
 import type { UpdatePasswordData, UpdateProfileData } from '@/modules/auth/types/auth';
 import ChangePasswordModal from '@/modules/profile/components/ChangePasswordModal/ChangePasswordModal.vue';
@@ -12,7 +13,8 @@ import ProfileRoles from '@/modules/profile/components/ProfileRoles/ProfileRoles
 import ProfileSecurity from '@/modules/profile/components/ProfileSecurity/ProfileSecurity.vue';
 import { IonContent, IonIcon, IonPage, onIonViewWillEnter } from '@ionic/vue';
 import {
-  ApiError,
+  AppButton,
+  extractApiError,
   iconLogout,
   t,
   useLocales,
@@ -28,6 +30,8 @@ const router = useRouter();
 const { user, token, isLoading, fetchUser, updateProfile, updatePassword, updateAvatar, logout } = useAuth();
 const { availableLocales, defaultLocale, userLocale, isLoading: isLoadingLocales, setLocale } = useLocales();
 const { notify } = useNotification();
+
+const activeTab = ref<'details' | 'preferences'>('details');
 
 const defaultLocaleName = computed(
   () => availableLocales.value.find((item) => item.code === defaultLocale.value)?.name ?? defaultLocale.value,
@@ -87,38 +91,11 @@ const triggerAvatarSelection = (): void => {
   avatarComponentRef.value?.openFilePicker();
 };
 
-const handleProfileServerError = (err: unknown): void => {
-  if (err instanceof ApiError && err.errors) {
-    const firstMsg = Object.values(err.errors)[0]?.[0];
-    profileError.value = firstMsg || t('feedback.profileUpdateFallback');
-  } else if (err instanceof Error) {
-    profileError.value = err.message;
-  } else {
-    profileError.value = t('feedback.profileUpdateFallback');
-  }
-};
-
-const handlePasswordServerError = (err: unknown): void => {
-  if (err instanceof ApiError && err.errors) {
-    const firstMsg = Object.values(err.errors)[0]?.[0];
-    passwordError.value = firstMsg || t('feedback.passwordUpdateFallback');
-  } else if (err instanceof Error) {
-    passwordError.value = err.message;
-  } else {
-    passwordError.value = t('feedback.passwordUpdateFallback');
-  }
-};
-
 onIonViewWillEnter(async () => {
   if (token.value) await fetchUser();
 });
 
-const userHandle = computed(() => {
-  if (user.value?.username) return `#${user.value.username.replace(/^#/, '')}`;
-  if (user.value?.email) return `#${user.value.email.split('@')[0]}`;
-  if (user.value?.name) return `#${user.value.name.toLowerCase().replace(/\s+/g, '')}`;
-  return '#usuari';
-});
+const userHandle = computed(() => formatUserHandle(user.value));
 
 const startEditing = (): void => {
   profileError.value = '';
@@ -140,7 +117,7 @@ const saveProfile = async (data: UpdateProfileData): Promise<void> => {
       variant: 'primary',
     });
   } catch (err: unknown) {
-    handleProfileServerError(err);
+    profileError.value = extractApiError(err, t('feedback.profileUpdateFallback'));
   }
 };
 
@@ -165,7 +142,7 @@ const handlePasswordChange = async (data: UpdatePasswordData): Promise<void> => 
       variant: 'primary',
     });
   } catch (err: unknown) {
-    handlePasswordServerError(err);
+    passwordError.value = extractApiError(err, t('feedback.passwordUpdateFallback'));
   }
 };
 
@@ -181,8 +158,11 @@ const handleLogout = async (): Promise<void> => {
 
     <ion-content class="c-profile-content">
       <main class="c-profile-view">
-        <!-- Cyan Hero Header -->
-        <header class="c-profile-header">
+        <!-- Full-width Blue Hero Header (Details) -->
+        <header
+          class="c-profile-header"
+          :class="{ 'c-profile-header--hidden-desktop': activeTab !== 'details' }"
+        >
           <div class="c-profile-header__top">
             <div class="c-profile-header__text">
               <h1 class="c-profile-header__title">{{ t('profile.header.title') }}</h1>
@@ -200,7 +180,6 @@ const handleLogout = async (): Promise<void> => {
             </button>
           </div>
 
-          <!-- Overlapping Avatar -->
           <div class="c-profile-header__avatar-wrapper">
             <UserAvatar
               ref="avatarComponentRef"
@@ -209,27 +188,83 @@ const handleLogout = async (): Promise<void> => {
               size="xl"
               editable
               :disabled="isLoading"
+              class="c-profile-header__avatar"
               @select-file="handleAvatarSelected"
             />
           </div>
         </header>
 
-        <!-- Personal Details Section (White Background) -->
-        <ProfileDetails :user="user" :editable="true" @edit="startEditing" />
+        <!-- Full-width Black Hero Header (Security on Desktop Preferences tab) -->
+        <header
+          class="c-profile-header c-profile-header--dark c-profile-header--desktop-only"
+          :class="{ 'c-profile-header--hidden-desktop': activeTab !== 'preferences' }"
+        >
+          <div class="c-profile-header__top c-profile-header__top--security">
+            <h1 class="c-profile-header__title">{{ t('profile.security.title') }}</h1>
 
-        <!-- Roles & Permissions Section (Full Cyan Background) -->
-        <ProfileRoles :user="user" :editable="false" />
+            <AppButton
+              type="button"
+              variant="outline-primary"
+              class="c-profile-header__security-btn"
+              data-testid="desktop-change-password-btn"
+              :disabled="isLoading"
+              @click="openPasswordModal"
+            >
+              {{ t('profile.security.changePasswordButton') }}
+            </AppButton>
+          </div>
+        </header>
 
-        <!-- Security & Preferences Section (Black Background) -->
-        <ProfileSecurity
-          :disabled="isLoading"
-          :show-language="availableLocales.length > 1"
-          :selected-locale="selectedLocaleOption"
-          :locale-options="localeOptions"
-          :is-loading-locales="isLoadingLocales"
-          @change-password="openPasswordModal"
-          @change-locale="handleLocaleChange"
-        />
+        <nav class="c-profile-view__subnav" :aria-label="t('profile.header.title')">
+          <button
+            type="button"
+            class="c-profile-view__subnav-item"
+            :class="{ 'c-profile-view__subnav-item--active': activeTab === 'details' }"
+            :aria-current="activeTab === 'details' ? 'page' : undefined"
+            data-testid="profile-tab-details"
+            @click="activeTab = 'details'"
+          >
+            {{ t('profile.header.title') }}
+          </button>
+
+          <button
+            type="button"
+            class="c-profile-view__subnav-item"
+            :class="{ 'c-profile-view__subnav-item--active': activeTab === 'preferences' }"
+            :aria-current="activeTab === 'preferences' ? 'page' : undefined"
+            data-testid="profile-tab-preferences"
+            @click="activeTab = 'preferences'"
+          >
+            {{ t('profile.preferences.tabTitle') }}
+          </button>
+        </nav>
+
+        <div class="c-profile-view__main">
+          <div
+            class="c-profile-view__details-grid"
+            :class="{ 'c-profile-view__panel--hidden-desktop': activeTab !== 'details' }"
+          >
+            <ProfileDetails :user="user" :editable="true" @edit="startEditing" />
+
+            <ProfileRoles
+              :user="user"
+              :editable="false"
+              class="c-profile-view__roles c-profile-roles--responsive-light"
+            />
+          </div>
+
+          <ProfileSecurity
+            class="c-profile-view__security"
+            :class="{ 'c-profile-view__panel--hidden-desktop': activeTab !== 'preferences' }"
+            :disabled="isLoading"
+            :show-language="availableLocales.length > 1"
+            :selected-locale="selectedLocaleOption"
+            :locale-options="localeOptions"
+            :is-loading-locales="isLoadingLocales"
+            @change-password="openPasswordModal"
+            @change-locale="handleLocaleChange"
+          />
+        </div>
 
         <!-- Modal d'edició de dades personals -->
         <EditUserModal

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { useOverlayClose } from '../../../core/composables/useOverlayClose';
 import { pathKeyboardArrowDown } from '../../../core/icons';
 import type { FormOption } from '../../../core/types/common';
+import { useCustomSelect } from '../../composables/useCustomSelect';
 
 export type SelectOption = FormOption;
 
@@ -27,51 +26,20 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
 
-const rootRef = ref<HTMLElement | null>(null);
-const isOpen = ref(false);
-const isDesktop = ref(false);
-
-const activeOption = computed(() => props.options.find((option) => option.value === props.modelValue) ?? null);
-
-let mediaQuery: MediaQueryList | null = null;
-
-const updateIsDesktop = (): void => {
-  isDesktop.value = Boolean(mediaQuery?.matches);
-  if (!isDesktop.value) isOpen.value = false;
-};
-
-onMounted(() => {
-  if (typeof window === 'undefined') return;
-  mediaQuery = window.matchMedia?.('(hover: hover) and (pointer: fine)') ?? null;
-  if (!mediaQuery) return;
-  updateIsDesktop();
-  mediaQuery.addEventListener('change', updateIsDesktop);
+const {
+  rootRef,
+  isOpen,
+  useCustomMenu: isDesktop,
+  activeOption,
+  toggleMenu,
+  selectOption,
+  onNativeChange,
+} = useCustomSelect({
+  modelValue: () => props.modelValue,
+  options: () => props.options,
+  disabled: () => props.disabled,
+  onSelect: (value) => emit('update:modelValue', value),
 });
-
-onUnmounted(() => {
-  mediaQuery?.removeEventListener('change', updateIsDesktop);
-});
-
-const toggleMenu = (): void => {
-  if (props.disabled) return;
-  isOpen.value = !isOpen.value;
-};
-
-const closeMenu = (): void => {
-  isOpen.value = false;
-};
-
-const selectOption = (value: string): void => {
-  emit('update:modelValue', value);
-  closeMenu();
-};
-
-const onNativeChange = (event: Event): void => {
-  const target = event.target as HTMLSelectElement;
-  emit('update:modelValue', target.value);
-};
-
-useOverlayClose(rootRef, isOpen, closeMenu);
 </script>
 
 <template>

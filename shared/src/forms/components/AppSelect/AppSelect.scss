@@ -27,9 +27,7 @@
   }
 
   &__value {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include truncate;
   }
 
   &__note {

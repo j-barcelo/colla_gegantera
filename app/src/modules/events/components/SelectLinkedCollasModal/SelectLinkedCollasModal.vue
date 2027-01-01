@@ -117,6 +117,7 @@ const handleConfirm = (): void => {
         </section>
 
         <ModalActionFooter
+          class="c-select-linked-collas-modal__footer"
           submit-type="button"
           :submit-label="t('events.createModal.linkedCollesConfirmAction')"
           cancel-test-id="cancel-collas-picker-btn"

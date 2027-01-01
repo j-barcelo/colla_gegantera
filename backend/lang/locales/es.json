@@ -25,6 +25,7 @@
       "edit": "Editar",
       "search": "Buscar",
       "accept": "De acuerdo",
+      "or": "o",
       "closeNotification": "Cerrar notificación",
       "showPassword": "Mostrar la contraseña",
       "hidePassword": "Ocultar la contraseña",
@@ -223,9 +224,14 @@
     },
     "navigation": {
       "tabsAriaLabel": "Navegación principal de la aplicación",
+      "sidebarAriaLabel": "Navegación lateral",
       "home": "Inicio",
       "gallery": "Galería",
-      "profile": "Tú"
+      "profile": "Tú",
+      "admin": "Administración",
+      "userProfileAriaLabel": "Ir a mi perfil",
+      "collapseSidebar": "Compactar barra lateral",
+      "expandSidebar": "Expandir barra lateral"
     },
     "home": {
       "title": "Confirmar asistencia",
@@ -233,8 +239,11 @@
       "notificationsAriaLabel": "Ver avisos y comunicados ({count} nuevo)",
       "calendarViewAriaLabel": "Vista de calendario",
       "listViewAriaLabel": "Vista de lista",
+      "createEventAction": "Nuevo evento",
       "createEventAriaLabel": "Crear nuevo evento",
       "createEventMenuAriaLabel": "Tipo de evento a crear",
+      "counterSuffixSingular": "evento próximo",
+      "counterSuffix": "eventos próximos",
       "filters": {
         "assaig": "Ensayos",
         "trobada": "Eventos",
@@ -244,6 +253,7 @@
     },
     "gallery": {
       "title": "Galería",
+      "uploadAction": "Subir imágenes",
       "uploadAriaLabel": "Subir imágenes a la galería",
       "uploadSuccess": "Imagen subida correctamente.",
       "uploadMultipleSuccess": "{count} imágenes subidas correctamente.",
@@ -290,7 +300,8 @@
         "noRoles": "Sin roles asignados"
       },
       "preferences": {
-        "title": "Preferencias"
+        "title": "Preferencias",
+        "tabTitle": "Preferencias y seguridad"
       },
       "security": {
         "title": "Seguridad",
@@ -369,6 +380,7 @@
       "cancelAuthSuccessMessage": "Se ha cancelado la autorización correctamente.",
       "deleteSuccessMessage": "Se ha eliminado el usuario correctamente.",
       "settingsTitle": "Configuración",
+      "collaSettingsTab": "Configuración de la colla",
       "branding": {
         "editAction": "Personalizar aspecto",
         "modalTitle": "Personalizar aspecto",
@@ -401,6 +413,7 @@
         "disabledMessage": "La vinculación de colles está desactivada. Actívala para gestionar colles y compartir encuentros.",
         "settingsUpdatedSuccess": "Configuración de vinculación actualizada.",
         "counterSuffix": "colles",
+        "linkCollaAction": "Vincular colla",
         "fabAriaLabel": "Opciones para vincular colles",
         "fabMenuAriaLabel": "Acciones de vinculación",
         "fabGenerateCode": "Generar código",

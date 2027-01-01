@@ -1,4 +1,4 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 
 .c-profile-security {
   flex: 1;
@@ -7,16 +7,27 @@
   color: var(--cl-light);
   background-color: var(--cl-dark);
 
-  &__actions {
-    padding-inline: to-rem(20);
+  @include breakpoint('lg') {
+    padding-block: to-rem(8) to-rem(40);
+    color: var(--cl-dark);
+    background-color: var(--cl-light);
   }
 
   &__btn {
     min-width: to-rem(260);
+    margin-inline: to-rem(20);
+
+    @include breakpoint('lg') {
+      display: none;
+    }
   }
 
   &__preferences {
     margin-block-start: to-rem(40);
+
+    @include breakpoint('lg') {
+      margin-block-start: 0;
+    }
   }
 
   &__title {
@@ -28,9 +39,18 @@
 
     font-weight: var(--fw-bold);
     color: var(--cl-light);
+
+    @include breakpoint('lg') {
+      padding-inline: 0;
+      color: var(--cl-dark);
+    }
   }
 
   &__row {
-    border-block: to-rem(1) solid rgb(255 255 255 / 15%);
+    border-block: to-rem(1) solid color-mix(in srgb, var(--cl-light) 15%, transparent);
+
+    @include breakpoint('lg') {
+      border-block-color: var(--cl-border-light);
+    }
   }
 }

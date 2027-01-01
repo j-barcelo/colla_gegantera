@@ -1,68 +1,31 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
 @use '@/styles/modal-layouts' as *;
 
 .c-connect-colla-link-modal {
   @include fullscreen-modal(flex-end, to-rem(12));
 
-  &__form {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    width: 100%;
-  }
-
   &__fields {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
     gap: to-rem(16);
-    width: 100%;
-    max-width: to-rem(440);
-    padding-inline: to-rem(20);
     margin-block-start: auto;
-    margin-inline: auto;
   }
 
   &__subtitle {
     margin: 0;
-    color: rgb(255 255 255 / 88%);
+    color: color-mix(in srgb, var(--cl-light) 88%, transparent);
 
     @include font('text-sm');
   }
 
   &__divider {
-    display: flex;
-    gap: to-rem(12);
-    align-items: center;
+    @include modal-divider;
+
     margin-block: to-rem(4);
-    color: rgb(255 255 255 / 80%);
-
-    @include font('text-sm');
-
-    &::before,
-    &::after {
-      flex: 1;
-      height: to-rem(1);
-      content: '';
-      background-color: rgb(255 255 255 / 35%);
-    }
   }
 
   &__scan-btn {
+    @include tall-outline-button;
+
     width: 100%;
-
-    &.c-btn {
-      min-height: to-rem(62);
-      padding-inline: to-rem(16);
-      font-weight: var(--fw-regular);
-      border-radius: to-rem(8);
-    }
-
-    ion-icon {
-      flex-shrink: 0;
-      width: to-rem(22);
-      height: to-rem(22);
-    }
   }
 
   &__preview {
@@ -93,13 +56,15 @@
   }
 
   &__preview-url {
-    color: rgb(255 255 255 / 80%);
+    color: color-mix(in srgb, var(--cl-light) 80%, transparent);
     word-break: break-all;
 
     @include font('small');
   }
 
   &__edit-btn {
+    @include reset-button;
+
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -110,9 +75,6 @@
     margin-block-start: to-rem(-4);
     margin-inline-end: to-rem(-4);
     color: var(--cl-light);
-    cursor: pointer;
-    background: transparent;
-    border: none;
     border-radius: to-rem(6);
 
     ion-icon {

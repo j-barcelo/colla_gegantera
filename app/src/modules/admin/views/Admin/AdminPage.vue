@@ -5,9 +5,11 @@ import { slideFromLeftTransition } from '@/core/utils/pageTransitions';
 import AdminUsersSection from '@/modules/admin/components/AdminUsersSection/AdminUsersSection.vue';
 import EditBrandingModal from '@/modules/admin/components/EditBrandingModal/EditBrandingModal.vue';
 import LinkedCollesModal from '@/modules/admin/components/LinkedCollesModal/LinkedCollesModal.vue';
-import { createGesture, IonContent, IonPage, useIonRouter } from '@ionic/vue';
+import { createGesture, IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/vue';
 import {
-  ApiError,
+  AppButton,
+  extractApiError,
+  iconPersonAdd,
   pathChevronRight,
   t,
   useBranding,
@@ -22,6 +24,8 @@ const ionRouter = useIonRouter();
 const { branding, isLoading: isSavingBranding, updateBranding } = useBranding();
 const { availableLocales, defaultLocale, isLoading: isSavingLocale, updateDefaultLocale } = useLocales();
 const { notify } = useNotification();
+
+const activeTab = ref<'users' | 'settings'>('users');
 
 const localeOptions = computed<SelectOption[]>(() =>
   availableLocales.value.map((item) => ({
@@ -50,6 +54,7 @@ const handleDefaultLocaleChange = async (nextLocale: string): Promise<void> => {
 };
 
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
+const adminUsersSectionRef = ref<InstanceType<typeof AdminUsersSection> | null>(null);
 const isUsersModalOpen = ref(false);
 const isBrandingModalOpen = ref(false);
 const isLinkedCollesModalOpen = ref(false);
@@ -57,6 +62,10 @@ const brandingModalError = ref('');
 const isModalOpen = computed(
   () => isUsersModalOpen.value || isBrandingModalOpen.value || isLinkedCollesModalOpen.value,
 );
+
+const handleDesktopAddUser = (): void => {
+  adminUsersSectionRef.value?.openAddUserModal();
+};
 
 const handleGoBack = (): void => {
   ionRouter.navigate('/tabs/home', 'back', 'pop', slideFromLeftTransition);
@@ -83,14 +92,7 @@ const handleSaveBranding = async (payload: UpdateBrandingPayload): Promise<void>
       variant: 'primary',
     });
   } catch (err: unknown) {
-    if (err instanceof ApiError && err.errors) {
-      const firstError = Object.values(err.errors)[0]?.[0];
-      if (firstError) {
-        brandingModalError.value = firstError;
-        return;
-      }
-    }
-    brandingModalError.value = err instanceof Error ? err.message : t('feedback.brandingUpdateError');
+    brandingModalError.value = extractApiError(err, t('feedback.brandingUpdateError'));
   }
 };
 
@@ -127,56 +129,118 @@ onUnmounted(() => {
     <SafeAreaStrip position="top" variant="light" />
 
     <ion-content class="c-admin-page__content">
-      <AdminUsersSection @modal-open="isUsersModalOpen = $event" @back="handleGoBack" />
+      <div class="c-admin-page__layout">
+        <nav class="c-admin-page__subnav" :aria-label="t('navigation.admin')">
+          <button
+            type="button"
+            class="c-admin-page__subnav-item"
+            :class="{ 'c-admin-page__subnav-item--active': activeTab === 'users' }"
+            :aria-current="activeTab === 'users' ? 'page' : undefined"
+            data-testid="admin-tab-users"
+            @click="activeTab = 'users'"
+          >
+            {{ t('adminUsers.title') }}
+          </button>
 
-      <section class="c-admin-page__settings" aria-labelledby="admin-settings-heading">
-        <h2 id="admin-settings-heading" class="c-admin-page__settings-title">
-          {{ t('adminUsers.settingsTitle') }}
-        </h2>
+          <button
+            type="button"
+            class="c-admin-page__subnav-item"
+            :class="{ 'c-admin-page__subnav-item--active': activeTab === 'settings' }"
+            :aria-current="activeTab === 'settings' ? 'page' : undefined"
+            data-testid="admin-tab-settings"
+            @click="activeTab = 'settings'"
+          >
+            {{ t('adminUsers.collaSettingsTab') }}
+          </button>
+        </nav>
 
-        <ul class="c-admin-page__settings-list">
-          <li class="c-admin-page__settings-item">
-            <button
-              type="button"
-              class="c-admin-page__settings-row"
-              data-testid="open-branding-modal-btn"
-              @click="openBrandingModal"
-            >
-              <span class="c-admin-page__settings-label">{{ t('adminUsers.branding.editAction') }}</span>
-              <svg class="c-admin-page__settings-chevron" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
-                <path :d="pathChevronRight" />
-              </svg>
-            </button>
-          </li>
+        <main class="c-admin-page__main">
+          <AdminUsersSection
+            ref="adminUsersSectionRef"
+            class="c-admin-page__users-col"
+            :class="{ 'c-admin-page__panel--hidden-desktop': activeTab !== 'users' }"
+            @modal-open="isUsersModalOpen = $event"
+            @back="handleGoBack"
+          />
 
-          <li class="c-admin-page__settings-item">
-            <button
-              type="button"
-              class="c-admin-page__settings-row"
-              data-testid="open-linked-colles-modal-btn"
-              @click="isLinkedCollesModalOpen = true"
-            >
-              <span class="c-admin-page__settings-label">{{ t('adminUsers.linkedColles.manageAction') }}</span>
-              <svg class="c-admin-page__settings-chevron" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
-                <path :d="pathChevronRight" />
-              </svg>
-            </button>
-          </li>
+          <section
+            class="c-admin-page__settings"
+            :class="{ 'c-admin-page__panel--hidden-desktop': activeTab !== 'settings' }"
+            aria-labelledby="admin-settings-heading"
+          >
+            <h2 id="admin-settings-heading" class="c-admin-page__settings-title">
+              <span class="c-admin-page__settings-title-mobile">{{ t('adminUsers.settingsTitle') }}</span>
+              <span class="c-admin-page__settings-title-desktop">{{ t('adminUsers.collaSettingsTab') }}</span>
+            </h2>
 
-          <li v-if="localeOptions.length > 0" class="c-admin-page__settings-item">
-            <SettingsSelectRow
-              id="admin-default-locale-select"
-              :model-value="defaultLocale"
-              :options="localeOptions"
-              :label="t('adminUsers.locale.label')"
-              variant="light"
-              :disabled="isSavingLocale"
-              data-testid="admin-default-locale-select"
-              @update:model-value="handleDefaultLocaleChange"
-            />
-          </li>
-        </ul>
-      </section>
+            <ul class="c-admin-page__settings-list">
+              <li class="c-admin-page__settings-item">
+                <button
+                  type="button"
+                  class="c-admin-page__settings-row"
+                  data-testid="open-branding-modal-btn"
+                  @click="openBrandingModal"
+                >
+                  <span class="c-admin-page__settings-label">{{ t('adminUsers.branding.editAction') }}</span>
+                  <svg
+                    class="c-admin-page__settings-chevron"
+                    viewBox="0 -960 960 960"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path :d="pathChevronRight" />
+                  </svg>
+                </button>
+              </li>
+
+              <li class="c-admin-page__settings-item">
+                <button
+                  type="button"
+                  class="c-admin-page__settings-row"
+                  data-testid="open-linked-colles-modal-btn"
+                  @click="isLinkedCollesModalOpen = true"
+                >
+                  <span class="c-admin-page__settings-label">{{ t('adminUsers.linkedColles.manageAction') }}</span>
+                  <svg
+                    class="c-admin-page__settings-chevron"
+                    viewBox="0 -960 960 960"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path :d="pathChevronRight" />
+                  </svg>
+                </button>
+              </li>
+
+              <li v-if="localeOptions.length > 0" class="c-admin-page__settings-item">
+                <SettingsSelectRow
+                  id="admin-default-locale-select"
+                  :model-value="defaultLocale"
+                  :options="localeOptions"
+                  :label="t('adminUsers.locale.label')"
+                  variant="light"
+                  :disabled="isSavingLocale"
+                  data-testid="admin-default-locale-select"
+                  @update:model-value="handleDefaultLocaleChange"
+                />
+              </li>
+            </ul>
+          </section>
+        </main>
+
+        <aside v-if="activeTab === 'users'" class="c-admin-page__aside" :aria-label="t('adminUsers.addUser')">
+          <AppButton
+            type="button"
+            variant="outline-dark"
+            class="c-admin-page__aside-btn"
+            data-testid="desktop-add-user-btn"
+            @click="handleDesktopAddUser"
+          >
+            <ion-icon :icon="iconPersonAdd" class="c-admin-page__aside-btn-icon" aria-hidden="true" />
+            <span>{{ t('adminUsers.addUser') }}</span>
+          </AppButton>
+        </aside>
+      </div>
     </ion-content>
 
     <EditBrandingModal

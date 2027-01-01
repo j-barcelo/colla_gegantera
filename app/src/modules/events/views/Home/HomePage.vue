@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDesktopViewport } from '@/core/composables/useDesktopViewport';
 import { slideFromLeftTransition } from '@/core/utils/pageTransitions';
 import { useAuth } from '@/modules/auth/composables/useAuth';
 import AttendanceConfirmModal from '@/modules/events/components/AttendanceConfirmModal/AttendanceConfirmModal.vue';
@@ -16,9 +17,10 @@ import {
   useIonRouter,
 } from '@ionic/vue';
 import {
-  ApiError,
+  AppButton,
   AppFilterDropdown,
   applyOptimisticAttendance,
+  extractApiError,
   iconAdd,
   iconAdminPanelSettings,
   iconCalendar,
@@ -36,10 +38,11 @@ import {
   type UpdateEventPayload,
   t,
 } from '@shared';
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const ionRouter = useIonRouter();
 const { isAdmin } = useAuth();
+const { isDesktop } = useDesktopViewport();
 const {
   events,
   isLoading,
@@ -60,6 +63,7 @@ const { sendableCollas, fetchTrustedCollas } = useTrustedCollas();
 const { notify } = useNotification();
 const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 const contentRef = ref<InstanceType<typeof IonContent> | null>(null);
+const listPaneRef = ref<HTMLElement | null>(null);
 
 let swipeGesture: ReturnType<typeof createGesture> | null = null;
 
@@ -113,7 +117,7 @@ const closeCreateModal = (): void => {
   createEventError.value = '';
 };
 
-const handleEditEvent = async (event: EventItem): Promise<void> => {
+const handleEditEvent = (event: EventItem): void => {
   editingEvent.value = event;
   selectedCreateType.value = event.type;
   createEventError.value = '';
@@ -121,8 +125,6 @@ const handleEditEvent = async (event: EventItem): Promise<void> => {
   if (event.type === 'trobada' && isAdmin.value) {
     void fetchTrustedCollas().catch(() => undefined);
   }
-  await nextTick();
-  isDetailOpen.value = false;
 };
 
 const handleDeleteEvent = async (event: EventItem): Promise<void> => {
@@ -138,6 +140,7 @@ const handleDeleteEvent = async (event: EventItem): Promise<void> => {
           try {
             await deleteEvent(event.id);
             closeEventDetail();
+            refreshCalendarIfVisible();
             notify({
               variant: 'primary',
               message: t('events.detailModal.deleteSuccess'),
@@ -167,10 +170,15 @@ const handleSaveEvent = async (payload: CreateEventPayload | UpdateEventPayload)
     if (targetEvent) {
       const updated = await updateEvent(targetEvent.id, payload as UpdateEventPayload);
       if (selectedEvent.value?.id === updated.id) {
-        selectedEvent.value = updated;
+        selectedEvent.value = {
+          ...selectedEvent.value,
+          ...updated,
+          attendees: updated.attendees ?? selectedEvent.value.attendees,
+        };
       }
       isCreateModalOpen.value = false;
       editingEvent.value = null;
+      refreshCalendarIfVisible();
       notify({
         variant: 'primary',
         message: t('events.createModal.updateSuccess'),
@@ -178,6 +186,7 @@ const handleSaveEvent = async (payload: CreateEventPayload | UpdateEventPayload)
     } else {
       await createEvent(payload);
       isCreateModalOpen.value = false;
+      refreshCalendarIfVisible();
       const failedCollas = (lastSharedCollaDeliveries?.value ?? [])
         .filter((delivery) => delivery.status === 'failed')
         .map((delivery) => delivery.colla_name);
@@ -195,12 +204,7 @@ const handleSaveEvent = async (payload: CreateEventPayload | UpdateEventPayload)
       }
     }
   } catch (err: unknown) {
-    if (err instanceof ApiError && err.errors) {
-      const firstError = Object.values(err.errors)[0]?.[0];
-      createEventError.value = firstError || err.message || t(fallbackErrorKey);
-    } else {
-      createEventError.value = err instanceof Error ? err.message : t(fallbackErrorKey);
-    }
+    createEventError.value = extractApiError(err, t(fallbackErrorKey));
   } finally {
     isSavingEvent.value = false;
   }
@@ -213,6 +217,8 @@ let lastScrollTop = 0;
 let lastHeaderToggleAt = 0;
 
 const handleContentScroll = (event: CustomEvent<{ scrollTop?: number; deltaY?: number }>): void => {
+  if (isDesktop.value) return;
+
   const scrollTop = event.detail?.scrollTop ?? 0;
   const deltaY = event.detail?.deltaY ?? scrollTop - lastScrollTop;
   lastScrollTop = scrollTop;
@@ -265,6 +271,12 @@ const loadCalendarYear = async (year: number): Promise<void> => {
   }
 };
 
+const refreshCalendarIfVisible = (): void => {
+  if (isDesktop.value || viewMode.value === 'calendar') {
+    void loadCalendarYear(calendarYear.value);
+  }
+};
+
 const handleCalendarMonthChange = (monthKey: string): void => {
   const year = Number(monthKey.slice(0, 4));
   if (!Number.isNaN(year) && year !== calendarYear.value) {
@@ -282,6 +294,7 @@ const resetViewScroll = (): void => {
   resetScrollHeader();
   const el = (contentRef.value as unknown as { $el?: { scrollToTop?: (duration?: number) => Promise<void> } })?.$el;
   void el?.scrollToTop?.(0);
+  listPaneRef.value?.scrollTo?.({ top: 0 });
 };
 
 const toggleViewMode = (): void => {
@@ -294,7 +307,7 @@ const toggleViewMode = (): void => {
 
 const handleFilterChange = async (): Promise<void> => {
   resetViewScroll();
-  if (viewMode.value === 'calendar') {
+  if (isDesktop.value || viewMode.value === 'calendar') {
     await Promise.all([loadEvents(), loadCalendarYear(calendarYear.value)]);
     return;
   }
@@ -395,7 +408,18 @@ const handleCopyAttendees = (): void => {
 
 onIonViewWillEnter(async () => {
   resetScrollHeader();
+  if (isDesktop.value) {
+    await Promise.all([loadEvents(), loadCalendarYear(calendarYear.value)]);
+    return;
+  }
   await loadEvents();
+});
+
+watch(isDesktop, (desktop) => {
+  if (desktop) {
+    resetScrollHeader();
+    void loadCalendarYear(calendarYear.value);
+  }
 });
 
 onMounted(async () => {
@@ -427,97 +451,167 @@ onUnmounted(() => {
 <template>
   <ion-page ref="pageRef" class="c-home-page">
     <header class="c-home-page__header" :class="{ 'c-home-page__header--compact': isTopHeaderHidden }">
-      <div class="c-home-page__top" :class="{ 'c-home-page__top--hidden': isTopHeaderHidden }">
-        <div class="c-home-page__top-inner" :class="{ 'c-home-page__top-inner--hidden': isTopHeaderHidden }">
-          <div class="c-home-page__actions">
-            <button
-              v-if="isAdmin"
-              type="button"
-              class="c-home-page__admin-btn"
-              :aria-label="t('home.adminPanelAriaLabel')"
-              @click="goToAdmin"
-            >
-              <ion-icon :icon="iconAdminPanelSettings" aria-hidden="true" />
-            </button>
+      <div class="c-home-page__header-main">
+        <div class="c-home-page__top" :class="{ 'c-home-page__top--hidden': isTopHeaderHidden }" :inert="isTopHeaderHidden">
+          <div class="c-home-page__top-inner" :class="{ 'c-home-page__top-inner--hidden': isTopHeaderHidden }">
+            <div class="c-home-page__actions">
+              <button
+                v-if="isAdmin"
+                type="button"
+                class="c-home-page__admin-btn"
+                :aria-label="t('home.adminPanelAriaLabel')"
+                @click="goToAdmin"
+              >
+                <ion-icon :icon="iconAdminPanelSettings" aria-hidden="true" />
+              </button>
 
-            <button
-              type="button"
-              class="c-home-page__bell-btn"
-              :aria-label="t('home.notificationsAriaLabel', { count: 1 })"
-            >
-              <ion-icon :icon="iconNotifications" aria-hidden="true" />
-              <span class="c-home-page__bell-badge" aria-hidden="true">1</span>
-            </button>
+              <button
+                type="button"
+                class="c-home-page__bell-btn"
+                :aria-label="t('home.notificationsAriaLabel', { count: 1 })"
+              >
+                <ion-icon :icon="iconNotifications" aria-hidden="true" />
+                <span class="c-home-page__bell-badge" aria-hidden="true">1</span>
+              </button>
+            </div>
+
+            <h1 class="c-home-page__title">{{ t('home.title') }}</h1>
+          </div>
+        </div>
+
+        <div class="c-home-page__sub-bar">
+          <AppFilterDropdown
+            v-model="activeFilter"
+            :options="filterOptions"
+            :fallback-label="t('home.filters.all')"
+            @update:model-value="handleFilterChange"
+          />
+
+          <div class="c-home-page__counter" data-testid="home-events-counter">
+            <span class="c-home-page__count-value">{{ events.length }}</span>
+            {{ events.length === 1 ? t('home.counterSuffixSingular') : t('home.counterSuffix') }}
           </div>
 
-          <h1 class="c-home-page__title">{{ t('home.title') }}</h1>
+          <button
+            type="button"
+            class="c-home-page__toggle-btn"
+            data-testid="toggle-view-mode"
+            :aria-label="viewMode === 'list' ? t('home.calendarViewAriaLabel') : t('home.listViewAriaLabel')"
+            @click="toggleViewMode"
+          >
+            <template v-if="viewMode === 'list'">
+              <ion-icon class="c-home-page__toggle-icon" :icon="iconCalendar" aria-hidden="true" />
+              <span class="c-home-page__cal-num" aria-hidden="true">{{ currentDayNumber }}</span>
+            </template>
+            <ion-icon
+              v-else
+              class="c-home-page__toggle-icon c-home-page__toggle-icon--list"
+              :icon="iconFormatListBulleted"
+              aria-hidden="true"
+            />
+          </button>
         </div>
       </div>
 
-      <div class="c-home-page__sub-bar">
-        <AppFilterDropdown
-          v-model="activeFilter"
-          :options="filterOptions"
-          :fallback-label="t('home.filters.all')"
-          @update:model-value="handleFilterChange"
-        />
-
-        <button
-          type="button"
-          class="c-home-page__toggle-btn"
-          data-testid="toggle-view-mode"
-          :aria-label="viewMode === 'list' ? t('home.calendarViewAriaLabel') : t('home.listViewAriaLabel')"
-          @click="toggleViewMode"
-        >
-          <template v-if="viewMode === 'list'">
-            <ion-icon class="c-home-page__toggle-icon" :icon="iconCalendar" aria-hidden="true" />
-            <span class="c-home-page__cal-num" aria-hidden="true">{{ currentDayNumber }}</span>
-          </template>
-          <ion-icon
-            v-else
-            class="c-home-page__toggle-icon c-home-page__toggle-icon--list"
-            :icon="iconFormatListBulleted"
+      <div class="c-home-page__header-aside">
+        <div v-if="isAdmin" class="c-home-page__desktop-action">
+          <div
+            v-if="isCreateMenuOpen"
+            class="c-home-page__desktop-backdrop"
+            data-testid="create-event-desktop-backdrop"
             aria-hidden="true"
+            @click="closeCreateMenu"
           />
-        </button>
+
+          <AppButton
+            type="button"
+            variant="outline-dark"
+            class="c-home-page__desktop-trigger"
+            data-testid="create-event-desktop-btn"
+            :aria-expanded="isCreateMenuOpen"
+            @click="toggleCreateMenu"
+          >
+            <ion-icon :icon="isCreateMenuOpen ? iconClose : iconAdd" aria-hidden="true" />
+            <span>{{ t('home.createEventAction') }}</span>
+          </AppButton>
+
+          <Transition
+            enter-active-class="c-home-page__desktop-menu--animating"
+            leave-active-class="c-home-page__desktop-menu--animating"
+            enter-from-class="c-home-page__desktop-menu--hidden"
+            leave-to-class="c-home-page__desktop-menu--hidden"
+          >
+            <div
+              v-if="isCreateMenuOpen"
+              class="c-home-page__desktop-menu"
+              role="menu"
+              data-testid="create-event-desktop-menu"
+              :aria-label="t('home.createEventMenuAriaLabel')"
+            >
+              <button
+                v-for="eventType in CREATE_EVENT_TYPES"
+                :key="eventType"
+                type="button"
+                role="menuitem"
+                class="c-home-page__desktop-option"
+                :data-testid="`create-event-desktop-option-${eventType}`"
+                @click="selectCreateType(eventType)"
+              >
+                <ion-icon :icon="iconAdd" aria-hidden="true" />
+                <span>{{ t(`events.createModal.types.${eventType}.title`) }}</span>
+              </button>
+            </div>
+          </Transition>
+        </div>
       </div>
     </header>
 
     <ion-content
       ref="contentRef"
       :fullscreen="true"
-      :scroll-y="viewMode !== 'calendar'"
-      :scroll-events="viewMode !== 'calendar'"
+      :scroll-y="!isDesktop && viewMode !== 'calendar'"
+      :scroll-events="!isDesktop && viewMode !== 'calendar'"
       class="c-home-page__content"
-      :class="{ 'c-home-page__content--calendar': viewMode === 'calendar' }"
+      :class="{
+        'c-home-page__content--calendar': !isDesktop && viewMode === 'calendar',
+      }"
       @ion-scroll="handleContentScroll"
     >
-      <EventsList
-        v-if="viewMode === 'list'"
-        :items="events"
-        :is-loading="isLoading"
-        :error="error"
-        @retry="loadEvents"
-        @select-event="openEventDetail"
-        @details-event="openEventDetail"
-        @update-status="handleUpdateStatus"
-      />
+      <main class="c-home-page__workspace">
+        <div v-if="isDesktop || viewMode === 'list'" ref="listPaneRef" class="c-home-page__list-pane">
+          <EventsList
+            :items="events"
+            :is-loading="isLoading"
+            :error="error"
+            @retry="loadEvents"
+            @select-event="openEventDetail"
+            @details-event="openEventDetail"
+            @update-status="handleUpdateStatus"
+          />
+        </div>
 
-      <EventsCalendar
-        v-else
-        :items="calendarEvents"
-        :is-loading="isLoadingCalendar"
-        :error="calendarError"
-        @month-change="handleCalendarMonthChange"
-        @retry="loadCalendarYear(calendarYear)"
-        @select-event="openEventDetail"
-      />
+        <aside
+          v-if="isDesktop || viewMode === 'calendar'"
+          class="c-home-page__calendar-pane"
+          :aria-label="t('home.calendarViewAriaLabel')"
+        >
+          <EventsCalendar
+            :items="calendarEvents"
+            :is-loading="isLoadingCalendar"
+            :error="calendarError"
+            @month-change="handleCalendarMonthChange"
+            @retry="loadCalendarYear(calendarYear)"
+            @select-event="openEventDetail"
+          />
+        </aside>
+      </main>
 
       <div
         v-if="isAdmin && isCreateMenuOpen"
         slot="fixed"
         class="c-home-page__fab-backdrop"
         data-testid="create-event-backdrop"
+        aria-hidden="true"
         @click="closeCreateMenu"
       />
 

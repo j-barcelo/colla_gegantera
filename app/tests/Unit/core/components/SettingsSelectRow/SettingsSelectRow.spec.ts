@@ -28,7 +28,7 @@ describe('SettingsSelectRow.vue', () => {
         id: 'locale-row',
         label: 'Idioma',
         modelValue: 'default',
-        variant: 'dark',
+        variant: 'responsive-light',
         options,
       },
     });

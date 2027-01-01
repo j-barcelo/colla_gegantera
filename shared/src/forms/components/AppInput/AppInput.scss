@@ -59,7 +59,7 @@
   }
 
   &:has(.c-input__control:focus-visible) {
-    outline: to-rem(2) solid var(--cl-dark);
+    outline: to-rem(2) solid var(--cl-primary);
     outline-offset: to-rem(-4);
   }
 
@@ -80,7 +80,7 @@
       contain: inline-size;
       overflow: hidden;
       text-overflow: clip;
-      color: var(--cl-border);
+      color: var(--cl-text-subtle);
       white-space: nowrap;
       pointer-events: none;
       transform: translateY(to-rem(10));
@@ -172,7 +172,7 @@
     border: none;
 
     &::placeholder {
-      color: var(--cl-border);
+      color: var(--cl-text-subtle);
       opacity: 100%;
     }
 
@@ -182,7 +182,7 @@
     }
 
     &--placeholder {
-      color: var(--cl-border);
+      color: var(--cl-text-subtle);
     }
 
     &--textarea {
@@ -191,15 +191,14 @@
   }
 
   &__toggle-pw {
+    @include reset-button;
+
     display: flex;
     align-items: center;
     justify-content: center;
     margin-block: to-rem(-2);
     margin-inline-start: to-rem(8);
     color: var(--cl-primary);
-    cursor: pointer;
-    background: transparent;
-    border: none;
     transition: transform 0.2s ease;
 
     @media (prefers-reduced-motion: reduce) {

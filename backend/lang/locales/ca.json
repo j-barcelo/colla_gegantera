@@ -25,6 +25,7 @@
       "edit": "Editar",
       "search": "Cercar",
       "accept": "D'acord",
+      "or": "o",
       "closeNotification": "Tancar notificació",
       "showPassword": "Mostra la contrasenya",
       "hidePassword": "Amaga la contrasenya",
@@ -223,9 +224,14 @@
     },
     "navigation": {
       "tabsAriaLabel": "Navegació principal de l'aplicació",
+      "sidebarAriaLabel": "Navegació lateral",
       "home": "Inici",
       "gallery": "Galeria",
-      "profile": "Tu"
+      "profile": "Tu",
+      "admin": "Administració",
+      "userProfileAriaLabel": "Anar al meu perfil",
+      "collapseSidebar": "Compactar barra lateral",
+      "expandSidebar": "Expandir barra lateral"
     },
     "home": {
       "title": "Confirmar assistència",
@@ -233,8 +239,11 @@
       "notificationsAriaLabel": "Veure avisos i comunicats ({count} nou)",
       "calendarViewAriaLabel": "Vista de calendari",
       "listViewAriaLabel": "Vista de llista",
+      "createEventAction": "Nou esdeveniment",
       "createEventAriaLabel": "Crear nou esdeveniment",
       "createEventMenuAriaLabel": "Tipus d'esdeveniment a crear",
+      "counterSuffixSingular": "esdeveniment proper",
+      "counterSuffix": "esdeveniments propers",
       "filters": {
         "assaig": "Assajos",
         "trobada": "Esdeveniments",
@@ -244,6 +253,7 @@
     },
     "gallery": {
       "title": "Galeria",
+      "uploadAction": "Pujar imatges",
       "uploadAriaLabel": "Pujar imatges a la galeria",
       "uploadSuccess": "Imatge pujada correctament.",
       "uploadMultipleSuccess": "{count} imatges pujades correctament.",
@@ -290,7 +300,8 @@
         "noRoles": "Sense rols assignats"
       },
       "preferences": {
-        "title": "Preferències"
+        "title": "Preferències",
+        "tabTitle": "Preferències i seguretat"
       },
       "security": {
         "title": "Seguretat",
@@ -369,6 +380,7 @@
       "cancelAuthSuccessMessage": "S'ha cancel·lat l'autorització correctament.",
       "deleteSuccessMessage": "S'ha eliminat l'usuari correctament.",
       "settingsTitle": "Configuració",
+      "collaSettingsTab": "Configuració de la colla",
       "branding": {
         "editAction": "Personalitzar aspecte",
         "modalTitle": "Personalitzar aspecte",
@@ -401,6 +413,7 @@
         "disabledMessage": "La vinculació de colles està desactivada. Activa-la per gestionar colles i compartir trobades.",
         "settingsUpdatedSuccess": "Configuració de vinculació actualitzada.",
         "counterSuffix": "colles",
+        "linkCollaAction": "Vincular colla",
         "fabAriaLabel": "Opcions per vincular colles",
         "fabMenuAriaLabel": "Accions de vinculació",
         "fabGenerateCode": "Generar codi",

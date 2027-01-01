@@ -1,29 +1,175 @@
-@use '@shared/styles' as *;
+@use '@shared/styles/tools' as *;
+@use '@/styles/three-column-layout' as *;
 
 .c-profile-content {
   --background: var(--cl-dark);
+
+  @media (width < 64rem) {
+    @include scrollbar-dark;
+  }
+
+  @include breakpoint('lg') {
+    --background: var(--cl-light);
+  }
 }
 
 .c-profile-view {
+  --profile-avatar-size: #{to-rem(220)};
+  --profile-grid-gap: #{to-rem(20)};
+
   display: flex;
   flex-direction: column;
+  width: 100%;
   min-height: 100%;
   background-color: var(--cl-dark);
+
+  @include three-column-grid;
+
+  @include breakpoint('lg') {
+    grid-template-rows: to-rem(210) 1fr;
+    align-items: start;
+    background-color: var(--cl-light);
+  }
+
+  @include breakpoint('xl') {
+    --profile-avatar-size: #{to-rem(240)};
+    --profile-grid-gap: #{to-rem(24)};
+  }
+
+  @include breakpoint('xxl') {
+    --profile-avatar-size: #{to-rem(260)};
+    --profile-grid-gap: #{to-rem(28)};
+  }
+
+  @include desktop-subnav('dark');
+
+  &__subnav {
+    @include breakpoint('lg') {
+      z-index: 3;
+      grid-row: 1 / -1;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    @include breakpoint('lg') {
+      grid-row: 2;
+      grid-column: 2;
+      padding: to-rem(32) to-rem(28) to-rem(40) 0;
+      container-name: profile-main;
+      container-type: inline-size;
+    }
+
+    @include breakpoint('xl') {
+      padding-inline-end: 0;
+    }
+  }
+
+  &__details-grid {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    @include breakpoint('lg') {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: to-rem(24);
+      align-items: start;
+    }
+
+    @container profile-main (width >= 46rem) {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) var(--profile-avatar-size);
+      gap: var(--profile-grid-gap);
+    }
+
+    .c-profile-details {
+      @include breakpoint('lg') {
+        min-height: 0;
+        padding-block: to-rem(8) to-rem(40);
+        padding-inline: 0;
+      }
+    }
+  }
+
+  &__roles {
+    @include breakpoint('lg') {
+      grid-column: 2;
+      padding-block: to-rem(8) to-rem(36);
+      padding-inline: 0;
+      margin-block-start: to-rem(84);
+    }
+
+    @container profile-main (width >= 46rem) {
+      grid-column: 2;
+      margin-block-start: 0;
+    }
+  }
 }
 
 .c-profile-header {
   position: relative;
   box-sizing: border-box;
+  width: 100%;
   min-height: to-rem(180);
   padding-block: to-rem(52) to-rem(36);
   padding-inline: to-rem(20);
   color: var(--cl-light);
   background-color: var(--cl-primary);
 
+  @include three-column-grid;
+
+  @include breakpoint('md') {
+    min-height: to-rem(200);
+  }
+
+  @include breakpoint('lg') {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    align-items: start;
+    height: 100%;
+    min-height: to-rem(210);
+    padding: to-rem(28) 0 to-rem(44);
+  }
+
+  &--dark {
+    background-color: var(--cl-dark);
+  }
+
+  &--desktop-only {
+    display: none;
+
+    @include breakpoint('lg') {
+      display: grid;
+    }
+  }
+
+  &--hidden-desktop {
+    @include breakpoint('lg') {
+      display: none;
+    }
+  }
+
   &__top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+
+    @include breakpoint('lg') {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    &--security {
+      flex-direction: column;
+      gap: to-rem(20);
+    }
+  }
+
+  &__security-btn {
+    min-width: to-rem(260);
   }
 
   &__text {
@@ -51,6 +197,8 @@
   }
 
   &__logout {
+    @include reset-button;
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -62,9 +210,10 @@
     @include font('text-lg');
 
     color: var(--cl-light);
-    cursor: pointer;
-    background: transparent;
-    border: none;
+
+    @include breakpoint('lg') {
+      display: none;
+    }
 
     &:hover {
       opacity: 80%;
@@ -76,5 +225,58 @@
     inset-block-end: to-rem(-66);
     inset-inline-end: to-rem(30);
     z-index: 2;
+
+    @include breakpoint('sm') {
+      inset-block-end: to-rem(-104);
+      inset-inline-end: to-rem(36);
+    }
+
+    @include breakpoint('md') {
+      inset-block-end: to-rem(-116);
+      inset-inline-end: to-rem(40);
+    }
+
+    @include breakpoint('lg') {
+      position: relative;
+      inset: auto;
+      grid-row: 1;
+      grid-column: 2;
+      place-self: end;
+      margin-block-end: to-rem(-136);
+      margin-inline-end: to-rem(28);
+    }
+
+    @include breakpoint('xl') {
+      margin-inline-end: 0;
+    }
+  }
+
+  &__avatar {
+    @include breakpoint('sm') {
+      --avatar-edit-bottom: #{to-rem(6)};
+      --avatar-edit-end: #{to-rem(10)};
+      --avatar-edit-size: #{to-rem(42)};
+
+      width: to-rem(180);
+      height: to-rem(180);
+    }
+
+    @include breakpoint('md') {
+      --avatar-edit-bottom: #{to-rem(12)};
+      --avatar-edit-end: #{to-rem(16)};
+      --avatar-edit-size: #{to-rem(44)};
+
+      width: to-rem(210);
+      height: to-rem(210);
+    }
+
+    @include breakpoint('lg') {
+      --avatar-edit-bottom: #{to-rem(16)};
+      --avatar-edit-end: #{to-rem(20)};
+      --avatar-edit-size: #{to-rem(46)};
+
+      width: var(--profile-avatar-size);
+      height: var(--profile-avatar-size);
+    }
   }
 }

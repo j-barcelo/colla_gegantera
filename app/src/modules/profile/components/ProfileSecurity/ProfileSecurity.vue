@@ -26,36 +26,33 @@ const emit = defineEmits<{
 
 <template>
   <section class="c-profile-security" :aria-label="t('profile.security.title')">
-    <div class="c-profile-security__actions">
-      <AppButton
-        type="button"
-        variant="outline-primary"
-        class="c-profile-security__btn"
-        data-testid="change-password-btn"
-        :disabled="disabled"
-        @click="emit('changePassword')"
-      >
-        {{ t('profile.security.changePasswordButton') }}
-      </AppButton>
-    </div>
+    <AppButton
+      type="button"
+      variant="outline-primary"
+      class="c-profile-security__btn"
+      data-testid="change-password-btn"
+      :disabled="disabled"
+      @click="emit('changePassword')"
+    >
+      {{ t('profile.security.changePasswordButton') }}
+    </AppButton>
 
     <div v-if="showLanguage" class="c-profile-security__preferences">
       <h2 id="profile-preferences-heading" class="c-profile-security__title">
         {{ t('profile.preferences.title') }}
       </h2>
 
-      <div class="c-profile-security__row">
-        <SettingsSelectRow
-          id="profile-locale-select"
-          :model-value="selectedLocale"
-          :options="localeOptions"
-          :label="t('profile.language.title')"
-          variant="dark"
-          :disabled="isLoadingLocales"
-          data-testid="profile-locale-select"
-          @update:model-value="emit('changeLocale', $event)"
-        />
-      </div>
+      <SettingsSelectRow
+        id="profile-locale-select"
+        class="c-profile-security__row"
+        :model-value="selectedLocale"
+        :options="localeOptions"
+        :label="t('profile.language.title')"
+        variant="responsive-light"
+        :disabled="isLoadingLocales"
+        data-testid="profile-locale-select"
+        @update:model-value="emit('changeLocale', $event)"
+      />
     </div>
   </section>
 </template>
