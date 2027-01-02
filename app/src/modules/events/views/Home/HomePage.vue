@@ -9,12 +9,14 @@ import EventsCalendar from '@/modules/events/components/EventsCalendar/EventsCal
 import EventsList from '@/modules/events/components/EventsList/EventsList.vue';
 import {
   alertController,
-  createGesture,
   IonContent,
   IonIcon,
   IonPage,
+  IonRefresher,
+  IonRefresherContent,
   onIonViewWillEnter,
   useIonRouter,
+  type RefresherCustomEvent,
 } from '@ionic/vue';
 import {
   AppButton,
@@ -38,7 +40,7 @@ import {
   type UpdateEventPayload,
   t,
 } from '@shared';
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const ionRouter = useIonRouter();
 const { isAdmin } = useAuth();
@@ -61,15 +63,12 @@ const {
 } = useEvents();
 const { sendableCollas, fetchTrustedCollas } = useTrustedCollas();
 const { notify } = useNotification();
-const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 const contentRef = ref<InstanceType<typeof IonContent> | null>(null);
 const listPaneRef = ref<HTMLElement | null>(null);
 
-let swipeGesture: ReturnType<typeof createGesture> | null = null;
-
 const goToAdmin = () => {
   if (isAdmin.value) {
-    ionRouter.navigate('/admin', 'forward', 'push', slideFromLeftTransition);
+    ionRouter.navigate('/admin', 'none', 'push', slideFromLeftTransition);
   }
 };
 
@@ -415,41 +414,28 @@ onIonViewWillEnter(async () => {
   await loadEvents();
 });
 
+const handleRefresh = async (event: RefresherCustomEvent): Promise<void> => {
+  try {
+    if (viewMode.value === 'calendar') {
+      await Promise.all([loadEvents(), loadCalendarYear(calendarYear.value)]);
+    } else {
+      await loadEvents();
+    }
+  } finally {
+    await event.target.complete();
+  }
+};
+
 watch(isDesktop, (desktop) => {
   if (desktop) {
     resetScrollHeader();
     void loadCalendarYear(calendarYear.value);
   }
 });
-
-onMounted(async () => {
-  await nextTick();
-  const pageEl = (pageRef.value as unknown as { $el?: HTMLElement })?.$el ?? (pageRef.value as unknown as HTMLElement);
-  if (pageEl) {
-    swipeGesture = createGesture({
-      el: pageEl,
-      gestureName: 'swipe-to-admin',
-      direction: 'x',
-      threshold: 15,
-      gesturePriority: 40,
-      canStart: () => isAdmin.value,
-      onEnd: (detail) => {
-        if (isAdmin.value && (detail.deltaX > 60 || (detail.deltaX > 30 && detail.velocityX > 0.3))) {
-          goToAdmin();
-        }
-      },
-    });
-    swipeGesture.enable();
-  }
-});
-
-onUnmounted(() => {
-  swipeGesture?.destroy();
-});
 </script>
 
 <template>
-  <ion-page ref="pageRef" class="c-home-page">
+  <ion-page class="c-home-page">
     <header class="c-home-page__header" :class="{ 'c-home-page__header--compact': isTopHeaderHidden }">
       <div class="c-home-page__header-main">
         <div class="c-home-page__top" :class="{ 'c-home-page__top--hidden': isTopHeaderHidden }" :inert="isTopHeaderHidden">
@@ -577,6 +563,10 @@ onUnmounted(() => {
       }"
       @ion-scroll="handleContentScroll"
     >
+      <ion-refresher slot="fixed" :disabled="isDesktop" @ion-refresh="handleRefresh">
+        <ion-refresher-content refreshing-spinner="crescent" />
+      </ion-refresher>
+
       <main class="c-home-page__workspace">
         <div v-if="isDesktop || viewMode === 'list'" ref="listPaneRef" class="c-home-page__list-pane">
           <EventsList

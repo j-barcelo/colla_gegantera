@@ -1,53 +1,72 @@
 <script setup lang="ts">
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import UserAvatar from '@/core/components/UserAvatar/UserAvatar.vue';
-import { IonIcon, IonPage, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/vue';
-import { iconHome, iconHomeFilled, iconPhotoLibrary, iconPhotoLibraryFilled, t } from '@shared';
+import { useDesktopViewport } from '@/core/composables/useDesktopViewport';
+import { useInteractiveSwipe, type SwipeDirection } from '@/core/composables/useInteractiveSwipe';
+import { instantTransition } from '@/core/utils/pageTransitions';
 import { useAuth } from '@/modules/auth/composables/useAuth';
-import { ref, watch } from 'vue';
+import { IonIcon, IonPage, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs, useIonRouter } from '@ionic/vue';
+import { iconHome, iconHomeFilled, iconPhotoLibrary, iconPhotoLibraryFilled, t } from '@shared';
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-const { user } = useAuth();
+const TAB_ORDER = ['admin', 'home', 'gallery', 'profile'] as const;
+type TabId = (typeof TAB_ORDER)[number];
+
+const { user, isAdmin } = useAuth();
 const route = useRoute();
-const currentTab = ref('home');
+const ionRouter = useIonRouter();
+const { isDesktop } = useDesktopViewport();
+const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 
-watch(
-  () => route.path,
-  (path) => {
-    if (path.includes('/tabs/profile')) {
-      currentTab.value = 'profile';
-    } else if (path.includes('/tabs/gallery')) {
-      currentTab.value = 'gallery';
-    } else {
-      currentTab.value = 'home';
-    }
-  },
-  { immediate: true },
-);
+const currentTab = computed<TabId>(() => TAB_ORDER.find((tab) => route.path.startsWith(`/${tab}`)) ?? 'home');
 
-const onTabChange = (event: { tab: string }) => {
-  currentTab.value = event.tab;
+const resolveSwipeTarget = (direction: SwipeDirection): TabId | null => {
+  const idx = TAB_ORDER.indexOf(currentTab.value);
+  const nextTab = direction === 'left' ? TAB_ORDER[idx + 1] : TAB_ORDER[idx - 1];
+  if (!nextTab) return null;
+  if (nextTab === 'admin' && !isAdmin?.value) return null;
+  return nextTab;
 };
+
+useInteractiveSwipe({
+  containerRef: pageRef,
+  enabled: () => !isDesktop.value,
+  resolveTarget: (direction, container) => {
+    const target = resolveSwipeTarget(direction);
+    if (!target) return null;
+
+    const activeEl = container.querySelector<HTMLElement>(`.c-${currentTab.value}-page`);
+    if (!activeEl) return null;
+
+    return {
+      activeEl,
+      peekEl: container.querySelector<HTMLElement>(`.c-${target}-page`),
+      commit: () => ionRouter.navigate(`/${target}`, 'none', 'push', instantTransition),
+    };
+  },
+});
 </script>
 
 <template>
-  <ion-page>
-    <ion-tabs @ion-tabs-did-change="onTabChange">
-      <ion-router-outlet :animated="false"></ion-router-outlet>
+  <ion-page ref="pageRef" class="c-tabs-page">
+    <ion-tabs>
+      <ion-router-outlet :animated="!isDesktop"></ion-router-outlet>
 
       <ion-tab-bar
+        v-show="currentTab !== 'admin'"
         slot="bottom"
         class="c-app-tab-bar"
         :class="{ 'c-app-tab-bar--dark': currentTab === 'gallery' }"
         :aria-label="t('navigation.tabsAriaLabel')"
       >
-        <ion-tab-button tab="home" href="/tabs/home" class="c-app-tab-bar__item" :aria-label="t('navigation.home')">
+        <ion-tab-button tab="home" href="/home" class="c-app-tab-bar__item" :aria-label="t('navigation.home')">
           <ion-icon aria-hidden="true" :icon="currentTab === 'home' ? iconHomeFilled : iconHome" />
         </ion-tab-button>
 
         <ion-tab-button
           tab="gallery"
-          href="/tabs/gallery"
+          href="/gallery"
           class="c-app-tab-bar__item"
           :aria-label="t('navigation.gallery')"
         >
@@ -56,7 +75,7 @@ const onTabChange = (event: { tab: string }) => {
 
         <ion-tab-button
           tab="profile"
-          href="/tabs/profile"
+          href="/profile"
           class="c-app-tab-bar__item"
           :aria-label="t('navigation.profile')"
         >

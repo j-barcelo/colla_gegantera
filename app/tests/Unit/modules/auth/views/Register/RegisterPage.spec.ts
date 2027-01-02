@@ -77,7 +77,7 @@ describe('RegisterPage.vue', () => {
     await flushPromises();
 
     expect(fetchMock).toHaveBeenCalled();
-    expect(pushMock).toHaveBeenCalledWith('/tabs/home');
+    expect(pushMock).toHaveBeenCalledWith('/home');
   });
 
   it('displays notification and specific error on unauthorized email', async () => {

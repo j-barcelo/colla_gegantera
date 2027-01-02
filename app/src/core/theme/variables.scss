@@ -1,3 +1,5 @@
+@use '@shared/styles/tools' as *;
+
 :root {
   --ion-font-family: var(--ff-base);
   --ion-color-primary: var(--cl-primary);
@@ -8,6 +10,28 @@ body,
 ion-app,
 ion-content {
   font-family: var(--ion-font-family);
+}
+
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
+ion-refresher.refresher-native {
+  z-index: 20;
+  margin-block-start: to-rem(12);
+}
+
+ion-refresher.refresher-native .refresher-pulling-icon,
+ion-refresher.refresher-native .refresher-refreshing-icon {
+  background: var(--cl-light);
+  border: to-rem(1) solid var(--cl-border-light);
+  box-shadow: none;
+}
+
+ion-refresher.refresher-native ion-spinner,
+ion-refresher.refresher-native ion-icon {
+  color: var(--cl-primary);
 }
 
 ion-alert button.alert-button {
@@ -25,9 +49,6 @@ ion-alert button.alert-button.alert-button-role-cancel {
   }
 
   :where(ion-modal:not(.c-attendance-confirm-modal) ion-content) {
-    --cl-scrollbar-thumb: color-mix(in srgb, var(--cl-light) 72%, transparent);
-    --cl-scrollbar-thumb-hover: color-mix(in srgb, var(--cl-light) 92%, transparent);
-    --cl-scrollbar-thumb-active: var(--cl-light);
-    --cl-scrollbar-track: color-mix(in srgb, var(--cl-dark) 22%, transparent);
+    @include scrollbar-dark;
   }
 }

@@ -71,7 +71,7 @@ describe('LoginPage.vue', () => {
     await flushPromises();
 
     expect(fetchMock).toHaveBeenCalled();
-    expect(pushMock).toHaveBeenCalledWith('/tabs/home');
+    expect(pushMock).toHaveBeenCalledWith('/home');
   });
 
   it('shows danger toast on invalid credentials', async () => {

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive, ref } from 'vue';
 
 const currentRoute = reactive({
-  path: '/tabs/home',
+  path: '/home',
   meta: {} as Record<string, unknown>,
 });
 const pushMock = vi.fn().mockResolvedValue(undefined);
@@ -56,7 +56,7 @@ describe('DesktopLayout.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    currentRoute.path = '/tabs/home';
+    currentRoute.path = '/home';
     currentRoute.meta = {};
     tokenMock.value = 'test-token';
     isAdminMock.value = false;
@@ -118,7 +118,7 @@ describe('DesktopLayout.vue', () => {
     expect(menu.text()).toContain('anna@example.com');
 
     await wrapper.find('[data-testid="desktop-topbar-profile"]').trigger('click');
-    expect(pushMock).toHaveBeenCalledWith('/tabs/profile');
+    expect(pushMock).toHaveBeenCalledWith('/profile');
     expect(wrapper.find('[data-testid="desktop-topbar-user-menu"]').exists()).toBe(false);
 
     await wrapper.find('[data-testid="desktop-topbar-user-trigger"]').trigger('click');
@@ -150,7 +150,7 @@ describe('DesktopLayout.vue', () => {
   });
 
   it('applies dark sidebar modifier on gallery route', () => {
-    currentRoute.path = '/tabs/gallery';
+    currentRoute.path = '/gallery';
     const wrapper = mountLayout();
 
     expect(wrapper.find('.c-desktop-layout__sidebar--dark').exists()).toBe(true);

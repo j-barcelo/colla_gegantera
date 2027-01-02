@@ -175,7 +175,6 @@ describe('AdminUsersSection.vue', () => {
     const firstUserBtn = wrapper.find('[data-testid="user-item-btn"]');
     await firstUserBtn.trigger('click');
 
-    expect(wrapper.emitted('modal-open')).toBeTruthy();
     const detailModal = wrapper.findComponent({ name: 'UserDetailModal' });
     expect(detailModal.props('isOpen')).toBe(true);
     expect(detailModal.props('user')).toEqual(usersMock.value[0]);

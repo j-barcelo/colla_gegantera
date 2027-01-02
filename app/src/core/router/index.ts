@@ -8,10 +8,6 @@ import TabsPage from '../views/Tabs/TabsPage.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
-    path: '/',
-    redirect: '/tabs/home',
-  },
-  {
     path: '/connect',
     name: 'ConnectColla',
     component: () => import('@/modules/auth/views/ConnectColla/ConnectCollaPage.vue'),
@@ -36,20 +32,20 @@ const routes: Array<RouteRecordRaw> = [
     meta: { guestOnly: true },
   },
   {
-    path: '/tabs/',
+    path: '/',
     component: TabsPage,
     children: [
-      { path: '', redirect: '/tabs/home' },
+      { path: '', redirect: '/home' },
+      {
+        path: 'admin',
+        name: 'Admin',
+        component: () => import('@/modules/admin/views/Admin/AdminPage.vue'),
+        meta: { requiresAdmin: true },
+      },
       { path: 'home', component: () => import('@/modules/events/views/Home/HomePage.vue') },
       { path: 'gallery', component: () => import('@/modules/gallery/views/Gallery/GalleryPage.vue') },
       { path: 'profile', component: () => import('@/modules/profile/views/Profile/ProfilePage.vue') },
     ],
-  },
-  {
-    path: '/admin',
-    name: 'Admin',
-    component: () => import('@/modules/admin/views/Admin/AdminPage.vue'),
-    meta: { requiresAdmin: true },
   },
 ];
 
@@ -79,7 +75,7 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
   if (!token && !isGuestOnly) return next({ name: 'Login' });
 
   // Si ja té sessió iniciada i va a una ruta com login o regiter
-  if (token && isGuestOnly) return next('/tabs/home');
+  if (token && isGuestOnly) return next('/home');
 
   // Si té sessió activa i no s'ha carregat l'usuari en memòria
   if (token && !isGuestOnly) {
@@ -90,7 +86,7 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
   // Si requereix permisos d'administrador
   if (to.meta.requiresAdmin) {
     const { user } = useAuth();
-    if (user.value?.role !== 'admin') return next('/tabs/home');
+    if (user.value?.role !== 'admin') return next('/home');
   }
 
   next();

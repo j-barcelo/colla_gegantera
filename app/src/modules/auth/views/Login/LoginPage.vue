@@ -50,7 +50,7 @@ const handleLogin = async (): Promise<void> => {
       device_name: 'Ionic App',
     });
 
-    await router.push('/tabs/home');
+    await router.push('/home');
   } catch (err: unknown) {
     handleServerErrors(err);
     if (generalError.value) {
