@@ -153,7 +153,7 @@ const handleLogout = async (): Promise<void> => {
 </script>
 
 <template>
-  <ion-page>
+  <ion-page class="c-profile-page">
     <SafeAreaStrip position="top" variant="primary" />
 
     <ion-content class="c-profile-content">

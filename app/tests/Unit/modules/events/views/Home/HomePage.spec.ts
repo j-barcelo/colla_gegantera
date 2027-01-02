@@ -145,7 +145,7 @@ describe('HomePage.vue', () => {
     expect(adminBtn.exists()).toBe(true);
 
     await adminBtn.trigger('click');
-    expect(navigateMock).toHaveBeenCalledWith('/admin', 'forward', 'push', expect.anything());
+    expect(navigateMock).toHaveBeenCalledWith('/admin', 'none', 'push', expect.anything());
   });
 
   it('toggles event type filter menu, updates label, and refetches events', async () => {

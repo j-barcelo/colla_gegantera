@@ -35,24 +35,24 @@ describe('Router navigation guards', () => {
   it('redirects to Login when unauthenticated user accesses a protected route', async () => {
     getStoredTokenMock.mockReturnValue(null);
 
-    await router.push('/tabs/home');
+    await router.push('/home');
     expect(router.currentRoute.value.name).toBe('Login');
   });
 
-  it('redirects to /tabs/home when authenticated user accesses a guest-only route', async () => {
+  it('redirects to /home when authenticated user accesses a guest-only route', async () => {
     getStoredTokenMock.mockReturnValue('valid-token');
     userMock.value = { id: 1, role: 'member' };
 
-    await router.push('/tabs/home');
+    await router.push('/home');
     await router.push('/login');
-    expect(router.currentRoute.value.path).toBe('/tabs/home');
+    expect(router.currentRoute.value.path).toBe('/home');
   });
 
   it('fetches user details if authenticated and user is null in memory', async () => {
     getStoredTokenMock.mockReturnValue('valid-token');
     userMock.value = null;
 
-    await router.push('/tabs/profile');
+    await router.push('/profile');
     expect(fetchUserMock).toHaveBeenCalled();
   });
 
@@ -61,7 +61,7 @@ describe('Router navigation guards', () => {
     userMock.value = { id: 1, role: 'member' };
 
     await router.push('/admin');
-    expect(router.currentRoute.value.path).toBe('/tabs/home');
+    expect(router.currentRoute.value.path).toBe('/home');
   });
 
   it('allows access to admin route if user is admin', async () => {

@@ -177,8 +177,10 @@
     }
 
     &:autofill {
+      color: var(--cl-dark);
       caret-color: var(--cl-dark);
       box-shadow: 0 0 0 to-rem(1000) var(--c-input-bg) inset;
+      -webkit-text-fill-color: var(--cl-dark);
     }
 
     &--placeholder {

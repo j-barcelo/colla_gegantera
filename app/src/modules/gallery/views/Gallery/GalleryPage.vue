@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
+import { useDesktopViewport } from '@/core/composables/useDesktopViewport';
 import { pickMultipleImages } from '@/core/services/imagePicker';
 import { useAuth } from '@/modules/auth/composables/useAuth';
 import GalleryPreviewModal from '@/modules/gallery/components/GalleryPreviewModal/GalleryPreviewModal.vue';
-import { alertController, IonContent, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
+import {
+  alertController,
+  IonContent,
+  IonPage,
+  IonRefresher,
+  IonRefresherContent,
+  IonSpinner,
+  onIonViewWillEnter,
+  type RefresherCustomEvent,
+} from '@ionic/vue';
 import {
   AppFilterDropdown,
   optimizeGalleryPhotoToWebp,
@@ -44,6 +54,7 @@ interface MonthGroup {
   days: DayGroup[];
 }
 
+const { isDesktop } = useDesktopViewport();
 const { notify } = useNotification();
 const { user, isAdmin } = useAuth();
 const { photos, availableYears, isLoading, isUploading, fetchPhotos, uploadPhoto, deletePhoto } = useGallery();
@@ -312,6 +323,14 @@ const handleDeleteActivePhoto = async (): Promise<void> => {
 
   await alert.present();
 };
+
+const handleRefresh = async (event: RefresherCustomEvent): Promise<void> => {
+  try {
+    await loadPhotos();
+  } finally {
+    await event.target.complete();
+  }
+};
 </script>
 
 <template>
@@ -359,6 +378,10 @@ const handleDeleteActivePhoto = async (): Promise<void> => {
     </header>
 
     <ion-content class="c-gallery-page__content">
+      <ion-refresher slot="fixed" :disabled="isDesktop" @ion-refresh="handleRefresh">
+        <ion-refresher-content refreshing-spinner="crescent" />
+      </ion-refresher>
+
       <main class="c-gallery-page__timeline">
         <output v-if="isLoading && monthGroups.length === 0" class="c-gallery-page__loading">
           <ion-spinner name="crescent" />

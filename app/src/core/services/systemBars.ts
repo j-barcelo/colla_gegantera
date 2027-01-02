@@ -32,8 +32,8 @@ const ROUTE_SYSTEM_BAR_THEMES: Record<string, SystemBarTheme> = {
   '/login': SYSTEM_BAR_THEMES.darkBars,
   '/register': SYSTEM_BAR_THEMES.darkBars,
   '/forgot-password': SYSTEM_BAR_THEMES.darkBars,
-  '/tabs/gallery': SYSTEM_BAR_THEMES.darkBars,
-  '/tabs/profile': SYSTEM_BAR_THEMES.profileBars,
+  '/gallery': SYSTEM_BAR_THEMES.darkBars,
+  '/profile': SYSTEM_BAR_THEMES.profileBars,
   '/connect': SYSTEM_BAR_THEMES.profileBars,
 };
 

@@ -238,6 +238,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: to-rem(2);
     width: 100%;
+    padding-inline: to-rem(2);
 
     @include breakpoint('md') {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -247,6 +248,7 @@
     @include breakpoint('lg') {
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: to-rem(6);
+      padding-inline: 0;
     }
 
     @include breakpoint('xl') {

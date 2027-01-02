@@ -26,7 +26,7 @@
 
   &__brand-btn {
     @include reset-button;
-    @include focus-ring;
+    @include focus-ring(to-rem(2), var(--cl-primary));
 
     display: inline-flex;
     flex-shrink: 0;
@@ -61,7 +61,7 @@
 
   &__icon-btn {
     @include reset-button;
-    @include focus-ring;
+    @include focus-ring(to-rem(2), var(--cl-primary));
 
     position: relative;
     display: inline-flex;
@@ -103,7 +103,7 @@
 
   &__user-trigger {
     @include reset-button;
-    @include focus-ring;
+    @include focus-ring(to-rem(2), var(--cl-primary));
 
     display: inline-flex;
     align-items: center;
@@ -273,7 +273,7 @@
 
   &__nav-item {
     @include reset-button;
-    @include focus-ring;
+    @include focus-ring(to-rem(-2), var(--cl-primary));
     @include font('base');
 
     display: flex;
@@ -322,7 +322,7 @@
 
   &__collapse-btn {
     @include reset-button;
-    @include focus-ring;
+    @include focus-ring(to-rem(-2), var(--cl-primary));
 
     display: flex;
     flex-shrink: 0;

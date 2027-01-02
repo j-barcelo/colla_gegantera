@@ -30,9 +30,9 @@ import { i18n } from './core/i18n';
 import { isGenericCollaMode } from './core/services/collas';
 import { initAppStorage } from './core/services/storage';
 import { syncRouteSystemBars } from './core/services/systemBars';
-import './core/theme/variables.css';
+import './core/theme/variables.scss';
 
-const app = createApp(App).use(IonicVue).use(router).use(i18n);
+const app = createApp(App).use(IonicVue, { swipeBackEnabled: false }).use(router).use(i18n);
 
 await initAppStorage();
 const { hydrateBranding, fetchBranding } = useBranding();

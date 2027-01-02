@@ -44,19 +44,19 @@ const userMenuRef = ref<HTMLElement | null>(null);
 const isUserMenuOpen = ref(false);
 const isSidebarCollapsed = ref(readInitialCollapsedState());
 const showDesktopChrome = computed(() => Boolean(token.value) && !route.meta?.guestOnly);
-const isDarkSurface = computed(() => route.path.includes('/tabs/gallery'));
+const isDarkSurface = computed(() => route.path.startsWith('/gallery'));
 
 const activeSection = computed<'home' | 'gallery' | 'profile' | 'admin'>(() => {
   if (route.path.startsWith('/admin')) return 'admin';
-  if (route.path.includes('/tabs/gallery')) return 'gallery';
-  if (route.path.includes('/tabs/profile')) return 'profile';
+  if (route.path.startsWith('/gallery')) return 'gallery';
+  if (route.path.startsWith('/profile')) return 'profile';
   return 'home';
 });
 
 const navItems = computed(() => [
   {
     id: 'home' as const,
-    path: '/tabs/home',
+    path: '/home',
     label: t('navigation.home'),
     icon: iconHome,
     activeIcon: iconHomeFilled,
@@ -64,7 +64,7 @@ const navItems = computed(() => [
   },
   {
     id: 'gallery' as const,
-    path: '/tabs/gallery',
+    path: '/gallery',
     label: t('navigation.gallery'),
     icon: iconPhotoLibrary,
     activeIcon: iconPhotoLibraryFilled,
@@ -134,7 +134,7 @@ const handleLogout = async (): Promise<void> => {
         type="button"
         class="c-desktop-layout__brand-btn"
         data-testid="desktop-topbar-brand"
-        @click="navigateTo('/tabs/home')"
+        @click="navigateTo('/home')"
       >
         <img :src="logoSrc" :alt="brandLabel" class="c-desktop-layout__logo" width="140" height="38" />
       </button>
@@ -200,7 +200,7 @@ const handleLogout = async (): Promise<void> => {
                 type="button"
                 class="c-desktop-layout__user-dropdown-item"
                 data-testid="desktop-topbar-profile"
-                @click="navigateTo('/tabs/profile')"
+                @click="navigateTo('/profile')"
               >
                 <span>{{ t('profile.header.title') }}</span>
               </button>

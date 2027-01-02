@@ -25,7 +25,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 
 const emit = defineEmits<{
-  'modal-open': [isOpen: boolean];
   back: [];
 }>();
 
@@ -129,10 +128,6 @@ const { showAvatarModal, avatarPreviewUrl, handleAvatarSelected, cancelAvatarPre
 const triggerAvatarSelection = (): void => {
   userDetailModalRef.value?.openAvatarPicker();
 };
-
-watch([showUserModal, showEditModal, showAvatarModal], () => {
-  emit('modal-open', showUserModal.value || showEditModal.value || showAvatarModal.value);
-});
 
 const openUserModal = (user: User): void => {
   selectedUser.value = user;
@@ -377,12 +372,15 @@ const handleRemoveUser = async (user: User): Promise<void> => {
   await alert.present();
 };
 
-onMounted(async () => {
+const refresh = async (): Promise<void> => {
   await Promise.all([fetchUsers().catch(() => {}), fetchRoles().catch(() => {})]);
-});
+};
+
+onMounted(refresh);
 
 defineExpose({
   openAddUserModal: handleAddNewUser,
+  refresh,
 });
 </script>
 

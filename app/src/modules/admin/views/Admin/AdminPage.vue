@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import SafeAreaStrip from '@/core/components/SafeAreaStrip/SafeAreaStrip.vue';
 import SettingsSelectRow from '@/core/components/SettingsSelectRow/SettingsSelectRow.vue';
-import { slideFromLeftTransition } from '@/core/utils/pageTransitions';
+import { useDesktopViewport } from '@/core/composables/useDesktopViewport';
+import { slideFromRightTransition } from '@/core/utils/pageTransitions';
 import AdminUsersSection from '@/modules/admin/components/AdminUsersSection/AdminUsersSection.vue';
 import EditBrandingModal from '@/modules/admin/components/EditBrandingModal/EditBrandingModal.vue';
 import LinkedCollesModal from '@/modules/admin/components/LinkedCollesModal/LinkedCollesModal.vue';
-import { createGesture, IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/vue';
+import {
+  IonContent,
+  IonIcon,
+  IonPage,
+  IonRefresher,
+  IonRefresherContent,
+  useIonRouter,
+  type RefresherCustomEvent,
+} from '@ionic/vue';
 import {
   AppButton,
   extractApiError,
@@ -18,11 +27,18 @@ import {
   type SelectOption,
   type UpdateBrandingPayload,
 } from '@shared';
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const ionRouter = useIonRouter();
-const { branding, isLoading: isSavingBranding, updateBranding } = useBranding();
-const { availableLocales, defaultLocale, isLoading: isSavingLocale, updateDefaultLocale } = useLocales();
+const { isDesktop } = useDesktopViewport();
+const { branding, isLoading: isSavingBranding, fetchBranding, updateBranding } = useBranding();
+const {
+  availableLocales,
+  defaultLocale,
+  isLoading: isSavingLocale,
+  fetchLocalesConfig,
+  updateDefaultLocale,
+} = useLocales();
 const { notify } = useNotification();
 
 const activeTab = ref<'users' | 'settings'>('users');
@@ -53,22 +69,17 @@ const handleDefaultLocaleChange = async (nextLocale: string): Promise<void> => {
   }
 };
 
-const pageRef = ref<InstanceType<typeof IonPage> | null>(null);
 const adminUsersSectionRef = ref<InstanceType<typeof AdminUsersSection> | null>(null);
-const isUsersModalOpen = ref(false);
 const isBrandingModalOpen = ref(false);
 const isLinkedCollesModalOpen = ref(false);
 const brandingModalError = ref('');
-const isModalOpen = computed(
-  () => isUsersModalOpen.value || isBrandingModalOpen.value || isLinkedCollesModalOpen.value,
-);
 
 const handleDesktopAddUser = (): void => {
   adminUsersSectionRef.value?.openAddUserModal();
 };
 
 const handleGoBack = (): void => {
-  ionRouter.navigate('/tabs/home', 'back', 'pop', slideFromLeftTransition);
+  ionRouter.navigate('/home', 'none', 'push', slideFromRightTransition);
 };
 
 const openBrandingModal = (): void => {
@@ -96,39 +107,28 @@ const handleSaveBranding = async (payload: UpdateBrandingPayload): Promise<void>
   }
 };
 
-let backGesture: ReturnType<typeof createGesture> | null = null;
-
-onMounted(async () => {
-  await nextTick();
-  const pageEl = (pageRef.value as unknown as { $el?: HTMLElement })?.$el ?? (pageRef.value as unknown as HTMLElement);
-  if (pageEl) {
-    backGesture = createGesture({
-      el: pageEl,
-      gestureName: 'swipe-back-from-admin',
-      direction: 'x',
-      threshold: 20,
-      gesturePriority: 40,
-      onEnd: (detail) => {
-        // El dit es mou cap a l'esquerra (deltaX negatiu)
-        if ((detail.deltaX < -70 || (detail.deltaX < -30 && detail.velocityX < -0.3)) && !isModalOpen.value) {
-          handleGoBack();
-        }
-      },
-    });
-    backGesture.enable();
+const handleRefresh = async (event: RefresherCustomEvent): Promise<void> => {
+  try {
+    await Promise.all([
+      adminUsersSectionRef.value?.refresh?.(),
+      fetchBranding().catch(() => {}),
+      fetchLocalesConfig().catch(() => {}),
+    ]);
+  } finally {
+    await event.target.complete();
   }
-});
-
-onUnmounted(() => {
-  backGesture?.destroy();
-});
+};
 </script>
 
 <template>
-  <ion-page ref="pageRef" class="c-admin-page">
+  <ion-page class="c-admin-page">
     <SafeAreaStrip position="top" variant="light" />
 
     <ion-content class="c-admin-page__content">
+      <ion-refresher slot="fixed" :disabled="isDesktop" @ion-refresh="handleRefresh">
+        <ion-refresher-content refreshing-spinner="crescent" />
+      </ion-refresher>
+
       <div class="c-admin-page__layout">
         <nav class="c-admin-page__subnav" :aria-label="t('navigation.admin')">
           <button
@@ -159,7 +159,6 @@ onUnmounted(() => {
             ref="adminUsersSectionRef"
             class="c-admin-page__users-col"
             :class="{ 'c-admin-page__panel--hidden-desktop': activeTab !== 'users' }"
-            @modal-open="isUsersModalOpen = $event"
             @back="handleGoBack"
           />
 

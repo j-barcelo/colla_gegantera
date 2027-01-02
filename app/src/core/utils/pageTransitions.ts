@@ -1,63 +1,83 @@
 import type { Animation } from '@ionic/vue';
 import { createAnimation } from '@ionic/vue';
 
+interface TransitionOptions {
+  duration?: number;
+  enteringEl?: HTMLElement;
+  leavingEl?: HTMLElement;
+}
+
 const getIonPage = (el: HTMLElement): HTMLElement => {
-  if (el.classList.contains('ion-page')) {
-    return el;
-  }
+  if (el.classList.contains('ion-page')) return el;
   return (el.querySelector(':scope > .ion-page, .ion-page') as HTMLElement) || el;
 };
 
-/**
- * Transició de lliscament des de l'esquerra:
- * - En entrar ('forward'): La pàgina entrant llisca d'esquerra (-100%) al centre (0%),
- *   mentre que la pàgina sortint s'empeny cap a la dreta (0% -> 100%).
- * - En sortir ('back'): La pàgina sortint torna a lliscar cap a l'esquerra (0% -> -100%),
- *   mentre que la pàgina recuperada entra des de la dreta (100% -> 0%).
- */
-export const slideFromLeftTransition = (
-  _baseEl: HTMLElement,
-  opts?: {
-    direction?: 'forward' | 'back';
-    duration?: number;
-    enteringEl?: HTMLElement;
-    leavingEl?: HTMLElement;
-  },
-): Animation => {
-  const isBack = opts?.direction === 'back';
-  const root = createAnimation();
-  const duration = (opts?.duration ?? 0) || 320;
-  const easing = 'cubic-bezier(0.25, 1, 0.5, 1)';
+const createHorizontalSlideTransition = (enterFrom: 'left' | 'right', opts?: TransitionOptions): Animation => {
+  const fromLeft = enterFrom === 'left';
+  const enterStartX = fromLeft ? '-100%' : '100%';
+  const leaveEndX = fromLeft ? '100%' : '-100%';
 
-  root.duration(duration).easing(easing);
+  const root = createAnimation();
+  const duration = opts?.duration || 320;
+  root.duration(duration).easing('cubic-bezier(0.25, 1, 0.5, 1)');
 
   if (opts?.enteringEl) {
     const enteringEl = getIonPage(opts.enteringEl);
-    const enteringAnimation = createAnimation()
-      .addElement(enteringEl)
-      .fill('both')
-      .beforeRemoveClass('ion-page-invisible');
-
-    if (isBack) {
-      enteringAnimation.fromTo('transform', 'translateX(100%)', 'translateX(0%)').fromTo('opacity', 0.9, 1);
-    } else {
-      enteringAnimation.fromTo('transform', 'translateX(-100%)', 'translateX(0%)').fromTo('opacity', 0.9, 1);
-    }
-
-    root.addAnimation(enteringAnimation);
+    root.addAnimation(
+      createAnimation()
+        .addElement(enteringEl)
+        .fill('both')
+        .beforeRemoveClass('ion-page-invisible')
+        .fromTo('transform', `translateX(${enterStartX})`, 'translateX(0%)')
+        .fromTo('opacity', 0.9, 1),
+    );
   }
 
   if (opts?.leavingEl) {
     const leavingEl = getIonPage(opts.leavingEl);
-    const leavingAnimation = createAnimation().addElement(leavingEl).fill('both');
+    root.addAnimation(
+      createAnimation()
+        .addElement(leavingEl)
+        .fill('both')
+        .fromTo('transform', 'translateX(0%)', `translateX(${leaveEndX})`)
+        .fromTo('opacity', 1, 0.9),
+    );
+  }
 
-    if (isBack) {
-      leavingAnimation.fromTo('transform', 'translateX(0%)', 'translateX(-100%)').fromTo('opacity', 1, 0.9);
-    } else {
-      leavingAnimation.fromTo('transform', 'translateX(0%)', 'translateX(100%)').fromTo('opacity', 1, 0.9);
-    }
+  return root;
+};
 
-    root.addAnimation(leavingAnimation);
+/**
+ * Transició de lliscament des de l'esquerra (p. ex. Inici -> Administració).
+ */
+export const slideFromLeftTransition = (_baseEl: HTMLElement, opts?: TransitionOptions): Animation =>
+  createHorizontalSlideTransition('left', opts);
+
+/**
+ * Transició de lliscament des de la dreta (p. ex. Administració -> Inici).
+ */
+export const slideFromRightTransition = (_baseEl: HTMLElement, opts?: TransitionOptions): Animation =>
+  createHorizontalSlideTransition('right', opts);
+
+const SWIPE_INLINE_STYLES = ['transform', 'transition', 'will-change', 'z-index'];
+
+/**
+ * Transició instantània (0ms) per completar navegacions després d'un gest interactiu 1:1.
+ */
+export const instantTransition = (_baseEl: HTMLElement, opts?: TransitionOptions): Animation => {
+  const root = createAnimation().duration(0);
+
+  if (opts?.enteringEl) {
+    root.addAnimation(
+      createAnimation()
+        .addElement(getIonPage(opts.enteringEl))
+        .beforeRemoveClass('ion-page-invisible')
+        .afterClearStyles(SWIPE_INLINE_STYLES),
+    );
+  }
+
+  if (opts?.leavingEl) {
+    root.addAnimation(createAnimation().addElement(getIonPage(opts.leavingEl)).afterClearStyles(SWIPE_INLINE_STYLES));
   }
 
   return root;

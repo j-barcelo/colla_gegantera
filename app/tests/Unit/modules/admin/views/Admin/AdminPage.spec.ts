@@ -102,7 +102,7 @@ const openAddUserModalMock = vi.fn();
     const backBtn = wrapper.find('[data-testid="back-btn"]');
     await backBtn.trigger('click');
 
-    expect(navigateMock).toHaveBeenCalledWith('/tabs/home', 'back', 'pop', expect.anything());
+    expect(navigateMock).toHaveBeenCalledWith('/home', 'none', 'push', expect.anything());
   });
 
   it('renders settings section and updates branding from modal', async () => {
